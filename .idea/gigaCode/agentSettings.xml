@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GigaCodeAgentSettings">
+    <option name="autoApproveEdits" value="true" />
+    <option name="autoApprovedCommands">
+      <list>
+        <Execute>
+          <option name="pattern" value="cd *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew assembleDebug --no-daemon" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="where *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="dir &quot;C:\Program Files\Android\Android Studio\jbr&quot; /ad 2&gt;$null" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="Get-ChildItem -Path &quot;C:\Program Files&quot; -Filter &quot;java.exe&quot; -Recurse -ErrorAction SilentlyContinue" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="$env:JAVA_HOME=C:Program FilesAndroidopenjdkjdk-21.0.8" />
+        </Execute>
+      </list>
+    </option>
+  </component>
+</project>
