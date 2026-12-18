@@ -10,8 +10,10 @@ import com.alaka_ala.flora.data.network.kinopoisk.entities.FactsEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.ImageEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.MovieDetailsEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.SearchEntity
+import com.alaka_ala.flora.data.network.kinopoisk.entities.SearchFilterEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.SequelsEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.SimilarEntity
+import com.alaka_ala.flora.data.network.kinopoisk.entities.VideosEntity
 import com.alaka_ala.flora.data.network.kinopoisk.interfaces.KinopoiskDao
 
 @Database(
@@ -22,7 +24,9 @@ import com.alaka_ala.flora.data.network.kinopoisk.interfaces.KinopoiskDao
         SimilarEntity::class,
         SequelsEntity::class,
         FactsEntity::class,
-        ImageEntity::class
+        ImageEntity::class,
+        SearchFilterEntity::class,
+        VideosEntity::class
     ],
     version = 1,
     exportSchema = false

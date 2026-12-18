@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
-import com.alaka_ala.flora.data.network.kinopoisk.utils.CollectionType
+import com.alaka_ala.flora.data.network.kinopoisk.enums.CollectionType
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 
 // Модель для одной горизонтальной секции на главной
 data class HomeSection(
+    val id: String,
     val title: String,
     val movies: List<MovieDetailsData>
 )
@@ -42,30 +43,29 @@ class MainViewModel(
                 val popularDeferred = async {
                     repo.getCollection(CollectionType.TOP_POPULAR_ALL.name, 1, forceRefresh)
                 }
-                val top250Deferred = async {
-                    repo.getCollection(CollectionType.TOP_250_MOVIES.name, 1, forceRefresh)
-                }
                 val seriesDeferred = async {
                     repo.getCollection(CollectionType.POPULAR_SERIES.name, 1, forceRefresh)
+                }
+                val top250Deferred = async {
+                    repo.getCollection(CollectionType.TOP_250_MOVIES.name, 1, forceRefresh)
                 }
 
                 // Ждем результаты
                 val popular = popularDeferred.await()
-                val top250 = top250Deferred.await()
                 val series = seriesDeferred.await()
+                val top250 = top250Deferred.await()
 
                 val resultSections = mutableListOf<HomeSection>()
 
                 if (popular != null && popular.items.isNotEmpty()) {
-                    resultSections.add(HomeSection("Популярное", popular.items))
-                }
-                if (top250 != null && top250.items.isNotEmpty()) {
-                    resultSections.add(HomeSection("Топ 250 фильмов", top250.items))
+                    resultSections.add(HomeSection(CollectionType.TOP_POPULAR_ALL.name, "Популярное", popular.items))
                 }
                 if (series != null && series.items.isNotEmpty()) {
-                    resultSections.add(HomeSection("Популярные сериалы", series.items))
+                    resultSections.add(HomeSection(CollectionType.POPULAR_SERIES.name, "Популярные сериалы", series.items))
                 }
-
+                if (top250 != null && top250.items.isNotEmpty()) {
+                    resultSections.add(HomeSection(CollectionType.TOP_250_MOVIES.name, "Топ 250 фильмов", top250.items))
+                }
                 if (resultSections.isNotEmpty()) {
                     _sections.value = UiState.Success(resultSections)
                 } else {

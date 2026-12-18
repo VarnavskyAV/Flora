@@ -43,6 +43,7 @@ fun MovieStrip(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
         LazyRow(
@@ -77,6 +78,7 @@ private fun StripCard(movie: StripMovie, widthDp: Int, onClick: (Int) -> Unit) {
         Text(
             text = movie.title,
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 2,
             minLines = 2,
             overflow = TextOverflow.Ellipsis

@@ -3,67 +3,118 @@ package com.alaka_ala.flora.domain.viewmodels.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
-import com.alaka_ala.flora.data.network.kinopoisk.models.SearchResponse
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-sealed interface SearchUiState {
-    data object Idle : SearchUiState
-    data object Loading : SearchUiState
-    data class Success(val response: SearchResponse) : SearchUiState
-    data class Error(val message: String) : SearchUiState
-}
-
-@OptIn(FlowPreview::class)
 class SearchViewModel(
     private val repository: KinopoiskRepository
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
-    val query: StateFlow<String> = _query.asStateFlow()
+    val query = _query.asStateFlow()
+
+    private val _filters = MutableStateFlow(FilterState())
+    val filters = _filters.asStateFlow()
 
     private val _state = MutableStateFlow<SearchUiState>(SearchUiState.Idle)
-    val state: StateFlow<SearchUiState> = _state.asStateFlow()
+    val state = _state.asStateFlow()
 
-    init {
-        // debounce 400 мс — чтобы не дёргать API на каждую букву
-        viewModelScope.launch {
-            _query
-                .debounce(400)
-                .distinctUntilChanged()
-                .collectLatest { q ->
-                    if (q.isBlank()) {
-                        _state.value = SearchUiState.Idle
-                    } else {
-                        performSearch(q)
-                    }
-                }
-        }
+    private var currentPage = 1
+    private var totalPages = 1
+
+    fun onQueryChange(value: String) {
+        _query.value = value
     }
 
-    fun onQueryChange(newQuery: String) {
-        _query.value = newQuery
+    fun onFiltersChange(value: FilterState) {
+        _filters.value = value
+    }
+
+    fun resetFilters() {
+        _filters.value = FilterState()
     }
 
     fun searchNow() {
-        val q = _query.value
-        if (q.isNotBlank()) {
-            viewModelScope.launch { performSearch(q, forceRefresh = true) }
-        }
+        currentPage = 1
+        loadPage(reset = true)
     }
 
-    private suspend fun performSearch(keyword: String, forceRefresh: Boolean = false) {
-        _state.value = SearchUiState.Loading
-        try {
-            val result = repository.searchByKeyword(keyword, forceRefresh = forceRefresh)
-            _state.value = if (result != null) {
-                SearchUiState.Success(result)
+    fun loadNextPage() {
+        val s = _state.value
+        if (s !is SearchUiState.Success) return
+        if (s.isLoadingMore || currentPage >= totalPages) return
+        currentPage++
+        loadPage(reset = false)
+    }
+
+    private fun loadPage(reset: Boolean) {
+        viewModelScope.launch {
+            val f = _filters.value
+            val keyword = _query.value.takeIf { it.isNotBlank() }
+
+            if (reset) {
+                _state.value = SearchUiState.Loading
             } else {
-                SearchUiState.Error("Ничего не найдено")
+                val cur = _state.value
+                if (cur is SearchUiState.Success) {
+                    _state.value = cur.copy(isLoadingMore = true)
+                }
             }
-        } catch (e: Exception) {
-            _state.value = SearchUiState.Error(e.message ?: "Ошибка поиска")
+
+            try {
+                val resp = repository.searchByFilter(
+                    order = f.order.value,
+                    type = f.type.value,
+                    ratingFrom = f.ratingFrom,
+                    ratingTo = f.ratingTo,
+                    yearFrom = f.yearFrom,
+                    yearTo = f.yearTo,
+                    keyword = keyword,
+                    page = currentPage
+                )
+
+                if (resp == null) {
+                    if (reset) _state.value = SearchUiState.Error("Нет данных")
+                    else {
+                        val cur = _state.value
+                        if (cur is SearchUiState.Success) {
+                            _state.value = cur.copy(isLoadingMore = false)
+                        }
+                    }
+                    return@launch
+                }
+
+                totalPages = resp.totalPages
+                val newItems = resp.items
+
+                if (reset) {
+                    _state.value = SearchUiState.Success(
+                        items = newItems,
+                        totalPages = totalPages,
+                        page = currentPage
+                    )
+                } else {
+                    val cur = _state.value
+                    if (cur is SearchUiState.Success) {
+                        _state.value = cur.copy(
+                            items = cur.items + newItems,
+                            page = currentPage,
+                            isLoadingMore = false
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                if (reset) {
+                    _state.value = SearchUiState.Error(e.message ?: "Ошибка")
+                } else {
+                    val cur = _state.value
+                    if (cur is SearchUiState.Success) {
+                        _state.value = cur.copy(isLoadingMore = false)
+                    }
+                }
+            }
         }
     }
 }

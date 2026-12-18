@@ -5,9 +5,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,9 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
-import com.alaka_ala.flora.ui.theme.AccentYellow
-import com.alaka_ala.flora.ui.theme.RatingGold
-import com.alaka_ala.flora.ui.theme.TextSecondary
 
 @Composable
 fun TvBookmarkCard(
@@ -71,11 +68,11 @@ fun TvBookmarkCard(
         Box(
             modifier = Modifier
                 .width(200.dp)
-                .height(300.dp)
+                .height(250.dp)
                 .onFocusChanged { isFocused = it.isFocused }
                 .selectable(
                     selected = isFocused,
-                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onClick
                 )
@@ -123,7 +120,7 @@ fun TvBookmarkCard(
                         .fillMaxSize()
                         .border(
                             width = 3.dp,
-                            color = AccentYellow,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(12.dp)
                         )
                 )
@@ -132,7 +129,7 @@ fun TvBookmarkCard(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(AccentYellow)
+                        .background(MaterialTheme.colorScheme.primary)
                 )
             }
 

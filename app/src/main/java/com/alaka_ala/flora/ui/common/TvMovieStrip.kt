@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.tv.screens.details
+package com.alaka_ala.flora.ui.common
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,12 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import coil.compose.AsyncImage
-import com.alaka_ala.flora.ui.common.StripMovie
-import com.alaka_ala.flora.ui.theme.AccentYellow
-import com.alaka_ala.flora.ui.theme.TextPrimary
 
 @Composable
 fun TvMovieStrip(
@@ -56,7 +53,7 @@ fun TvMovieStrip(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = TextPrimary,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(start = 24.dp, bottom = 12.dp)
         )
         LazyRow(
@@ -110,7 +107,11 @@ private fun TvStripCard(movie: StripMovie, onClick: (Int) -> Unit) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .border(3.dp, AccentYellow, RoundedCornerShape(10.dp))
+                        .border(
+                            3.dp,
+                            MaterialTheme.colorScheme.primary,
+                            RoundedCornerShape(10.dp)
+                        )
                 )
             }
         }
@@ -118,7 +119,7 @@ private fun TvStripCard(movie: StripMovie, onClick: (Int) -> Unit) {
         Text(
             text = movie.title,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
-            color = TextPrimary,
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 2,
             minLines = 2,
             overflow = TextOverflow.Ellipsis

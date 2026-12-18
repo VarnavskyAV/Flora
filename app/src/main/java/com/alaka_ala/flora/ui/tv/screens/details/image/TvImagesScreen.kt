@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.tv.screens.images
+package com.alaka_ala.flora.ui.tv.screens.details.image
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,15 +38,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.ImageItems
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
 import com.alaka_ala.flora.domain.viewmodels.images.ImagesViewModel
-import com.alaka_ala.flora.ui.theme.AccentYellow
-import com.alaka_ala.flora.ui.theme.MatteBlack
-import com.alaka_ala.flora.ui.theme.TextPrimary
-import com.alaka_ala.flora.ui.theme.TextSecondary
 
 @Composable
 fun TvImagesScreen(
@@ -67,7 +64,7 @@ fun TvImagesScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MatteBlack)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 48.dp, vertical = 32.dp)
     ) {
         // ===== TABS =====
@@ -81,12 +78,15 @@ fun TvImagesScreen(
         when (val s = images) {
             SectionState.Loading -> {
                 Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    CircularProgressIndicator(color = AccentYellow)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
             SectionState.Empty -> {
                 Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text("Нет изображений", color = TextSecondary)
+                    Text(
+                        "Нет изображений",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             is SectionState.Content -> {
@@ -131,15 +131,19 @@ private fun TvImageTabs(
                     )
                     .background(
                         color = when {
-                            selected -> AccentYellow
-                            isFocused -> Color.White.copy(alpha = 0.15f)
-                            else -> Color.White.copy(alpha = 0.06f)
+                            selected -> MaterialTheme.colorScheme.primary
+                            isFocused -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+                            else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
                         },
                         shape = RoundedCornerShape(24.dp)
                     )
                     .border(
                         width = if (isFocused) 2.dp else 0.dp,
-                        color = if (isFocused) AccentYellow else Color.Transparent,
+                        color = if (isFocused) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.Transparent
+                        },
                         shape = RoundedCornerShape(24.dp)
                     )
                     .padding(horizontal = 24.dp, vertical = 12.dp)
@@ -148,7 +152,11 @@ private fun TvImageTabs(
                     text = label,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (selected) Color.Black else TextPrimary
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onBackground
+                    }
                 )
             }
         }
@@ -183,7 +191,11 @@ private fun TvImageCard(img: ImageItems) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .border(3.dp, AccentYellow, RoundedCornerShape(10.dp))
+                    .border(
+                        3.dp,
+                        MaterialTheme.colorScheme.primary,
+                        RoundedCornerShape(10.dp)
+                    )
             )
         }
     }

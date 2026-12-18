@@ -14,6 +14,8 @@ import com.alaka_ala.flora.data.local.LocalDatabase
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModel
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModelFactory
+import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewModel
+import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewModelFactory
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModelFactory
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
@@ -21,20 +23,27 @@ import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModelFactory
 import com.alaka_ala.flora.ui.phone.screens.main.MainScreen
 import com.alaka_ala.flora.ui.phone.screens.boookmark.MovieBookmarkScreen
+import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
 import com.alaka_ala.flora.ui.phone.screens.details.MovieDetailsScreen
+import com.alaka_ala.flora.ui.phone.screens.profile.ProfileScreen
 import com.alaka_ala.flora.ui.phone.screens.search.SearchScreen
+import com.alaka_ala.flora.ui.phone.screens.theme.ThemeSettingsScreen
+import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.tv.screens.main.TvMainScreen
 import com.alaka_ala.flora.ui.tv.screens.bookmark.TvMovieBookmarkScreen
+import com.alaka_ala.flora.ui.tv.screens.collections.TvCollectionMoviesScreen
 import com.alaka_ala.flora.ui.tv.screens.main.TvMovieDetailsScreen
 import com.alaka_ala.flora.ui.tv.screens.search.TvSearchScreen
+import com.alaka_ala.flora.ui.tv.screens.settings.TvSettingsScreen
 
 @Composable
 fun AppNavGraph(
     navController: NavHostController,
     mainViewModel: MainViewModel,
+    themeViewModel: ThemeViewModel,
     repository: KinopoiskRepository,
     isTv: Boolean
-) {
+){
     NavHost(navController = navController, startDestination = Screen.Main.route) {
 
         // ====== MAIN ======
@@ -78,9 +87,6 @@ fun AppNavGraph(
             }
         }
 
-
-
-
         // ===== ДЕТАЛИ ФИЛЬМА =====
         composable(
             route = Screen.MovieDetails.route,
@@ -100,8 +106,48 @@ fun AppNavGraph(
             }
         }
 
+        // ===== КОЛЛЕКЦИИ
+        composable(
+            route = "collection/{title}/{key}",
+            arguments = listOf(
+                navArgument("title") { type = NavType.StringType },
+                navArgument("key") { type = NavType.StringType }
+            )
+        ) { entry ->
+            val title = java.net.URLDecoder.decode(
+                entry.arguments?.getString("title").orEmpty(), "UTF-8"
+            )
+            val key = entry.arguments?.getString("key").orEmpty()
+            val vm: CollectionMoviesViewModel = viewModel(factory = CollectionMoviesViewModelFactory(repository))
+            if (isTv) TvCollectionMoviesScreen(navController, vm, key = key, title = title)
+            else CollectionMoviesScreen(navController, vm, key = key, title = title)
+        }
 
-        composable(Screen.Profile.route) { Text("Профиль (в разработке)") }
-        composable(Screen.Settings.route) { Text("Настройки (в разработке)") }
+        // ===== ПРОФИЛЬ И СОПУТСТВУЮЩИЕ РАЗДЕЛЫ =====
+
+        composable(Screen.Profile.route) { ProfileScreen(navController) }
+
+        composable(Screen.ThemeSettings.route) {
+            ThemeSettingsScreen(
+                navController = navController,
+                viewModel = themeViewModel,
+            )
+        }
+
+        composable(Screen.Settings.route) {
+            if (isTv) {
+                TvSettingsScreen(
+                    viewModel = themeViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                Text("Настройки (в разработке)")
+            }
+        }
+
+        composable(Screen.About.route) { Text("О приложении (в разработке)") }
+
+        composable(Screen.ProfileMore.route) { Text("Расширенный профиль Ещё (в разработке)") }
+
     }
 }

@@ -4,9 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.alaka_ala.flora.data.local.LocalDatabase
@@ -16,10 +19,13 @@ import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.main.ViewModelFactory
 import com.alaka_ala.flora.ui.phone.AppScaffoldPhone
 import com.alaka_ala.flora.ui.theme.FloraTheme
+import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.tv.AppScaffoldTv
 import com.alaka_ala.flora.ui.utils.isAndroidTv
 
 class MainActivity : ComponentActivity() {
+    private val themeViewModel: ThemeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -34,7 +40,8 @@ class MainActivity : ComponentActivity() {
 
 
         setContent {
-            FloraTheme {
+            val config by themeViewModel.config.collectAsStateWithLifecycle()
+            FloraTheme(config = config) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
 
@@ -47,12 +54,14 @@ class MainActivity : ComponentActivity() {
 
                     if (isTv) {
                         AppScaffoldTv(
+                            themeViewModel = themeViewModel,
                             navController = navController,
                             mainViewModel = mainViewModel,
                             repository
                         )
                     } else {
                         AppScaffoldPhone(
+                            themeViewModel = themeViewModel,
                             navController = navController,
                             mainViewModel = mainViewModel,
                             repository

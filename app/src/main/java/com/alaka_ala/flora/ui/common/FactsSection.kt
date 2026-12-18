@@ -37,6 +37,7 @@ fun FactsSection(
         Text(
             text = "Факты",
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(vertical = 8.dp)
         )
 
@@ -51,11 +52,13 @@ fun FactsSection(
                     text = "•",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.width(16.dp)
                 )
                 Text(
                     text = fact.text.replace(Regex("<[^>]*>"), ""),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
         }

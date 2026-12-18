@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,15 +40,13 @@ import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.ui.navigation.AppNavGraph
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.AccentYellow
-import com.alaka_ala.flora.ui.theme.MatteBlack
-import com.alaka_ala.flora.ui.theme.SurfaceDark
-import com.alaka_ala.flora.ui.theme.TextSecondary
+import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AppScaffoldTv(
+    themeViewModel: ThemeViewModel,
     navController: NavHostController,
     mainViewModel: MainViewModel,
     repository: KinopoiskRepository
@@ -59,13 +54,23 @@ fun AppScaffoldTv(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    val themeConfig by themeViewModel.config.collectAsState()
+
+    val navBackground = if (themeConfig.navSameAsBackground) {
+        MaterialTheme.colorScheme.background
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+
+    // ✅ Скрываем на деталях и коллекциях
     val showNavigation = currentRoute != Screen.MovieDetails.route
+            && currentRoute?.startsWith("collection") != true
+            && currentRoute != Screen.Settings.route
 
     val navItems = listOf(
         Triple(Screen.Main, "Главная", ImageVector.vectorResource(R.drawable.home_menu)),
         Triple(Screen.Search, "Поиск", ImageVector.vectorResource(R.drawable.search_menu)),
         Triple(Screen.Bookmark, "Закладки", ImageVector.vectorResource(R.drawable.favorite_menu)),
-        Triple(Screen.Profile, "Профиль", ImageVector.vectorResource(R.drawable.account_menu)),
         Triple(Screen.Settings, "Настройки", ImageVector.vectorResource(R.drawable.settings_menu))
     )
 
@@ -81,13 +86,17 @@ fun AppScaffoldTv(
         }
     }
 
-    Row(modifier = Modifier.fillMaxSize().background(MatteBlack)) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (showNavigation) {
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(80.dp)
-                    .background(SurfaceDark)
+                    .background(navBackground)
                     .padding(vertical = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -116,6 +125,7 @@ fun AppScaffoldTv(
             AppNavGraph(
                 navController = navController,
                 mainViewModel = mainViewModel,
+                themeViewModel = themeViewModel,
                 repository = repository,
                 isTv = true
             )
@@ -153,20 +163,24 @@ fun TvNavItem(
                 .onFocusChanged { isFocused = it.isFocused },
             colors = IconButtonDefaults.colors(
                 // Обычное состояние
-                // - выбранный: жёлтый фон + жёлтая иконка
-                // - невыбранный: прозрачный фон + серый текст
+                // - выбранный: primary-фон + primary-иконка
+                // - невыбранный: прозрачный фон + onSurfaceVariant-иконка
                 containerColor = when {
-                    isSelected -> AccentYellow.copy(alpha = 0.25f)
+                    isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
                     else -> Color.Transparent
                 },
                 contentColor = when {
-                    isSelected -> AccentYellow
-                    else -> TextSecondary
+                    isSelected -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                // Состояние фокуса — всегда жёлтый акцент, чтобы фокус был заметен
+                // Состояние фокуса — всегда primary-акцент, чтобы фокус был заметен
                 // независимо от того, выбран элемент или нет
-                focusedContainerColor = if (isSelected) AccentYellow else AccentYellow.copy(alpha = 0.9f),
-                focusedContentColor = MatteBlack
+                focusedContainerColor = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+                },
+                focusedContentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
             Icon(

@@ -66,14 +66,10 @@ import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
 import com.alaka_ala.flora.ui.common.StripMovie
-import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.AccentYellow
-import com.alaka_ala.flora.ui.theme.MatteBlack
-import com.alaka_ala.flora.ui.theme.RatingGold
-import com.alaka_ala.flora.ui.theme.SurfaceDark
-import com.alaka_ala.flora.ui.theme.TextSecondary
 import com.alaka_ala.flora.ui.common.TvFactsSection
-import com.alaka_ala.flora.ui.tv.screens.details.TvMovieStrip
+import com.alaka_ala.flora.ui.common.TvMovieStrip
+import com.alaka_ala.flora.ui.navigation.Screen
+import com.alaka_ala.flora.ui.theme.LocalExtendedColors
 import kotlinx.coroutines.delay
 
 @Composable
@@ -120,16 +116,20 @@ fun TvMovieDetailsScreen(
     when (val s = state) {
         is DetailsUiState.Loading -> {
             Box(
-                modifier = Modifier.fillMaxSize().background(MatteBlack),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = AccentYellow)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
 
         is DetailsUiState.Error -> {
             Box(
-                modifier = Modifier.fillMaxSize().background(MatteBlack),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -161,7 +161,13 @@ fun TvMovieDetailsScreen(
                 movie.kinopoiskId?.let { viewModel.checkBookmark(it) }
             }
 
-            Box(modifier = Modifier.fillMaxSize().background(MatteBlack)) {
+            val background = MaterialTheme.colorScheme.background
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(background)
+            ) {
 
                 // ===== HERO BACKGROUND =====
                 Box(
@@ -182,7 +188,7 @@ fun TvMovieDetailsScreen(
                                 Brush.verticalGradient(
                                     0f to Color.Transparent,
                                     0.45f to Color.Transparent,
-                                    1f to MatteBlack
+                                    1f to background
                                 )
                             )
                     )
@@ -191,8 +197,8 @@ fun TvMovieDetailsScreen(
                             .fillMaxSize()
                             .background(
                                 Brush.horizontalGradient(
-                                    0f to MatteBlack.copy(alpha = 0.75f),
-                                    0.5f to MatteBlack.copy(alpha = 0.35f),
+                                    0f to background.copy(alpha = 0.75f),
+                                    0.5f to background.copy(alpha = 0.35f),
                                     1f to Color.Transparent
                                 )
                             )
@@ -201,7 +207,9 @@ fun TvMovieDetailsScreen(
 
                 // ===== SCROLLABLE CONTENT =====
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().focusRestorer(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .focusRestorer(),
                     contentPadding = PaddingValues(bottom = 48.dp)
                 ) {
                     // ===== HERO + BACK + BOOKMARK =====
@@ -220,16 +228,16 @@ fun TvMovieDetailsScreen(
                                     .focusRequester(backFocusRequester),
                                 shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                                 colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = SurfaceDark.copy(alpha = 0.7f),
-                                    contentColor = Color.White,
-                                    focusedContainerColor = AccentYellow,
-                                    focusedContentColor = MatteBlack
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    focusedContainerColor = MaterialTheme.colorScheme.primary,
+                                    focusedContentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
                                 border = ClickableSurfaceDefaults.border(
                                     border = Border.None,
                                     focusedBorder = Border(
-                                        border = BorderStroke(2.dp, AccentYellow),
+                                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
                                         shape = CircleShape
                                     )
                                 )
@@ -256,16 +264,20 @@ fun TvMovieDetailsScreen(
                                     .shadow(6.dp, CircleShape),
                                 shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                                 colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = SurfaceDark.copy(alpha = 0.7f),
-                                    contentColor = if (isBookmarked) AccentYellow else Color.White,
-                                    focusedContainerColor = AccentYellow,
-                                    focusedContentColor = MatteBlack
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                    contentColor = if (isBookmarked) {
+                                        MaterialTheme.colorScheme.secondary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    focusedContainerColor = MaterialTheme.colorScheme.primary,
+                                    focusedContentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
                                 border = ClickableSurfaceDefaults.border(
                                     border = Border.None,
                                     focusedBorder = Border(
-                                        border = BorderStroke(2.dp, AccentYellow),
+                                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
                                         shape = CircleShape
                                     )
                                 )
@@ -282,7 +294,11 @@ fun TvMovieDetailsScreen(
                                             "Добавить в избранное"
                                         },
                                         modifier = Modifier.size(24.dp),
-                                        tint = if (isBookmarked) AccentYellow else Color.White
+                                        tint = if (isBookmarked) {
+                                            MaterialTheme.colorScheme.secondary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
                                     )
                                 }
                             }
@@ -307,7 +323,7 @@ fun TvMovieDetailsScreen(
                                         fontSize = 36.sp,
                                         lineHeight = 42.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onBackground
                                     )
                                 }
 
@@ -322,14 +338,18 @@ fun TvMovieDetailsScreen(
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         movie.year?.let {
-                                            Text(it, fontSize = 16.sp, color = TextSecondary)
+                                            Text(
+                                                it,
+                                                fontSize = 16.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                         movie.ratingKinopoisk?.let { rating ->
                                             Spacer(Modifier.width(16.dp))
                                             Box(
                                                 modifier = Modifier
                                                     .background(
-                                                        Color.White.copy(alpha = 0.15f),
+                                                        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.15f),
                                                         RoundedCornerShape(6.dp)
                                                     )
                                                     .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -338,7 +358,7 @@ fun TvMovieDetailsScreen(
                                                     "★ %.1f".format(rating),
                                                     fontSize = 16.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = RatingGold
+                                                    color = LocalExtendedColors.current.ratingGold
                                                 )
                                             }
                                         }
@@ -360,7 +380,7 @@ fun TvMovieDetailsScreen(
                                             ?: "Описание отсутствует",
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
-                                        color = Color.White.copy(alpha = 0.85f),
+                                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
                                         maxLines = 5,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -386,16 +406,16 @@ fun TvMovieDetailsScreen(
                                             .focusRequester(playFocusRequester),
                                         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(14.dp)),
                                         colors = ClickableSurfaceDefaults.colors(
-                                            containerColor = Color.DarkGray,
-                                            contentColor = TextSecondary,
-                                            focusedContainerColor = AccentYellow,
-                                            focusedContentColor = MatteBlack
+                                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                                            focusedContentColor = MaterialTheme.colorScheme.onPrimary
                                         ),
                                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
                                         border = ClickableSurfaceDefaults.border(
                                             border = Border.None,
                                             focusedBorder = Border(
-                                                border = BorderStroke(2.dp, AccentYellow),
+                                                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
                                                 shape = RoundedCornerShape(14.dp)
                                             )
                                         )

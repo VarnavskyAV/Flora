@@ -4,13 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.alaka_ala.flora.data.network.kinopoisk.entities.CollectionEntity
-import com.alaka_ala.flora.data.network.kinopoisk.entities.FactsEntity
-import com.alaka_ala.flora.data.network.kinopoisk.entities.ImageEntity
-import com.alaka_ala.flora.data.network.kinopoisk.entities.MovieDetailsEntity
-import com.alaka_ala.flora.data.network.kinopoisk.entities.SearchEntity
-import com.alaka_ala.flora.data.network.kinopoisk.entities.SequelsEntity
-import com.alaka_ala.flora.data.network.kinopoisk.entities.SimilarEntity
+import com.alaka_ala.flora.data.network.kinopoisk.entities.*
 
 @Dao
 interface KinopoiskDao {
@@ -38,6 +32,13 @@ interface KinopoiskDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSearch(item: SearchEntity)
+
+    // ---- Search Filters (новый кэш) ----
+    @Query("SELECT * FROM search_filters WHERE cacheKey = :key LIMIT 1")
+    suspend fun getSearchFilter(key: String): SearchFilterEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSearchFilter(item: SearchFilterEntity)
 
     // ---- Similar ----
     @Query("SELECT * FROM similar WHERE kinopoiskId = :id LIMIT 1")
@@ -67,6 +68,16 @@ interface KinopoiskDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertImages(item: ImageEntity)
 
+
+    // ---- Video trailers ----
+    @Query("SELECT * FROM video_trailers WHERE kinopoiskId = :kinopoiskId")
+    suspend fun getVideoTrailers(kinopoiskId: Int): VideosEntity
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertVideoTrailers(items: VideosEntity)
+
+
+
     // ---- Очистка устаревших записей ----
     @Query("DELETE FROM movie_details WHERE lastUpdated < :threshold")
     suspend fun clearOldMovieDetails(threshold: Long)
@@ -76,4 +87,12 @@ interface KinopoiskDao {
 
     @Query("DELETE FROM searches WHERE cachedAt < :threshold")
     suspend fun clearOldSearches(threshold: Long)
+
+    @Query("DELETE FROM search_filters WHERE cachedAt < :threshold")
+    suspend fun clearOldSearchFilters(threshold: Long)
+
+    @Query("DELETE FROM video_trailers WHERE cachedAt < :threshold")
+    suspend fun clearOldVideoTrailers(threshold: Long)
+
+
 }

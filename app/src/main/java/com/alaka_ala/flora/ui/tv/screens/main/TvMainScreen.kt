@@ -1,5 +1,6 @@
 package com.alaka_ala.flora.ui.tv.screens.main
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -12,7 +13,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,14 +32,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import androidx.tv.material3.*
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.domain.viewmodels.main.HomeSection
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.main.UiState
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.*
+import com.alaka_ala.flora.ui.theme.LocalExtendedColors
 
 @Composable
 fun TvMainScreen(
@@ -46,16 +49,28 @@ fun TvMainScreen(
 
     when (val s = state) {
         is UiState.Loading -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AccentYellow)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
         is UiState.Error -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(text = s.message, color = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.height(16.dp))
-                    Button(onClick = { viewModel.loadHomeData(true) }) { Text("Повторить") }
+                    Button(onClick = { viewModel.loadHomeData(true) }) {
+                        Text("Повторить")
+                    }
                 }
             }
         }
@@ -63,12 +78,22 @@ fun TvMainScreen(
             LazyColumn(
                 contentPadding = PaddingValues(start = 24.dp, end = 48.dp, top = 24.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(40.dp),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
             ) {
                 items(s.data) { section ->
-                    TvSection(section) { id ->
-                        navController.navigate(Screen.MovieDetails.createRoute(id))
-                    }
+                    TvSection(
+                        section = section,
+                        onMovieClick = { id ->
+                            navController.navigate(Screen.MovieDetails.createRoute(id))
+                        },
+                        onMoreClick = {
+                            navController.navigate(
+                                Screen.CollectionMovies.createRoute(section.id, section.title)
+                            )
+                        }
+                    )
                 }
             }
         }
@@ -76,8 +101,11 @@ fun TvMainScreen(
 }
 
 @Composable
-fun TvSection(section: HomeSection, onMovieClick: (Int) -> Unit) {
-    // Фокус строки отслеживаем на самом LazyRow, а не на заголовке
+fun TvSection(
+    section: HomeSection,
+    onMovieClick: (Int) -> Unit,
+    onMoreClick: () -> Unit
+) {
     var isRowFocused by remember { mutableStateOf(false) }
 
     Column {
@@ -89,7 +117,11 @@ fun TvSection(section: HomeSection, onMovieClick: (Int) -> Unit) {
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isRowFocused) AccentYellow else TextPrimary
+                    color = if (isRowFocused) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onBackground
+                    }
                 )
             )
         }
@@ -98,13 +130,118 @@ fun TvSection(section: HomeSection, onMovieClick: (Int) -> Unit) {
             contentPadding = PaddingValues(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier
-                // hasFocus = true, если фокус у любого дочернего элемента
                 .onFocusChanged { isRowFocused = it.hasFocus }
         ) {
             items(section.movies) { movie ->
                 TvMovieCard(movie) {
                     movie.kinopoiskId?.let(onMovieClick)
                 }
+            }
+
+            // Кнопка «Больше» в конце списка
+            item(key = "more_${section.title}") {
+                TvMoreButton(
+                    label = "Больше",
+                    onClick = onMoreClick
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TvMoreButton(label: String, onClick: () -> Unit) {
+    var isFocused by remember { mutableStateOf(false) }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isFocused) 1.06f else 1f,
+        animationSpec = tween(180),
+        label = "moreScale"
+    )
+
+    val borderColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            MaterialTheme.colorScheme.secondary
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+        },
+        animationSpec = tween(180),
+        label = "moreBorder"
+    )
+
+    val bgColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+        },
+        animationSpec = tween(180),
+        label = "moreBg"
+    )
+
+    val contentColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            MaterialTheme.colorScheme.secondary
+        } else {
+            MaterialTheme.colorScheme.onBackground
+        },
+        animationSpec = tween(180),
+        label = "moreContent"
+    )
+
+    Box(
+        modifier = Modifier
+            .width(200.dp)
+            .height(300.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(180.dp)
+                .height(180.dp)
+                .onFocusChanged { isFocused = it.isFocused }
+                .selectable(
+                    selected = isFocused,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClick
+                )
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .shadow(
+                    elevation = if (isFocused) 16.dp else 6.dp,
+                    shape = RoundedCornerShape(16.dp),
+                    clip = false
+                )
+                .clip(RoundedCornerShape(16.dp))
+                .background(bgColor)
+                .border(
+                    width = if (isFocused) 3.dp else 1.dp,
+                    color = borderColor,
+                    shape = RoundedCornerShape(16.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "→",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 36.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = contentColor
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = contentColor
+                )
             }
         }
     }
@@ -114,22 +251,18 @@ fun TvSection(section: HomeSection, onMovieClick: (Int) -> Unit) {
 fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
     var isFocused by remember { mutableStateOf(false) }
 
-    // Плавный scale всей карточки
     val scale by animateFloatAsState(
         targetValue = if (isFocused) 1.10f else 1f,
         animationSpec = tween(180),
         label = "cardScale"
     )
 
-    // Плавное усиление тени при фокусе
     val shadowElevation by animateDpAsState(
         targetValue = if (isFocused) 16.dp else 8.dp,
         animationSpec = tween(180),
         label = "cardShadow"
     )
 
-    // Внешний Box резервирует место под увеличенную карточку,
-    // чтобы соседи не прыгали при фокусе
     Box(
         modifier = Modifier
             .width(224.dp)
@@ -140,18 +273,13 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
             modifier = Modifier
                 .width(200.dp)
                 .height(300.dp)
-                // 1) Сначала ловим фокус — ДО selectable/clickable
                 .onFocusChanged { isFocused = it.isFocused }
-                // 2) selectable сам делает элемент фокусируемым и обрабатывает
-                //    Enter / D-pad center за ОДНО нажатие (без двойного клика)
                 .selectable(
                     selected = isFocused,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onClick
                 )
-                // 3) Масштаб применяем ПОСЛЕ selectable,
-                //    чтобы hit-area и фокус не «уезжали»
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -159,7 +287,7 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                 .shadow(shadowElevation, RoundedCornerShape(12.dp), clip = false)
                 .clip(RoundedCornerShape(12.dp))
         ) {
-            val posterUrl = movie.coverUrl ?: movie.posterUrl ?: movie.posterUrlPreview
+            val posterUrl = movie.posterUrlPreview ?: movie.posterUrl ?: movie.coverUrl
 
             AsyncImage(
                 model = posterUrl,
@@ -168,7 +296,6 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Лёгкое затемнение всего постера для читаемости нижнего текста
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -181,31 +308,27 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                     )
             )
 
-            // === ФОКУС-ИНДИКАТОР ===
             if (isFocused) {
-                // Лёгкая белая подсветка
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.White.copy(alpha = 0.08f))
                 )
-                // Жёлтая рамка — заметный индикатор фокуса на TV
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .border(
                             width = 3.dp,
-                            color = AccentYellow,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(12.dp)
                         )
                 )
-                // Жёлтая полоска-индикатор внизу
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(AccentYellow)
+                        .background(MaterialTheme.colorScheme.primary)
                 )
             }
 
@@ -230,7 +353,7 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                     Text(
                         text = movie.year ?: "",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     movie.ratingKinopoisk?.let {
                         Spacer(modifier = Modifier.width(8.dp))
@@ -240,7 +363,7 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = RatingGold
+                            color = LocalExtendedColors.current.ratingGold
                         )
                     }
                 }

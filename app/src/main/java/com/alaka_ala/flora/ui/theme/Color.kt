@@ -13,12 +13,12 @@ val Pink40 = Color(0xFF7D5260)
 
 // Мои цвета
 // Матовый чёрный фон (не чистый #000, чтобы не резало глаз)
-val MatteBlack = Color(0xFF191919) // - background (0xFF1B1B1E)
-val SurfaceDark = Color(0xFF191919) // - Используется в навигации (0xFF212125)
+val MatteBlack = Color(0xFF191919) // - background (0xFF191919)
+val SurfaceDark = Color(0xFF191919) // - Используется в навигации (0xFF191919)
 val SurfaceElevated = Color(0xFF000000) // - Используется в навигации (0xFF272A29) (Не нашел где используется в навигации)
 
 // Голубой акцент (мягкий, не кислотный)
-val AccentYellow = Color(0xFF8BAF28) // Классный оранжевый цвет 0xFFDCA682
+val AccentYellow = Color(0xFF8BAF28) // Классный оранжевый цвет 0xFFDCA682 - 0xFF8BAF28
 val AccentYellowDim = Color(0xFF8BAF28)
 val OnAccent = Color(0xFF06121A)
 

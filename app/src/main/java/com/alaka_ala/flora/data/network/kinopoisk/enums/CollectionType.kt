@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.data.network.kinopoisk.utils
+package com.alaka_ala.flora.data.network.kinopoisk.enums
 
 enum class CollectionType() {
     TOP_POPULAR_ALL,

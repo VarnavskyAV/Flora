@@ -5,8 +5,10 @@ import com.alaka_ala.flora.data.network.kinopoisk.entities.FactsEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.ImageEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.MovieDetailsEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.SearchEntity
+import com.alaka_ala.flora.data.network.kinopoisk.entities.SearchFilterEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.SequelsEntity
 import com.alaka_ala.flora.data.network.kinopoisk.entities.SimilarEntity
+import com.alaka_ala.flora.data.network.kinopoisk.entities.VideosEntity
 import com.alaka_ala.flora.data.network.kinopoisk.interfaces.KinopoiskApi
 import com.alaka_ala.flora.data.network.kinopoisk.interfaces.KinopoiskDao
 import com.alaka_ala.flora.data.network.kinopoisk.models.*
@@ -21,13 +23,15 @@ class KinopoiskRepository(
 ) {
     companion object {
         // Время жизни кэша
-        const val CACHE_TTL_MOVIE_DETAILS = 24 * 60 * 60 * 1000L      // 24 часа
-        const val CACHE_TTL_COLLECTION = 6 * 60 * 60 * 1000L          // 6 часов
-        const val CACHE_TTL_SEARCH = 30 * 60 * 1000L                 // 30 минут
-        const val CACHE_TTL_SIMILAR = 12 * 60 * 60 * 1000L           // 12 часов
-        const val CACHE_TTL_SEQUELS = 24 * 60 * 60 * 1000L           // 24 часа
-        const val CACHE_TTL_FACTS = 24 * 60 * 60 * 1000L            // 24 часа
-        const val CACHE_TTL_IMAGES = 12 * 60 * 60 * 1000L           // 12 часов
+        const val CACHE_TTL_MOVIE_DETAILS = 24 * 60 * 60 * 1000L        // 24 часа
+        const val CACHE_TTL_COLLECTION = 6 * 60 * 60 * 1000L            // 6 часов
+        const val CACHE_TTL_SEARCH = 30 * 60 * 1000L                    // 30 минут
+        const val CACHE_TTL_FILTER_SEARCH = 24 * 60 * 60 * 1000L        // 24 часа
+        const val CACHE_TTL_SIMILAR = 12 * 60 * 60 * 1000L              // 12 часов
+        const val CACHE_TTL_SEQUELS = 24 * 60 * 60 * 1000L              // 24 часа
+        const val CACHE_TTL_FACTS = 24 * 60 * 60 * 1000L                // 24 часа
+        const val CACHE_TTL_IMAGES = 12 * 60 * 60 * 1000L               // 12 часов
+        const val CACHE_TTL_VIDEO_TRAILERS = 12 * 60 * 60 * 1000L      // 12 часов
     }
 
     private fun isFresh(cachedAt: Long, ttl: Long) = System.currentTimeMillis() - cachedAt < ttl
@@ -270,6 +274,111 @@ class KinopoiskRepository(
         }
     }
 
+
+    // ---------------- Поиск по фильтру ----------------
+    suspend fun searchByFilter(
+        order: String = "RATING",
+        type: String = "ALL",
+        ratingFrom: Int = 0,
+        ratingTo: Int = 10,
+        yearFrom: Int = 1000,
+        yearTo: Int = 3000,
+        keyword: String? = null,
+        page: Int = 1,
+        forceRefresh: Boolean = false
+    ): FilteredFilmsResponse? {
+        val key = buildString {
+            append(order).append('|')
+            append(type).append('|')
+            append(ratingFrom).append('|')
+            append(ratingTo).append('|')
+            append(yearFrom).append('|')
+            append(yearTo).append('|')
+            append(keyword ?: "").append('|')
+            append(page)
+        }
+
+        val cached = dao.getSearchFilter(key)
+        if (!forceRefresh && cached != null && isFresh(cached.cachedAt, CACHE_TTL_FILTER_SEARCH)) {
+            val t = object : TypeToken<List<FilteredFilmItem>>() {}.type
+            val items: List<FilteredFilmItem> = gson.fromJson(cached.itemsJson, t)
+            return FilteredFilmsResponse(
+                total = cached.total,
+                totalPages = cached.totalPages,
+                items = items
+            )
+        }
+
+        return try {
+            val remote = api.searchByFilter(
+                order = order,
+                type = type,
+                ratingFrom = ratingFrom,
+                ratingTo = ratingTo,
+                yearFrom = yearFrom,
+                yearTo = yearTo,
+                keyword = keyword?.takeIf { it.isNotBlank() },
+                page = page
+            )
+            dao.insertSearchFilter(
+                SearchFilterEntity(
+                    cacheKey = key,
+                    order = order,
+                    type = type,
+                    ratingFrom = ratingFrom,
+                    ratingTo = ratingTo,
+                    yearFrom = yearFrom,
+                    yearTo = yearTo,
+                    keyword = keyword,
+                    page = page,
+                    total = remote.total,
+                    totalPages = remote.totalPages,
+                    itemsJson = gson.toJson(remote.items)
+                )
+            )
+            remote
+        } catch (e: Exception) {
+            cached?.let {
+                val t = object : TypeToken<List<FilteredFilmItem>>() {}.type
+                val items: List<FilteredFilmItem> = gson.fromJson(it.itemsJson, t)
+                FilteredFilmsResponse(
+                    total = it.total,
+                    totalPages = it.totalPages,
+                    items = items
+                )
+            }
+        }
+    }
+
+
+    // Поиск видео трейлеров тизеров и т.д.
+    suspend fun getVideos(kinopoiskId: Int, forceRefresh: Boolean = false) : VideoApiResponse ? {
+        val cached = dao.getVideoTrailers(kinopoiskId)
+        if (!forceRefresh && isFresh(cached.cachedAt, CACHE_TTL_VIDEO_TRAILERS)) {
+            val type = object : TypeToken<List<VideoItem>>() {}.type
+            val items: List<VideoItem> = gson.fromJson(cached.itemsJson, type)
+            return VideoApiResponse(items.size, items)
+        }
+        return try {
+            val remote = api.getVideos(kinopoiskId.toString())
+            dao.insertVideoTrailers(
+                VideosEntity(
+                    kinopoiskId = kinopoiskId,
+                    total = remote.total,
+                    itemsJson = gson.toJson(remote.items)
+                )
+            )
+            remote
+        } catch (e: Exception) {
+            cached?.let {
+                val type = object : TypeToken<List<VideoItem>>() {}.type
+                val items: List<VideoItem> = gson.fromJson(cached.itemsJson, type)
+                VideoApiResponse(items.size, items)
+            }
+        }
+    }
+
+
     // ---------------- Очистка устаревшего кэша ----------------
 
     suspend fun cleanOldCache() {
@@ -277,5 +386,11 @@ class KinopoiskRepository(
         dao.clearOldMovieDetails(now - CACHE_TTL_MOVIE_DETAILS * 2)
         dao.clearOldCollections(now - CACHE_TTL_COLLECTION * 2)
         dao.clearOldSearches(now - CACHE_TTL_SEARCH * 2)
+        dao.clearOldSearchFilters(now - CACHE_TTL_FILTER_SEARCH * 2)
+        dao.clearOldVideoTrailers(now - CACHE_TTL_VIDEO_TRAILERS * 2)
     }
+
+
+
+
 }

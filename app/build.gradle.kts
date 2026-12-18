@@ -95,6 +95,9 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-ui-compose-material3:1.11.1")
 
+    // Preferences
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
     // TV Module
     implementation("androidx.tv:tv-material:1.1.0")
 }
