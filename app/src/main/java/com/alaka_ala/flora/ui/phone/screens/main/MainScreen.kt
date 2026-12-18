@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.phone.screens
+package com.alaka_ala.flora.ui.phone.screens.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,7 +69,7 @@ fun MainScreen(
 
 @Composable
 fun SectionPhone(section: HomeSection, onMovieClick: (Int) -> Unit) {
-    Column {
+    Column(modifier = Modifier.padding(top = 32.dp)) {
         Text(
             text = section.title,
             style = MaterialTheme.typography.titleLarge,

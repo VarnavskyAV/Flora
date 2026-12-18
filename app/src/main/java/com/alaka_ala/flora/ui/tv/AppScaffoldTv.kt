@@ -3,39 +3,51 @@ package com.alaka_ala.flora.ui.tv
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.tv.material3.Icon
+import androidx.tv.material3.IconButton
+import androidx.tv.material3.IconButtonDefaults
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.ui.navigation.AppNavGraph
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.*
+import com.alaka_ala.flora.ui.theme.AccentYellow
+import com.alaka_ala.flora.ui.theme.MatteBlack
+import com.alaka_ala.flora.ui.theme.SurfaceDark
+import com.alaka_ala.flora.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
-import androidx.tv.material3.Icon
-import androidx.tv.material3.IconButton
-import androidx.tv.material3.IconButtonDefaults
-import androidx.tv.material3.Text
-import androidx.tv.material3.MaterialTheme
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -50,11 +62,11 @@ fun AppScaffoldTv(
     val showNavigation = currentRoute != Screen.MovieDetails.route
 
     val navItems = listOf(
-        Triple(Screen.Main, "Главная", Icons.Outlined.Home),
-        Triple(Screen.Search, "Поиск", Icons.Outlined.Search),
-        Triple(Screen.Collections, "Подборки", Icons.Outlined.Star),
-        Triple(Screen.Profile, "Профиль", Icons.Outlined.Person),
-        Triple(Screen.Settings, "Настройки", Icons.Outlined.Settings)
+        Triple(Screen.Main, "Главная", ImageVector.vectorResource(R.drawable.home_menu)),
+        Triple(Screen.Search, "Поиск", ImageVector.vectorResource(R.drawable.search_menu)),
+        Triple(Screen.Bookmark, "Закладки", ImageVector.vectorResource(R.drawable.favorite_menu)),
+        Triple(Screen.Profile, "Профиль", ImageVector.vectorResource(R.drawable.account_menu)),
+        Triple(Screen.Settings, "Настройки", ImageVector.vectorResource(R.drawable.settings_menu))
     )
 
     val focusRequesters = remember { navItems.map { FocusRequester() } }

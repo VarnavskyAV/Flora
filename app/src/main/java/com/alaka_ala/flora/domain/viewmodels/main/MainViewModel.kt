@@ -23,7 +23,9 @@ sealed interface UiState<out T> {
     data class Error(val message: String) : UiState<Nothing>
 }
 
-class MainViewModel(private val repo: KinopoiskRepository) : ViewModel() {
+class MainViewModel(
+    private val repo: KinopoiskRepository
+) : ViewModel() {
 
     private val _sections = MutableStateFlow<UiState<List<HomeSection>>>(UiState.Loading)
     val sections: StateFlow<UiState<List<HomeSection>>> = _sections.asStateFlow()

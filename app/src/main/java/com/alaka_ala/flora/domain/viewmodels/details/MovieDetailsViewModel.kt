@@ -2,7 +2,10 @@ package com.alaka_ala.flora.domain.viewmodels.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alaka_ala.flora.data.local.bookmark.BookmarkDao
+import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
+import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
@@ -17,14 +20,9 @@ sealed interface DetailsUiState {
     data class Error(val message: String) : DetailsUiState
 }
 
-sealed interface SectionState<out T> {
-    data object Loading : SectionState<Nothing>
-    data object Empty : SectionState<Nothing>
-    data class Content<T>(val items: List<T>) : SectionState<T>
-}
-
 class MovieDetailsViewModel(
     private val repository: KinopoiskRepository,
+    private val bookmarkDao: BookmarkDao,
     private val kinopoiskId: Int
 ) : ViewModel() {
 
@@ -40,6 +38,9 @@ class MovieDetailsViewModel(
     private val _prequels = MutableStateFlow<SectionState<SequelsApiResponse>>(SectionState.Loading)
     val prequels: StateFlow<SectionState<SequelsApiResponse>> = _prequels.asStateFlow()
 
+    private val _facts = MutableStateFlow<SectionState<FactItem>>(SectionState.Loading)
+    val facts: StateFlow<SectionState<FactItem>> = _facts.asStateFlow()
+
     init {
         loadAll()
     }
@@ -48,6 +49,7 @@ class MovieDetailsViewModel(
         loadDetails(forceRefresh)
         loadSimilar(forceRefresh)
         loadSequelsAndPrequels(forceRefresh)
+        loadFacts(forceRefresh)
     }
 
     private fun loadDetails(forceRefresh: Boolean) {
@@ -93,6 +95,52 @@ class MovieDetailsViewModel(
             } catch (e: Exception) {
                 _sequels.value = SectionState.Empty
                 _prequels.value = SectionState.Empty
+            }
+        }
+    }
+
+    fun loadFacts(forceRefresh: Boolean = false) {
+        viewModelScope.launch {
+            _facts.value = SectionState.Loading
+            try {
+                val resp = repository.getFacts(kinopoiskId, forceRefresh)
+                val items = resp?.items ?: emptyList()
+                _facts.value = if (items.isEmpty()) SectionState.Empty
+                else SectionState.Content(items)
+            } catch (e: Exception) {
+                _facts.value = SectionState.Empty
+            }
+        }
+    }
+
+
+    // Работа с закладками
+    private val _isBookmarked = MutableStateFlow(false)
+    val isBookmarked: StateFlow<Boolean> = _isBookmarked.asStateFlow()
+
+    fun checkBookmark(kinopoiskId: Int) {
+        viewModelScope.launch {
+            _isBookmarked.value = bookmarkDao.isBookmarked(kinopoiskId)
+        }
+    }
+
+    fun toggleBookmark(movie: MovieDetailsData) {
+        viewModelScope.launch {
+            val id = movie.kinopoiskId ?: return@launch
+            if (_isBookmarked.value) {
+                bookmarkDao.deleteBookmark(id)
+                _isBookmarked.value = false
+            } else {
+                bookmarkDao.insertBookmark(
+                    BookmarkEntity(
+                        kinopoiskId = id,
+                        title = movie.nameRu ?: movie.nameEn ?: movie.nameOriginal ?: "",
+                        posterUrl = movie.posterUrl ?: movie.posterUrlPreview ?: "",
+                        isBookmarked = true,
+                        isHistory = false
+                    )
+                )
+                _isBookmarked.value = true
             }
         }
     }

@@ -2,12 +2,12 @@ package com.alaka_ala.flora.ui.tv.screens.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,14 +39,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,8 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
+import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
 import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
@@ -69,6 +72,7 @@ import com.alaka_ala.flora.ui.theme.MatteBlack
 import com.alaka_ala.flora.ui.theme.RatingGold
 import com.alaka_ala.flora.ui.theme.SurfaceDark
 import com.alaka_ala.flora.ui.theme.TextSecondary
+import com.alaka_ala.flora.ui.common.TvFactsSection
 import com.alaka_ala.flora.ui.tv.screens.details.TvMovieStrip
 import kotlinx.coroutines.delay
 
@@ -81,6 +85,8 @@ fun TvMovieDetailsScreen(
     val similar by viewModel.similar.collectAsState()
     val sequels by viewModel.sequels.collectAsState()
     val prequels by viewModel.prequels.collectAsState()
+    val facts by viewModel.facts.collectAsState()
+    val isBookmarked by viewModel.isBookmarked.collectAsState()
 
     val playFocusRequester = remember { FocusRequester() }
     val backFocusRequester = remember { FocusRequester() }
@@ -89,21 +95,6 @@ fun TvMovieDetailsScreen(
     var showRating by remember { mutableStateOf(false) }
     var showDescription by remember { mutableStateOf(false) }
     var showButton by remember { mutableStateOf(false) }
-
-    var isBackFocused by remember { mutableStateOf(false) }
-    var isPlayFocused by remember { mutableStateOf(false) }
-
-    val backScale by animateFloatAsState(
-        targetValue = if (isBackFocused) 1.15f else 1f,
-        animationSpec = tween(180),
-        label = "backScale"
-    )
-
-    val playScale by animateFloatAsState(
-        targetValue = if (isPlayFocused) 1.05f else 1f,
-        animationSpec = tween(180),
-        label = "playScale"
-    )
 
     BackHandler {
         navController.popBackStack()
@@ -163,10 +154,16 @@ fun TvMovieDetailsScreen(
                 (sequels as? SectionState.Content)?.items?.mapNotNull { it.toStrip() } ?: emptyList()
             val prequelMovies: List<StripMovie> =
                 (prequels as? SectionState.Content)?.items?.mapNotNull { it.toStrip() } ?: emptyList()
+            val factItems: List<FactItem> =
+                (facts as? SectionState.Content)?.items ?: emptyList()
+
+            LaunchedEffect(movie.kinopoiskId) {
+                movie.kinopoiskId?.let { viewModel.checkBookmark(it) }
+            }
 
             Box(modifier = Modifier.fillMaxSize().background(MatteBlack)) {
 
-                // ===== HERO BACKGROUND (не скроллится, фон) =====
+                // ===== HERO BACKGROUND =====
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -204,35 +201,37 @@ fun TvMovieDetailsScreen(
 
                 // ===== SCROLLABLE CONTENT =====
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().focusRestorer(),
                     contentPadding = PaddingValues(bottom = 48.dp)
                 ) {
-                    // ===== HERO + BACK BUTTON =====
+                    // ===== HERO + BACK + BOOKMARK =====
                     item {
                         Box(modifier = Modifier.fillMaxWidth()) {
 
-                            // ===== BACK BUTTON (внутри item → скроллится) =====
+                            // Кнопка Назад
                             Surface(
                                 onClick = { navController.popBackStack() },
                                 modifier = Modifier
                                     .padding(32.dp)
                                     .align(Alignment.TopStart)
                                     .size(48.dp)
-                                    .scale(backScale)
                                     .shadow(6.dp, CircleShape)
-                                    .onFocusChanged { isBackFocused = it.isFocused }
+                                    .onFocusChanged { /* no-op */ }
                                     .focusRequester(backFocusRequester),
                                 shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                                 colors = ClickableSurfaceDefaults.colors(
                                     containerColor = SurfaceDark.copy(alpha = 0.7f),
                                     contentColor = Color.White,
-                                    focusedContainerColor = SurfaceDark,
-                                    focusedContentColor = Color.White
+                                    focusedContainerColor = AccentYellow,
+                                    focusedContentColor = MatteBlack
                                 ),
-                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
                                 border = ClickableSurfaceDefaults.border(
                                     border = Border.None,
-                                    focusedBorder = Border.None
+                                    focusedBorder = Border(
+                                        border = BorderStroke(2.dp, AccentYellow),
+                                        shape = CircleShape
+                                    )
                                 )
                             ) {
                                 Box(
@@ -247,7 +246,47 @@ fun TvMovieDetailsScreen(
                                 }
                             }
 
-                            // ===== HERO CONTENT (текст + кнопка «Смотреть») =====
+                            // Кнопка Закладка
+                            Surface(
+                                onClick = { viewModel.toggleBookmark(movie) },
+                                modifier = Modifier
+                                    .padding(32.dp)
+                                    .align(Alignment.TopEnd)
+                                    .size(48.dp)
+                                    .shadow(6.dp, CircleShape),
+                                shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
+                                colors = ClickableSurfaceDefaults.colors(
+                                    containerColor = SurfaceDark.copy(alpha = 0.7f),
+                                    contentColor = if (isBookmarked) AccentYellow else Color.White,
+                                    focusedContainerColor = AccentYellow,
+                                    focusedContentColor = MatteBlack
+                                ),
+                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
+                                border = ClickableSurfaceDefaults.border(
+                                    border = Border.None,
+                                    focusedBorder = Border(
+                                        border = BorderStroke(2.dp, AccentYellow),
+                                        shape = CircleShape
+                                    )
+                                )
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.favorite),
+                                        contentDescription = if (isBookmarked) {
+                                            "Убрать из избранного"
+                                        } else {
+                                            "Добавить в избранное"
+                                        },
+                                        modifier = Modifier.size(24.dp),
+                                        tint = if (isBookmarked) AccentYellow else Color.White
+                                    )
+                                }
+                            }
+
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth(0.55f)
@@ -341,23 +380,24 @@ fun TvMovieDetailsScreen(
                                     Surface(
                                         onClick = { /* TODO: Watch logic */ },
                                         modifier = Modifier
-                                            .scale(playScale)
                                             .width(200.dp)
                                             .height(56.dp)
                                             .shadow(8.dp, RoundedCornerShape(14.dp))
-                                            .onFocusChanged { isPlayFocused = it.isFocused }
                                             .focusRequester(playFocusRequester),
                                         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(14.dp)),
                                         colors = ClickableSurfaceDefaults.colors(
                                             containerColor = Color.DarkGray,
                                             contentColor = TextSecondary,
-                                            focusedContainerColor = SurfaceDark,
-                                            focusedContentColor = Color.White
+                                            focusedContainerColor = AccentYellow,
+                                            focusedContentColor = MatteBlack
                                         ),
-                                        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+                                        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
                                         border = ClickableSurfaceDefaults.border(
                                             border = Border.None,
-                                            focusedBorder = Border.None
+                                            focusedBorder = Border(
+                                                border = BorderStroke(2.dp, AccentYellow),
+                                                shape = RoundedCornerShape(14.dp)
+                                            )
                                         )
                                     ) {
                                         Box(
@@ -412,6 +452,16 @@ fun TvMovieDetailsScreen(
                             ) { id ->
                                 navController.navigate(Screen.MovieDetails.createRoute(id))
                             }
+                        }
+                    }
+
+                    // ===== ФАКТЫ =====
+                    if (factItems.isNotEmpty()) {
+                        item {
+                            Spacer(Modifier.height(24.dp))
+                            TvFactsSection(
+                                facts = factItems
+                            )
                         }
                     }
                 }

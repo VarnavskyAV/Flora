@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.tv.screens
+package com.alaka_ala.flora.ui.tv.screens.main
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
