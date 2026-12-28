@@ -1,0 +1,201 @@
+package com.alaka_ala.flora.domain.player
+
+import android.content.Context
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.alaka_ala.flora.common.normalizeSubtitleName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@OptIn(UnstableApi::class)
+class PlayerEngine(
+    context: Context,
+    private val upstreamFactory: DataSource.Factory = defaultUpstream(context),
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    val player: ExoPlayer = ExoPlayer.Builder(context)
+        .setMediaSourceFactory(DefaultMediaSourceFactory(upstreamFactory))
+        .build()
+
+    private val _state = MutableStateFlow(EngineState())
+    val state: StateFlow<EngineState> = _state.asStateFlow()
+
+    private var pendingAudioIndex: Int? = null
+    private var pendingSubtitleKey: String? = null
+    private var pendingDisableSubtitles: Boolean = false
+
+    init {
+        player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                _state.update { it.copy(isPlaying = isPlaying) }
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                _state.update {
+                    it.copy(
+                        isBuffering = playbackState == Player.STATE_BUFFERING,
+                        durationMs = player.duration.coerceAtLeast(0L),
+                        ended = playbackState == Player.STATE_ENDED,
+                    )
+                }
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                _state.update { it.copy(currentMediaId = mediaItem?.mediaId) }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                _state.update { it.copy(error = error.message) }
+            }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                applyPendingTracks(tracks)
+            }
+        })
+
+        // Тикер позиции
+        scope.launch {
+            while (true) {
+                _state.update {
+                    it.copy(positionMs = player.currentPosition.coerceAtLeast(0L))
+                }
+                kotlinx.coroutines.delay(500)
+            }
+        }
+    }
+
+    // ─── Публичный API ─────────────────────────────────────────────────────
+
+    fun setPlaylist(items: List<MediaItem>, startIndex: Int, startPositionMs: Long = 0L) {
+        player.setMediaItems(items, startIndex, startPositionMs)
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    fun selectAudio(index: Int) {
+        if (!tryApplyAudioNow(index)) pendingAudioIndex = index
+    }
+
+    fun selectSubtitle(key: String?) {
+        if (!tryApplySubtitleNow(key)) {
+            if (key == null) pendingDisableSubtitles = true else pendingSubtitleKey = key
+        }
+    }
+
+    fun togglePlayPause() = if (player.isPlaying) player.pause() else player.play()
+    fun seekTo(ms: Long) = player.seekTo(ms.coerceAtLeast(0L))
+    fun seekBy(deltaMs: Long) {
+        val newPos = (player.currentPosition + deltaMs)
+            .coerceIn(0L, player.duration.coerceAtLeast(0L))
+        player.seekTo(newPos)
+    }
+
+    fun release() {
+        scope.cancel()
+        player.release()
+    }
+
+    // ─── Треки ─────────────────────────────────────────────────────────────
+
+    private fun applyPendingTracks(tracks: Tracks) {
+        pendingAudioIndex?.let { idx ->
+            if (tryApplyAudioNow(idx)) pendingAudioIndex = null
+        }
+        when {
+            pendingDisableSubtitles -> {
+                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    .build()
+                pendingDisableSubtitles = false
+            }
+            pendingSubtitleKey != null -> {
+                if (tryApplySubtitleNow(pendingSubtitleKey)) pendingSubtitleKey = null
+            }
+        }
+    }
+
+    private fun tryApplyAudioNow(trackIndex: Int): Boolean {
+        val tracks = player.currentTracks
+        if (tracks.groups.isEmpty()) return false
+        val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+        if (trackIndex !in audioGroups.indices) return false
+
+        val group = audioGroups[trackIndex]
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, 0))
+            .build()
+        return true
+    }
+
+    private fun tryApplySubtitleNow(key: String?): Boolean {
+        val tracks = player.currentTracks
+        if (tracks.groups.isEmpty()) return false
+
+        if (key == null) {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .build()
+            return true
+        }
+        val textGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
+        val match = textGroups.firstOrNull { group ->
+            (0 until group.mediaTrackGroup.length).any { i ->
+                normalizeSubtitleName(group.mediaTrackGroup.getFormat(i).label ?: "") == key
+            }
+        } ?: return false
+
+        val trackIndex = (0 until match.mediaTrackGroup.length).firstOrNull { i ->
+            normalizeSubtitleName(match.mediaTrackGroup.getFormat(i).label ?: "") == key
+        } ?: 0
+
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            .setOverrideForType(TrackSelectionOverride(match.mediaTrackGroup, trackIndex))
+            .build()
+        return true
+    }
+
+    companion object {
+        fun defaultUpstream(context: Context): DataSource.Factory {
+            val http = DefaultHttpDataSource.Factory()
+                .setUserAgent(
+                    "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 " +
+                            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                )
+                .setAllowCrossProtocolRedirects(true)
+            return DefaultDataSource.Factory(context, http)
+        }
+    }
+}
+
+data class EngineState(
+    val isPlaying: Boolean = false,
+    val isBuffering: Boolean = false,
+    val ended: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val currentMediaId: String? = null,
+    val error: String? = null,
+)

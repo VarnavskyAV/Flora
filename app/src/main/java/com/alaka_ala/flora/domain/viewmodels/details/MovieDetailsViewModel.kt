@@ -4,15 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.data.local.bookmark.BookmarkDao
 import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
+import com.alaka_ala.flora.data.network.cdn.collapse.CollapseRepository
+import com.alaka_ala.flora.data.network.cdn.collapse.common.CollapseApi
+import com.alaka_ala.flora.data.network.cdn.collapse.common.CollapseRetrofitClient
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface DetailsUiState {
     data object Loading : DetailsUiState
@@ -65,6 +70,7 @@ class MovieDetailsViewModel(
             } catch (e: Exception) {
                 _detailsState.value = DetailsUiState.Error(e.message ?: "Ошибка загрузки")
             }
+
         }
     }
 
