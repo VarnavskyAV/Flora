@@ -22,7 +22,7 @@ import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModelFactory
 import com.alaka_ala.flora.ui.phone.screens.main.MainScreen
-import com.alaka_ala.flora.ui.phone.screens.boookmark.MovieBookmarkScreen
+import com.alaka_ala.flora.ui.phone.screens.bookmark.MovieBookmarkScreen
 import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
 import com.alaka_ala.flora.ui.phone.screens.details.MovieDetailsScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.ProfileScreen

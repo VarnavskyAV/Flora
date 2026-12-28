@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.phone.screens.player.strategy.hdvb
+package com.alaka_ala.flora.domain.player.source.hdvb
 
 import android.net.Uri
 import androidx.media3.common.C
@@ -25,21 +25,18 @@ class HdvbResolvingDataSource(
         val realUrl = if (rawUri.startsWith(TOKEN_SCHEME)) {
             resolveToken(rawUri)
         } else {
-            rawUri // обычный http/https (например, для фильмов)
+            rawUri
         }
 
         val newSpec = dataSpec.withUri(Uri.parse(realUrl))
-        val ds = upstream
-        delegate = ds
-        return ds.open(newSpec)
+        delegate = upstream
+        return upstream.open(newSpec)
     }
 
     private fun resolveToken(rawUri: String): String {
         val token = rawUri.removePrefix(TOKEN_SCHEME)
         cache[token]?.let { return it }
 
-        // ExoPlayer вызывает open() на своём loader-потоке, не на main.
-        // runBlocking тут допустим — это стандартная практика для resolving DataSource.
         val url = runBlocking {
             try {
                 parser.getSerialFileUrl(token)
@@ -61,10 +58,7 @@ class HdvbResolvingDataSource(
         delegate = null
     }
 
-    override fun addTransferListener(transferListener: TransferListener) {
-        // listener должен попасть в настоящий upstream DataSource.
-        // Прокидываем в фабрику — см. ниже.
-    }
+    override fun addTransferListener(transferListener: TransferListener) = Unit
 
     companion object {
         const val TOKEN_SCHEME = "hdvb-token://"

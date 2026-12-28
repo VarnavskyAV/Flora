@@ -1,6 +1,5 @@
 package com.alaka_ala.flora.ui.phone.screens.details
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,8 +57,8 @@ import com.alaka_ala.flora.ui.common.FactsSection
 import com.alaka_ala.flora.ui.common.MovieStrip
 import com.alaka_ala.flora.ui.common.StripMovie
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.phone.screens.player.PlayerCollapseActivity
-import com.alaka_ala.flora.ui.phone.screens.player.PlayerHDVBActivity
+import com.alaka_ala.flora.domain.player.PlayerSourceId
+import com.alaka_ala.flora.ui.phone.screens.player.PlayerActivity
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
 
 @Composable
@@ -286,25 +285,14 @@ fun MovieDetailsScreen(
                     item {
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = {
-                            /*val intent = Intent(context, PlayerHDVBActivity::class.java).apply {
-                                putExtra("movieId", movie.kinopoiskId.toString())
-                                putExtra("type", movie.type)
-                                putExtra("startTranslation", 0)
-                                putExtra("startSeason", 0)
-                                putExtra("startEpisode", 0)
-                            }
-                            context.startActivity(intent)*/
-
-                            val intent = Intent(context, PlayerCollapseActivity::class.java).apply {
-                                putExtra("movieId", movie.kinopoiskId.toString())
-                                putExtra("type", movie.type)
-                                putExtra("startTranslation", 0)
-                                putExtra("startSeason", 0)
-                                putExtra("startEpisode", 0)
-                            }
-                            context.startActivity(intent)
-
-
+                            context.startActivity(
+                                PlayerActivity.intent(
+                                    context = context,
+                                    source = PlayerSourceId.COLLAPSE,
+                                    movieId = movie.kinopoiskId.toString(),
+                                    type = movie.type,
+                                )
+                            )
                         }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp)) {
 
                             Icon(Icons.Default.PlayArrow, contentDescription = "Смотреть", modifier = Modifier.size(16.dp))

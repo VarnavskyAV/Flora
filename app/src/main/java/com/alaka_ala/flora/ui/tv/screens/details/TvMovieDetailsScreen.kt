@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +63,7 @@ import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
+import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
@@ -70,6 +72,7 @@ import com.alaka_ala.flora.ui.common.TvFactsSection
 import com.alaka_ala.flora.ui.common.TvMovieStrip
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.tv.screens.player.TvPlayerActivity
 import kotlinx.coroutines.delay
 
 @Composable
@@ -77,6 +80,7 @@ fun TvMovieDetailsScreen(
     viewModel: MovieDetailsViewModel,
     navController: NavHostController
 ) {
+    val context = LocalContext.current
     val state by viewModel.detailsState.collectAsState()
     val similar by viewModel.similar.collectAsState()
     val sequels by viewModel.sequels.collectAsState()
@@ -398,7 +402,18 @@ fun TvMovieDetailsScreen(
                                     )
                                 ) {
                                     Surface(
-                                        onClick = { /* TODO: Watch logic */ },
+                                        onClick = {
+                                            movie.kinopoiskId?.let { id ->
+                                                context.startActivity(
+                                                    TvPlayerActivity.intent(
+                                                        context = context,
+                                                        source = PlayerSourceId.COLLAPSE,
+                                                        movieId = id.toString(),
+                                                        type = movie.type,
+                                                    )
+                                                )
+                                            }
+                                        },
                                         modifier = Modifier
                                             .width(200.dp)
                                             .height(56.dp)

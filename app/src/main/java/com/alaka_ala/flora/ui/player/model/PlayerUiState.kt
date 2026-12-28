@@ -1,8 +1,6 @@
-package com.alaka_ala.flora.ui.phone.screens.player.models
+package com.alaka_ala.flora.ui.player.model
 
-import com.alaka_ala.flora.ui.phone.screens.player.PlayerPanel
-import com.alaka_ala.flora.ui.phone.screens.player.VideoResizeMode
-
+/** Состояние экрана плеера, общее для телефона и ТВ. */
 data class PlayerUiState(
     val movieId: String = "0",
     val type: String = TypeContent.MOVIE.name,
@@ -16,6 +14,11 @@ data class PlayerUiState(
     val episodeIndex: Int = 0,
     val currentSeasonEpisodes: List<Int> = emptyList(),
 
+    /** Имена субтитров текущей серии; пустой список — субтитров нет. */
+    val subtitles: List<String> = emptyList(),
+    /** Ключ выбранных субтитров (normalizeSubtitleName), null — выключены. */
+    val subtitleKey: String? = null,
+
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
     val isControlsVisible: Boolean = true,
@@ -26,27 +29,8 @@ data class PlayerUiState(
     val openPanel: PlayerPanel = PlayerPanel.None,
     val gestureHint: String? = null,
 
-    val resizeMode: VideoResizeMode = VideoResizeMode.Fit
-) {
-    constructor(
-        title: String,
-        translations: List<String>,
-        seasons: List<SeasonInfo>,
-        seasonIndex: Int,
-        episodeIndex: Int,
-        translationIndex: Int,
-        currentSeasonEpisodes: List<Int>,
-        error: Nothing?
-    ) : this()
-
-    constructor(
-        translationIndex: Int,
-        seasons: List<SeasonInfo>,
-        seasonIndex: Int,
-        episodeIndex: Int,
-        currentSeasonEpisodes: List<Int>
-    ) : this()
-}
+    val resizeMode: VideoResizeMode = VideoResizeMode.Fit,
+)
 
 enum class TypeContent {
     MOVIE,

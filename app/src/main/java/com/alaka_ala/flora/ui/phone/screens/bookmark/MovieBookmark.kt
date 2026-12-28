@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.phone.screens.boookmark
+package com.alaka_ala.flora.ui.phone.screens.bookmark
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

@@ -1,11 +1,9 @@
 package com.alaka_ala.flora.domain.player
 
 import android.content.Context
-import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
@@ -16,7 +14,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import com.alaka_ala.flora.common.normalizeSubtitleName
+import com.alaka_ala.flora.domain.player.util.normalizeSubtitleName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -78,7 +76,10 @@ class PlayerEngine(
         scope.launch {
             while (true) {
                 _state.update {
-                    it.copy(positionMs = player.currentPosition.coerceAtLeast(0L))
+                    it.copy(
+                        positionMs = player.currentPosition.coerceAtLeast(0L),
+                        durationMs = player.duration.coerceAtLeast(0L),
+                    )
                 }
                 kotlinx.coroutines.delay(500)
             }
