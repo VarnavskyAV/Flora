@@ -17,6 +17,10 @@ class PlaybackProgressRepository(
 
     suspend fun get(movieId: String): PlaybackProgress? = dao.getById(movieId)?.toDomain()
 
+    /** Позиция конкретного фильма или сериала; не зависит от того, последний ли он. */
+    fun observe(movieId: String): Flow<PlaybackProgress?> =
+        dao.observeById(movieId).map { it?.toDomain() }
+
     suspend fun save(progress: PlaybackProgress) {
         val timestamp = now()
         val current = dao.getById(progress.movieId)

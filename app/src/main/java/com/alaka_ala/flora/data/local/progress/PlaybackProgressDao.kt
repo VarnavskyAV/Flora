@@ -15,6 +15,9 @@ interface PlaybackProgressDao {
     @Query("SELECT * FROM playback_progress WHERE movieId = :movieId LIMIT 1")
     suspend fun getById(movieId: String): PlaybackProgressEntity?
 
+    @Query("SELECT * FROM playback_progress WHERE movieId = :movieId LIMIT 1")
+    fun observeById(movieId: String): Flow<PlaybackProgressEntity?>
+
     @Query(
         "SELECT * FROM playback_progress " +
             "WHERE isFinished = 0 " +

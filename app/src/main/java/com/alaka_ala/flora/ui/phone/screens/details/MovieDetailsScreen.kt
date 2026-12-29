@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -54,7 +55,9 @@ import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
+import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
+import com.alaka_ala.flora.domain.playback.PlaybackProgress
 import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
@@ -62,6 +65,7 @@ import com.alaka_ala.flora.ui.common.FactsSection
 import com.alaka_ala.flora.ui.common.MovieStrip
 import com.alaka_ala.flora.ui.common.StripMovie
 import com.alaka_ala.flora.ui.common.movieMetaLine
+import com.alaka_ala.flora.ui.common.resumeLabel
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.phone.screens.player.PlayerActivity
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
@@ -117,9 +121,35 @@ fun MovieDetailsScreen(
                 (facts as? SectionState.Content)?.items ?: emptyList()
 
             val isBookmarked by viewModel.isBookmarked.collectAsState()
+            val savedProgress by viewModel.playbackProgress.collectAsState()
+            val resumePoint = savedProgress?.takeIf {
+                !it.isFinished && it.movieId == movie.kinopoiskId?.toString()
+            }
 
             LaunchedEffect(movie.kinopoiskId) {
                 movie.kinopoiskId?.let { viewModel.checkBookmark(it) }
+            }
+
+            val launchMovie: (PlaybackProgress?) -> Unit = { point ->
+                movie.kinopoiskId?.let { id ->
+                    val source = point?.let {
+                        PlayerSourceRegistry.find(PlayerSourceId(it.sourceId))?.id
+                    } ?: PlayerSourceRegistry.default.id
+                    context.startActivity(
+                        PlayerActivity.intent(
+                            context = context,
+                            source = source,
+                            movieId = id.toString(),
+                            type = movie.type,
+                            resume = point?.toResume(),
+                            // Без явной точки «Смотреть» начинает с начала,
+                            // а не подхватывает последнюю позицию из базы.
+                            restoreProgress = false,
+                            title = movie.nameRu,
+                            posterUrl = movie.posterUrl ?: movie.posterUrlPreview,
+                        )
+                    )
+                }
             }
 
             val background = MaterialTheme.colorScheme.background
@@ -237,27 +267,15 @@ fun MovieDetailsScreen(
 
                             Spacer(Modifier.height(18.dp))
 
-                            // Оба действия рядом: «Смотреть» и избранное.
+                            // Основное действие и избранное. Если фильм уже
+                            // начинали, основным становится «Продолжить».
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Surface(
-                                    onClick = {
-                                        movie.kinopoiskId?.let { id ->
-                                            context.startActivity(
-                                                PlayerActivity.intent(
-                                                    context = context,
-                                                    source = PlayerSourceRegistry.default.id,
-                                                    movieId = id.toString(),
-                                                    type = movie.type,
-                                                    title = movie.nameRu,
-                                                    posterUrl = movie.posterUrl ?: movie.posterUrlPreview,
-                                                )
-                                            )
-                                        }
-                                    },
+                                    onClick = { launchMovie(resumePoint) },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp),
@@ -278,10 +296,37 @@ fun MovieDetailsScreen(
                                         )
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            text = "Смотреть",
+                                            text = if (resumePoint != null) "Продолжить" else "Смотреть",
                                             fontSize = 16.sp,
-                                            fontWeight = FontWeight.SemiBold
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1
                                         )
+                                    }
+                                }
+
+                                if (resumePoint != null) {
+                                    Surface(
+                                        onClick = { launchMovie(null) },
+                                        modifier = Modifier.size(56.dp),
+                                        shape = RoundedCornerShape(18.dp),
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                        border = BorderStroke(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                                        ),
+                                        shadowElevation = 2.dp
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.Replay,
+                                                contentDescription = "Смотреть сначала",
+                                                modifier = Modifier.size(23.dp)
+                                            )
+                                        }
                                     }
                                 }
 
@@ -327,6 +372,41 @@ fun MovieDetailsScreen(
                                                 "Добавить в избранное"
                                             },
                                             modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (resumePoint != null) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = resumePoint.resumeLabel(),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(Modifier.height(7.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(0.72f)
+                                            .height(3.dp)
+                                            .clip(RoundedCornerShape(50))
+                                            .background(
+                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                            )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(resumePoint.progressFraction)
+                                                .height(3.dp)
+                                                .clip(RoundedCornerShape(50))
+                                                .background(MaterialTheme.colorScheme.primary)
                                         )
                                     }
                                 }

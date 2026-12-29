@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.alaka_ala.flora.data.local.LocalDatabase
+import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModel
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModelFactory
@@ -96,8 +97,15 @@ fun AppNavGraph(
 
             val context = LocalContext.current
             val dao = remember { LocalDatabase.getInstance(context).bookmarkDao() }
+            val progressRepository = remember {
+                PlaybackProgressRepository(
+                    LocalDatabase.getInstance(context).playbackProgressDao()
+                )
+            }
             val viewModel: MovieDetailsViewModel = viewModel(
-                factory = MovieDetailsViewModelFactory(repository, dao, movieId = kinopoiskId)
+                factory = MovieDetailsViewModelFactory(
+                    repository, dao, progressRepository, movieId = kinopoiskId
+                )
             )
             if (isTv) {
                 TvMovieDetailsScreen(viewModel = viewModel, navController = navController)

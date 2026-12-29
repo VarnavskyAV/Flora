@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.data.local.bookmark.BookmarkDao
 import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
+import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.CollapseRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.common.CollapseApi
 import com.alaka_ala.flora.data.network.cdn.collapse.common.CollapseRetrofitClient
@@ -12,10 +13,13 @@ import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
+import com.alaka_ala.flora.domain.playback.PlaybackProgress
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -28,6 +32,7 @@ sealed interface DetailsUiState {
 class MovieDetailsViewModel(
     private val repository: KinopoiskRepository,
     private val bookmarkDao: BookmarkDao,
+    progressRepository: PlaybackProgressRepository,
     private val kinopoiskId: Int
 ) : ViewModel() {
 
@@ -45,6 +50,19 @@ class MovieDetailsViewModel(
 
     private val _facts = MutableStateFlow<SectionState<FactItem>>(SectionState.Loading)
     val facts: StateFlow<SectionState<FactItem>> = _facts.asStateFlow()
+
+    /**
+     * Сохранённая точка именно этого фильма/сериала. Поток читает отдельную
+     * запись по id, поэтому история других фильмов и последний просмотр на
+     * главной на неё не влияют.
+     */
+    val playbackProgress: StateFlow<PlaybackProgress?> =
+        progressRepository.observe(kinopoiskId.toString())
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = null,
+            )
 
     init {
         loadAll()

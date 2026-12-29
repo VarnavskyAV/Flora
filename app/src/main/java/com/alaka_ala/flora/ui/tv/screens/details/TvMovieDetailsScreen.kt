@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +65,9 @@ import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
+import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
+import com.alaka_ala.flora.domain.playback.PlaybackProgress
 import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
@@ -71,6 +75,7 @@ import com.alaka_ala.flora.ui.common.StripMovie
 import com.alaka_ala.flora.ui.common.TvFactsSection
 import com.alaka_ala.flora.ui.common.TvMovieStrip
 import com.alaka_ala.flora.ui.common.movieMetaLine
+import com.alaka_ala.flora.ui.common.resumeLabel
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
 import com.alaka_ala.flora.ui.tv.screens.player.TvPlayerActivity
@@ -88,6 +93,7 @@ fun TvMovieDetailsScreen(
     val prequels by viewModel.prequels.collectAsState()
     val facts by viewModel.facts.collectAsState()
     val isBookmarked by viewModel.isBookmarked.collectAsState()
+    val savedProgress by viewModel.playbackProgress.collectAsState()
 
     val playFocusRequester = remember { FocusRequester() }
     var showHero by remember { mutableStateOf(false) }
@@ -150,9 +156,33 @@ fun TvMovieDetailsScreen(
                 (prequels as? SectionState.Content)?.items?.mapNotNull { it.toStrip() } ?: emptyList()
             val factItems: List<FactItem> =
                 (facts as? SectionState.Content)?.items ?: emptyList()
+            val resumePoint = savedProgress?.takeIf {
+                !it.isFinished && it.movieId == movie.kinopoiskId?.toString()
+            }
 
             LaunchedEffect(movie.kinopoiskId) {
                 movie.kinopoiskId?.let { viewModel.checkBookmark(it) }
+            }
+
+            val launchMovie: (PlaybackProgress?) -> Unit = { point ->
+                movie.kinopoiskId?.let { id ->
+                    val source = point?.let {
+                        PlayerSourceRegistry.find(PlayerSourceId(it.sourceId))?.id
+                    } ?: PlayerSourceRegistry.default.id
+                    context.startActivity(
+                        TvPlayerActivity.intent(
+                            context = context,
+                            source = source,
+                            movieId = id.toString(),
+                            type = movie.type,
+                            resume = point?.toResume(),
+                            // Без явной точки запускаем с начала.
+                            restoreProgress = false,
+                            title = movie.nameRu,
+                            posterUrl = movie.posterUrl ?: movie.posterUrlPreview,
+                        )
+                    )
+                }
             }
 
             val background = MaterialTheme.colorScheme.background
@@ -310,32 +340,44 @@ fun TvMovieDetailsScreen(
 
                                         Spacer(Modifier.height(22.dp))
 
-                                        // «Смотреть» и избранное — одна компактная группа.
+                                        // «Продолжить», «Сначала» и избранное.
                                         Row(
                                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            TvWatchButton(
-                                                onClick = {
-                                                    movie.kinopoiskId?.let { id ->
-                                                        context.startActivity(
-                                                            TvPlayerActivity.intent(
-                                                                context = context,
-                                                                source = PlayerSourceRegistry.default.id,
-                                                                movieId = id.toString(),
-                                                                type = movie.type,
-                                                                title = movie.nameRu,
-                                                                posterUrl = movie.posterUrl ?: movie.posterUrlPreview,
-                                                            )
-                                                        )
-                                                    }
-                                                },
-                                                modifier = Modifier.focusRequester(playFocusRequester)
-                                            )
+                                            if (resumePoint != null) {
+                                                TvWatchButton(
+                                                    onClick = { launchMovie(resumePoint) },
+                                                    label = "Продолжить",
+                                                    subtitle = resumePoint.resumeLabel(),
+                                                    icon = Icons.Filled.Replay,
+                                                    modifier = Modifier.focusRequester(playFocusRequester)
+                                                )
+                                                TvIconButton(
+                                                    icon = Icons.Filled.PlayArrow,
+                                                    contentDescription = "Смотреть сначала",
+                                                    onClick = { launchMovie(null) },
+                                                )
+                                            } else {
+                                                TvWatchButton(
+                                                    onClick = { launchMovie(null) },
+                                                    modifier = Modifier.focusRequester(playFocusRequester)
+                                                )
+                                            }
 
-                                            TvFavoriteButton(
-                                                isBookmarked = isBookmarked,
-                                                onClick = { viewModel.toggleBookmark(movie) }
+                                            TvIconButton(
+                                                icon = if (isBookmarked) {
+                                                    Icons.Filled.Favorite
+                                                } else {
+                                                    Icons.Outlined.FavoriteBorder
+                                                },
+                                                contentDescription = if (isBookmarked) {
+                                                    "Убрать из избранного"
+                                                } else {
+                                                    "Добавить в избранное"
+                                                },
+                                                active = isBookmarked,
+                                                onClick = { viewModel.toggleBookmark(movie) },
                                             )
                                         }
 
@@ -451,13 +493,16 @@ private fun TvRatingChip(rating: Double) {
 private fun TvWatchButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    label: String = "Смотреть",
+    subtitle: String? = null,
+    icon: ImageVector = Icons.Filled.PlayArrow,
 ) {
     val shape = RoundedCornerShape(16.dp)
 
     Surface(
         onClick = onClick,
         modifier = modifier
-            .width(220.dp)
+            .width(if (subtitle == null) 220.dp else 300.dp)
             .height(56.dp)
             .shadow(8.dp, shape),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
@@ -485,37 +530,50 @@ private fun TvWatchButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Filled.PlayArrow,
+                imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(Modifier.width(10.dp))
-            Text(
-                text = "Смотреть",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Column {
+                Text(
+                    text = label,
+                    fontSize = if (subtitle == null) 18.sp else 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f),
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun TvFavoriteButton(
-    isBookmarked: Boolean,
+private fun TvIconButton(
+    icon: ImageVector,
+    contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    active: Boolean = false,
 ) {
     val shape = RoundedCornerShape(16.dp)
 
     Surface(
         onClick = onClick,
         modifier = modifier
-            .width(220.dp)
-            .height(56.dp),
+            .size(56.dp),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
-            contentColor = if (isBookmarked) {
+            contentColor = if (active) {
                 MaterialTheme.colorScheme.secondary
             } else {
                 MaterialTheme.colorScheme.onSurface
@@ -528,7 +586,7 @@ private fun TvFavoriteButton(
             border = Border(
                 border = BorderStroke(
                     1.dp,
-                    if (isBookmarked) {
+                    if (active) {
                         MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
                     } else {
                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
@@ -542,25 +600,14 @@ private fun TvFavoriteButton(
             )
         )
     ) {
-        Row(
+        Box(
             modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isBookmarked) {
-                    Icons.Filled.Favorite
-                } else {
-                    Icons.Outlined.FavoriteBorder
-                },
-                contentDescription = null,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = if (isBookmarked) "В избранном" else "В избранное",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold
+                imageVector = icon,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(24.dp)
             )
         }
     }
