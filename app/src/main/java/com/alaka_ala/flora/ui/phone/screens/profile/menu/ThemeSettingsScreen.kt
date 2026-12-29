@@ -38,9 +38,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
@@ -73,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.theme.ColorPickerDialog
 import com.alaka_ala.flora.ui.theme.ThemeConfig
 import com.alaka_ala.flora.ui.theme.ThemeMode
@@ -172,6 +175,12 @@ fun ThemeSettingsScreen(
                     }
                 )
 
+                Spacer(Modifier.height(24.dp))
+
+                PlayerStyleEntry(
+                    onClick = { navController.navigate(Screen.PlayerStyle.route) }
+                )
+
                 Spacer(Modifier.height(22.dp))
 
                 SavingHint()
@@ -256,6 +265,78 @@ private fun SettingsTopBar(onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+@Composable
+private fun PlayerStyleEntry(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+
+    Column {
+        SectionHeader(
+            title = "Плеер",
+            caption = "Оформление элементов управления"
+        )
+
+        Spacer(Modifier.height(14.dp))
+
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(22.dp),
+            color = colors.surface.copy(alpha = 0.72f),
+            contentColor = colors.onSurface,
+            border = BorderStroke(
+                width = 1.dp,
+                color = colors.outlineVariant.copy(alpha = 0.45f)
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(colors.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Оформление плеера",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "Акцент, выбранные элементы и фон кнопок",
+                        fontSize = 12.sp,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Icon(
+                    imageVector = Icons.Outlined.ChevronRight,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant
+                )
+            }
         }
     }
 }

@@ -1,18 +1,34 @@
 package com.alaka_ala.flora.ui.phone.screens.collections
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,10 +37,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -35,15 +52,14 @@ import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewMod
 import com.alaka_ala.flora.ui.navigation.Screen
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-// Размер карточки в сетке 3 колонки: ширина ≈ (экран - 32 - 2*12) / 3.
-// Берём с запасом под xxhdpi; точное значение посчитается через Density в карточке.
-private val CardCorner = 8.dp
-private val CardSpacing = 12.dp
+private val CardCorner = 14.dp
 private val GridHorizontalPadding = 16.dp
-private val GridVerticalSpacing = 16.dp
-private val HeaderHeight = 56.dp
-private val HeaderFadeExtra = 40.dp
 
+/**
+ * Экран коллекции оформлен в одном стиле со страницей «Закладки»:
+ * мягкий градиент в шапке, крупный заголовок с подзаголовком-счётчиком
+ * и сетка карточек 3×N без теней.
+ */
 @Composable
 fun CollectionMoviesScreen(
     navController: NavHostController,
@@ -52,6 +68,7 @@ fun CollectionMoviesScreen(
     title: String
 ) {
     val state by viewModel.state.collectAsState()
+    val colors = MaterialTheme.colorScheme
 
     val gridState = remember {
         LazyGridState(
@@ -93,70 +110,277 @@ fun CollectionMoviesScreen(
             }
     }
 
-    val density = LocalDensity.current
-    val statusBarPadding = WindowInsets.statusBars.asPaddingValues()
-    val statusBarHeightDp = with(density) {
-        statusBarPadding.calculateTopPadding()
-    }
-    val headerHeightDp = remember(statusBarHeightDp) { statusBarHeightDp + HeaderHeight }
-    val fadeHeightDp = remember(headerHeightDp) { headerHeightDp + HeaderFadeExtra }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .navigationBarsPadding()
+            .background(colors.background)
     ) {
-        // ==== Контент идёт от самого верха, под шапку ====
-        when {
-            state.isLoading && state.movies.isEmpty() -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        // Мягкий градиент от самого верха экрана, включая область статус-бара.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(340.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            colors.primary.copy(alpha = 0.16f),
+                            colors.secondary.copy(alpha = 0.05f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+        ) {
+            CollectionHeader(
+                title = state.title.ifBlank { title },
+                count = state.movies.size,
+                loading = state.isLoading && state.movies.isEmpty(),
+                onBack = { navController.popBackStack() }
+            )
+
+            when {
+                state.isLoading && state.movies.isEmpty() -> {
+                    CollectionLoading(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
+                }
+
+                state.error != null && state.movies.isEmpty() -> {
+                    CollectionError(
+                        message = state.error.orEmpty(),
+                        onRetry = { viewModel.retry() },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
+                }
+
+                state.movies.isEmpty() -> {
+                    CollectionEmpty(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
+                }
+
+                else -> {
+                    CollectionGrid(
+                        movies = state.movies,
+                        gridState = gridState,
+                        isLoadingMore = state.isLoadingMore,
+                        error = state.error,
+                        endReached = state.endReached,
+                        onMovieClick = { id ->
+                            navController.navigate(Screen.MovieDetails.createRoute(id))
+                        },
+                        onRetry = { viewModel.retry() },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
                 }
             }
+        }
+    }
+}
 
-            state.error != null && state.movies.isEmpty() -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(state.error!!, color = MaterialTheme.colorScheme.error)
-                        Spacer(Modifier.height(16.dp))
-                        Button(
-                            onClick = { viewModel.retry() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) { Text("Повторить") }
-                    }
-                }
-            }
+@Composable
+private fun CollectionHeader(
+    title: String,
+    count: Int,
+    loading: Boolean,
+    onBack: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
 
-            else -> {
-                CollectionGrid(
-                    movies = state.movies,
-                    gridState = gridState,
-                    contentTopPadding = headerHeightDp + 8.dp,
-                    isLoadingMore = state.isLoadingMore,
-                    error = state.error,
-                    endReached = state.endReached,
-                    onMovieClick = { id ->
-                        navController.navigate(Screen.MovieDetails.createRoute(id))
-                    },
-                    onRetry = { viewModel.retry() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Кнопка возврата в стиле страницы «Оформление».
+        Surface(
+            onClick = onBack,
+            modifier = Modifier.size(44.dp),
+            shape = CircleShape,
+            color = colors.surfaceVariant.copy(alpha = 0.55f),
+            contentColor = colors.onBackground,
+            border = BorderStroke(
+                width = 1.dp,
+                color = colors.outlineVariant.copy(alpha = 0.55f)
+            )
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Назад",
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
 
-        // ==== Градиентная шапка ====
-        HeaderGradient(
-            headerHeightDp = headerHeightDp,
-            fadeHeightDp = fadeHeightDp
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 14.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = colors.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = if (loading) "Загружаем подборку…" else collectionCountLabel(count),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
 
-        // ==== Шапка поверх градиента ====
-        CollectionHeader(
-            title = state.title.ifBlank { title },
-            onBack = { navController.popBackStack() }
+@Composable
+private fun CollectionLoading(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = "Загружаем подборку…",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun CollectionError(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = modifier.padding(horizontal = 36.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(84.dp)
+                .clip(CircleShape)
+                .background(colors.error.copy(alpha = 0.10f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.ErrorOutline,
+                contentDescription = null,
+                tint = colors.error,
+                modifier = Modifier.size(36.dp)
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "Не удалось загрузить подборку",
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = colors.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            ),
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(20.dp))
+        Surface(
+            onClick = onRetry,
+            shape = RoundedCornerShape(50),
+            color = colors.primary,
+            contentColor = colors.onPrimary
+        ) {
+            Text(
+                text = "Повторить",
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+@Composable
+private fun CollectionEmpty(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = modifier.padding(horizontal = 36.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(84.dp)
+                .clip(CircleShape)
+                .background(colors.primary.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Movie,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(36.dp)
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "В подборке пока нет фильмов",
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = colors.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "Попробуйте открыть другую подборку или загляните позже.",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            ),
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -165,12 +389,12 @@ fun CollectionMoviesScreen(
 private fun CollectionGrid(
     movies: List<MovieDetailsData>,
     gridState: LazyGridState,
-    contentTopPadding: Dp,
     isLoadingMore: Boolean,
     error: String?,
     endReached: Boolean,
     onMovieClick: (Int) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
@@ -178,12 +402,12 @@ private fun CollectionGrid(
         contentPadding = PaddingValues(
             start = GridHorizontalPadding,
             end = GridHorizontalPadding,
-            top = contentTopPadding,
-            bottom = 8.dp
+            top = 6.dp,
+            bottom = 120.dp
         ),
-        horizontalArrangement = Arrangement.spacedBy(CardSpacing),
-        verticalArrangement = Arrangement.spacedBy(GridVerticalSpacing),
-        modifier = Modifier.fillMaxSize()
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        modifier = modifier
     ) {
         items(
             items = movies,
@@ -195,10 +419,12 @@ private fun CollectionGrid(
             }
         }
 
-        item(key = "footer", contentType = "footer") {
+        item(key = "footer", contentType = "footer", span = { GridItemSpan(maxLineSpan) }) {
             when {
                 isLoadingMore -> Box(
-                    Modifier.fillMaxWidth().padding(16.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
@@ -208,7 +434,9 @@ private fun CollectionGrid(
                 }
 
                 error != null -> Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(error, color = MaterialTheme.colorScheme.error)
@@ -236,73 +464,12 @@ private fun CollectionGrid(
 }
 
 @Composable
-private fun HeaderGradient(
-    headerHeightDp: Dp,
-    fadeHeightDp: Dp
-) {
-    val background = MaterialTheme.colorScheme.background
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(fadeHeightDp)
-            .background(
-                Brush.verticalGradient(
-                    colorStops = arrayOf(
-                        0.0f to background,
-                        (headerHeightDp / fadeHeightDp).coerceIn(0f, 1f) to background,
-                        1.0f to Color.Transparent
-                    )
-                )
-            )
-    )
-}
-
-@Composable
-private fun CollectionHeader(
-    title: String,
-    onBack: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .height(HeaderHeight)
-            .padding(horizontal = GridHorizontalPadding)
-    ) {
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .size(48.dp)
-                .background(
-                    MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f),
-                    RoundedCornerShape(50)
-                )
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
-                tint = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.Center)
-        )
-    }
-}
-
-@Composable
 private fun CollectionMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val colors = MaterialTheme.colorScheme
 
-    // Ширина карточки ≈ (ширина экрана - 32.dp - 2*12.dp) / 3.
+    // Ширина карточки ≈ (ширина экрана - 32.dp - 2*10.dp) / 3.
     // Берём с запасом, чтобы Coil не декодировал больше нужного.
     val cardWidthPx = remember(density) {
         with(density) { 110.dp.roundToPx() }
@@ -340,22 +507,46 @@ private fun CollectionMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(CardCorner))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(colors.surfaceVariant)
+                .border(
+                    width = 1.dp,
+                    color = colors.outlineVariant.copy(alpha = 0.35f),
+                    shape = RoundedCornerShape(CardCorner)
+                )
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 13.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = colors.onBackground,
             maxLines = 2,
             minLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        Text(
-            text = movie.year ?: " ",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1
-        )
+        movie.year?.let { year ->
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = year,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
     }
+}
+
+private fun collectionCountLabel(count: Int): String {
+    if (count == 0) return "Пока ничего нет"
+
+    val mod100 = count % 100
+    val mod10 = count % 10
+    val word = when {
+        mod100 in 11..14 -> "фильмов"
+        mod10 == 1 -> "фильм"
+        mod10 in 2..4 -> "фильма"
+        else -> "фильмов"
+    }
+    return "$count $word в подборке"
 }

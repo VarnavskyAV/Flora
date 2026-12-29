@@ -8,9 +8,10 @@ import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class BookmarksViewModel(
-    dao: BookmarkDao
+    private val dao: BookmarkDao
 ) : ViewModel() {
 
     val bookmarks: StateFlow<List<BookmarkEntity>> =
@@ -20,6 +21,10 @@ class BookmarksViewModel(
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = emptyList()
             )
+
+    fun clearBookmarks() {
+        viewModelScope.launch { dao.clearBookmarks() }
+    }
 }
 
 class BookmarksViewModelFactory(

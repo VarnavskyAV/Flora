@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.alaka_ala.flora.data.local.LocalDatabase
+import com.alaka_ala.flora.data.local.preferences.SearchHistoryPrefs
 import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModel
@@ -27,6 +28,7 @@ import com.alaka_ala.flora.ui.phone.screens.main.MainScreen
 import com.alaka_ala.flora.ui.phone.screens.bookmark.MovieBookmarkScreen
 import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
 import com.alaka_ala.flora.ui.phone.screens.details.MovieDetailsScreen
+import com.alaka_ala.flora.ui.phone.screens.playerstyle.PhonePlayerStyleScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.ProfileScreen
 import com.alaka_ala.flora.ui.phone.screens.search.SearchScreen
 import com.alaka_ala.flora.ui.phone.screens.theme.ThemeSettingsScreen
@@ -63,8 +65,12 @@ fun AppNavGraph(
 
         // ===== ПОИСК =====
         composable(Screen.Search.route) {
+            val context = LocalContext.current
+            val searchHistoryPrefs = remember(context) {
+                SearchHistoryPrefs(context.applicationContext)
+            }
             val searchViewModel: SearchViewModel = viewModel(
-                factory = SearchViewModelFactory(repository)
+                factory = SearchViewModelFactory(repository, searchHistoryPrefs)
             )
             if (isTv) {
                 TvSearchScreen(navController = navController, viewModel = searchViewModel)
@@ -164,6 +170,11 @@ fun AppNavGraph(
         composable(Screen.PlayerStyle.route) {
             if (isTv) {
                 TvPlayerStyleScreen(
+                    viewModel = themeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
+            } else {
+                PhonePlayerStyleScreen(
                     viewModel = themeViewModel,
                     onBack = { navController.popBackStack() },
                 )

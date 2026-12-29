@@ -388,7 +388,7 @@ private fun PlayerStyleControls(
                     )
 
                     PlayerColorBlock(
-                        label = "Фокус",
+                        label = "Акцент",
                         caption = "Кнопка, на которой сейчас фокус пульта",
                         resolved = style.focusColor ?: colors.secondary,
                         fromTheme = style.focusColor == null,
@@ -1058,11 +1058,21 @@ private fun MockRoundButton(
     Box(
         modifier = Modifier
             .size(size)
-            .shadow(
-                elevation = elevation,
-                shape = CircleShape,
-                ambientColor = palette.focusContainer.copy(alpha = if (focused) 0.5f else 0f),
-                spotColor = Color.Black.copy(alpha = 0.42f)
+            .then(
+                // Под полупрозрачной заливкой тень просвечивает как лишний
+                // круг внутри кнопки — оставляем её только для непрозрачной.
+                if (container.alpha >= 0.99f) {
+                    Modifier.shadow(
+                        elevation = elevation,
+                        shape = CircleShape,
+                        ambientColor = palette.focusContainer.copy(
+                            alpha = if (focused) 0.5f else 0f
+                        ),
+                        spotColor = Color.Black.copy(alpha = 0.42f)
+                    )
+                } else {
+                    Modifier
+                }
             )
             .clip(CircleShape)
             .background(container)

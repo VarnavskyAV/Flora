@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +60,6 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
-import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
@@ -73,6 +73,7 @@ import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
 import com.alaka_ala.flora.ui.common.StripMovie
+import com.alaka_ala.flora.ui.common.ResumeProgress
 import com.alaka_ala.flora.ui.common.TvFactsSection
 import com.alaka_ala.flora.ui.common.TvMovieStrip
 import com.alaka_ala.flora.ui.common.movieMetaLine
@@ -350,13 +351,12 @@ fun TvMovieDetailsScreen(
                                                 TvWatchButton(
                                                     onClick = { launchMovie(resumePoint) },
                                                     label = "Продолжить",
-                                                    subtitle = resumePoint.resumeLabel(),
-                                                    icon = Icons.Filled.Replay,
+                                                    icon = Icons.Filled.PlayArrow,
                                                     modifier = Modifier.focusRequester(playFocusRequester)
                                                 )
                                                 TvIconButton(
-                                                    icon = Icons.Filled.PlayArrow,
-                                                    contentDescription = "Смотреть сначала",
+                                                    icon = Icons.Filled.Replay,
+                                                    contentDescription = "Начать сначала",
                                                     onClick = { launchMovie(null) },
                                                 )
                                             } else {
@@ -379,6 +379,15 @@ fun TvMovieDetailsScreen(
                                                 },
                                                 active = isBookmarked,
                                                 onClick = { viewModel.toggleBookmark(movie) },
+                                            )
+                                        }
+
+                                        if (resumePoint != null) {
+                                            Spacer(Modifier.height(16.dp))
+                                            ResumeProgress(
+                                                label = resumePoint.resumeLabel(),
+                                                progress = resumePoint.progressFraction,
+                                                modifier = Modifier.widthIn(max = 420.dp)
                                             )
                                         }
 
@@ -495,7 +504,6 @@ private fun TvWatchButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Смотреть",
-    subtitle: String? = null,
     icon: ImageVector = Icons.Filled.PlayArrow,
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -503,7 +511,7 @@ private fun TvWatchButton(
     Surface(
         onClick = onClick,
         modifier = modifier
-            .width(if (subtitle == null) 220.dp else 300.dp)
+            .width(220.dp)
             .height(56.dp)
             .shadow(8.dp, shape),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
@@ -539,19 +547,10 @@ private fun TvWatchButton(
             Column {
                 Text(
                     text = label,
-                    fontSize = if (subtitle == null) 18.sp else 16.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        color = LocalContentColor.current.copy(alpha = 0.78f),
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
         }
     }

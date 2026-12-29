@@ -63,6 +63,7 @@ import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
 import com.alaka_ala.flora.ui.common.FactsSection
 import com.alaka_ala.flora.ui.common.MovieStrip
+import com.alaka_ala.flora.ui.common.ResumeProgress
 import com.alaka_ala.flora.ui.common.StripMovie
 import com.alaka_ala.flora.ui.common.movieMetaLine
 import com.alaka_ala.flora.ui.common.resumeLabel
@@ -314,8 +315,7 @@ fun MovieDetailsScreen(
                                         border = BorderStroke(
                                             width = 1.dp,
                                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-                                        ),
-                                        shadowElevation = 2.dp
+                                        )
                                     ) {
                                         Box(
                                             modifier = Modifier.fillMaxSize(),
@@ -354,7 +354,9 @@ fun MovieDetailsScreen(
                                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
                                         }
                                     ),
-                                    shadowElevation = 2.dp
+                                    // Без тени: под полупрозрачной заливкой она
+                                    // просвечивает и выглядит как лишний элемент.
+                                    shadowElevation = 0.dp
                                 ) {
                                     Box(
                                         modifier = Modifier.fillMaxSize(),
@@ -378,38 +380,13 @@ fun MovieDetailsScreen(
                             }
 
                             if (resumePoint != null) {
-                                Column(
+                                ResumeProgress(
+                                    label = resumePoint.resumeLabel(),
+                                    progress = resumePoint.progressFraction,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(top = 12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = resumePoint.resumeLabel(),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 12.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(Modifier.height(7.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(0.72f)
-                                            .height(3.dp)
-                                            .clip(RoundedCornerShape(50))
-                                            .background(
-                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                            )
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth(resumePoint.progressFraction)
-                                                .height(3.dp)
-                                                .clip(RoundedCornerShape(50))
-                                                .background(MaterialTheme.colorScheme.primary)
-                                        )
-                                    }
-                                }
+                                        .padding(top = 12.dp)
+                                )
                             }
                         }
                     }
@@ -519,13 +496,12 @@ fun MovieDetailsScreen(
                         onClick = { navController.popBackStack() },
                         modifier = Modifier.size(44.dp),
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
-                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        contentColor = MaterialTheme.colorScheme.onBackground,
                         border = BorderStroke(
                             width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                        ),
-                        shadowElevation = 6.dp
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),

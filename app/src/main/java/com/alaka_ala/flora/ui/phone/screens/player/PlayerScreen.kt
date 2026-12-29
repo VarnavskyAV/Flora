@@ -13,7 +13,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -22,6 +24,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,13 +35,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -53,6 +59,9 @@ import com.alaka_ala.flora.ui.player.model.PlayerUiState
 import com.alaka_ala.flora.ui.player.model.SeasonInfo
 import com.alaka_ala.flora.ui.player.model.TypeContent
 import com.alaka_ala.flora.ui.player.model.VideoResizeMode
+import com.alaka_ala.flora.ui.theme.PlayerPalette
+import com.alaka_ala.flora.ui.theme.PlayerStyleConfig
+import com.alaka_ala.flora.ui.theme.resolvePlayerPalette
 import kotlinx.coroutines.delay
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -66,10 +75,12 @@ fun PlayerScreen(
     vm: PlayerViewModel,
     activity: ComponentActivity,
     onPlayerViewReady: (PlayerView) -> Unit = {},
+    playerStyle: PlayerStyleConfig = PlayerStyleConfig(),
 ) {
     val context = LocalContext.current
     val view = LocalView.current
     val exoPlayer = vm.player
+    val palette = resolvePlayerPalette(playerStyle)
 
     // Автоскрытие контролов
     LaunchedEffect(
@@ -242,7 +253,7 @@ fun PlayerScreen(
         }
 
         // 3) Бейдж режима масштаба
-        ResizeModeBadge(state.resizeMode)
+        ResizeModeBadge(state.resizeMode, palette)
 
         // 4) Контролы
         AnimatedVisibility(
@@ -268,6 +279,7 @@ fun PlayerScreen(
                         }
                     },
                     onCycleResize = vm::cycleResizeMode,
+                    palette = palette,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
@@ -281,6 +293,7 @@ fun PlayerScreen(
                     onNext = vm::nextEpisode,
                     onRewind = { vm.seekBy(-10_000) },
                     onForward = { vm.seekBy(10_000) },
+                    palette = palette,
                     modifier = Modifier.align(Alignment.Center)
                 )
 
@@ -292,6 +305,7 @@ fun PlayerScreen(
                     showSourcesButton = state.sources.size > 1 ||
                             state.translations.isNotEmpty() ||
                             state.subtitles.isNotEmpty(),
+                    palette = palette,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
@@ -327,6 +341,7 @@ fun PlayerScreen(
                 },
                 onSelectSubtitle = vm::selectSubtitle,
                 onDismiss = { vm.closePanel() },
+                palette = palette,
                 modifier = panelModifier.align(Alignment.BottomCenter)
             )
         }
@@ -335,7 +350,7 @@ fun PlayerScreen(
         if (state.isBuffering || state.isLoadingContent) {
             CircularProgressIndicator(
                 Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.primary
+                color = palette.focusContainer
             )
         }
 
@@ -410,6 +425,7 @@ fun PlayerTopBar(
     onBack: () -> Unit,
     onPip: () -> Unit,
     onCycleResize: () -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -420,9 +436,13 @@ fun PlayerTopBar(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = Color.White)
-        }
+        PlayerCircleIconButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "Назад",
+            onClick = onBack,
+            palette = palette,
+            size = 40.dp,
+        )
         Text(
             title,
             color = Color.White,
@@ -431,13 +451,21 @@ fun PlayerTopBar(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.weight(1f)
         )
-        IconButton(onClick = onCycleResize) {
-            Icon(resizeMode.icon, contentDescription = resizeMode.label, tint = Color.White)
-        }
+        PlayerCircleIconButton(
+            icon = resizeMode.icon,
+            contentDescription = resizeMode.label,
+            onClick = onCycleResize,
+            palette = palette,
+            size = 40.dp,
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            IconButton(onClick = onPip) {
-                Icon(Icons.Default.PictureInPicture, "PiP", tint = Color.White)
-            }
+            PlayerCircleIconButton(
+                icon = Icons.Default.PictureInPicture,
+                contentDescription = "Картинка в картинке",
+                onClick = onPip,
+                palette = palette,
+                size = 40.dp,
+            )
         }
     }
 }
@@ -451,34 +479,53 @@ fun PlayerCenterControls(
     onNext: () -> Unit,
     onRewind: () -> Unit,
     onForward: () -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showSkipPrevNext) {
-            IconButton(onClick = onPrev) {
-                Icon(Icons.Default.SkipPrevious, null, tint = Color.White, modifier = Modifier.size(36.dp))
-            }
-        }
-        IconButton(onClick = onRewind) {
-            Icon(Icons.Default.Replay10, null, tint = Color.White, modifier = Modifier.size(36.dp))
-        }
-        IconButton(onClick = onPlayPause) {
-            Icon(
-                if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                null, tint = Color.White, modifier = Modifier.size(64.dp)
+            PlayerCircleIconButton(
+                icon = Icons.Default.SkipPrevious,
+                contentDescription = "Предыдущая серия",
+                onClick = onPrev,
+                palette = palette,
+                size = 48.dp,
             )
         }
-        IconButton(onClick = onForward) {
-            Icon(Icons.Default.Forward10, null, tint = Color.White, modifier = Modifier.size(36.dp))
-        }
+        PlayerCircleIconButton(
+            icon = Icons.Default.Replay10,
+            contentDescription = "Назад 10 секунд",
+            onClick = onRewind,
+            palette = palette,
+            size = 48.dp,
+        )
+        PlayerCircleIconButton(
+            icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+            contentDescription = if (isPlaying) "Пауза" else "Играть",
+            onClick = onPlayPause,
+            palette = palette,
+            size = 78.dp,
+            emphasized = true,
+        )
+        PlayerCircleIconButton(
+            icon = Icons.Default.Forward10,
+            contentDescription = "Вперёд 10 секунд",
+            onClick = onForward,
+            palette = palette,
+            size = 48.dp,
+        )
         if (showSkipPrevNext) {
-            IconButton(onClick = onNext) {
-                Icon(Icons.Default.SkipNext, null, tint = Color.White, modifier = Modifier.size(36.dp))
-            }
+            PlayerCircleIconButton(
+                icon = Icons.Default.SkipNext,
+                contentDescription = "Следующая серия",
+                onClick = onNext,
+                palette = palette,
+                size = 48.dp,
+            )
         }
     }
 }
@@ -490,6 +537,7 @@ fun PlayerBottomBar(
     onSeek: (Long) -> Unit,
     onOpenSources: () -> Unit,
     showSourcesButton: Boolean,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     var sliderPos by remember { mutableFloatStateOf(positionMs.toFloat()) }
@@ -513,7 +561,14 @@ fun PlayerBottomBar(
                 onValueChange = { isDragging = true; sliderPos = it },
                 onValueChangeFinished = { isDragging = false; onSeek(sliderPos.toLong()) },
                 valueRange = 0f..durationMs.toFloat().coerceAtLeast(1f),
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                colors = SliderDefaults.colors(
+                    thumbColor = palette.focusContainer,
+                    activeTrackColor = palette.focusContainer,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.24f),
+                    activeTickColor = palette.focusContainer,
+                    inactiveTickColor = Color.White.copy(alpha = 0.24f),
+                ),
             )
             Text(formatTime(durationMs), color = Color.White, fontSize = 12.sp)
         }
@@ -523,13 +578,82 @@ fun PlayerBottomBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (showSourcesButton) {
-                TextButton(onClick = onOpenSources) {
-                    Icon(Icons.Default.Tune, null, tint = Color.White)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Источники", color = Color.White)
+                Surface(
+                    onClick = onOpenSources,
+                    shape = RoundedCornerShape(50),
+                    color = palette.inactiveContainer,
+                    contentColor = palette.inactiveContent,
+                    border = BorderStroke(1.dp, palette.inactiveBorder),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = null,
+                            tint = palette.inactiveContent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Источники",
+                            color = palette.inactiveContent,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PlayerCircleIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    palette: PlayerPalette,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    emphasized: Boolean = false,
+) {
+    val container = if (emphasized) palette.focusContainer else palette.inactiveContainer
+    val content = if (emphasized) palette.focusContent else palette.inactiveContent
+    val borderColor = if (emphasized) palette.focusBorder else palette.inactiveBorder
+
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(size)
+            .then(
+                // Тень под полупрозрачной заливкой просвечивает сквозь неё
+                // и выглядит как лишний круг внутри кнопки, поэтому рисуем
+                // её только для полностью непрозрачного фона.
+                if (container.alpha >= 0.99f) {
+                    Modifier.shadow(
+                        elevation = if (emphasized) 10.dp else 3.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.focusContainer.copy(
+                            alpha = if (emphasized) 0.45f else 0f
+                        ),
+                        spotColor = Color.Black.copy(alpha = 0.42f)
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .clip(CircleShape)
+            .background(container)
+            .border(if (emphasized) 1.5.dp else 1.dp, borderColor, CircleShape)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = content,
+            modifier = Modifier.size(size * 0.5f)
+        )
     }
 }
 
@@ -558,6 +682,7 @@ fun SourcesPanel(
     onSelectEpisode: (Int) -> Unit,
     onSelectSubtitle: (String?) -> Unit,
     onDismiss: () -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     val pendingSourceTitle = pendingSourceId?.let { id ->
@@ -581,9 +706,13 @@ fun SourcesPanel(
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Default.Close, null, tint = Color.White)
-            }
+            PlayerCircleIconButton(
+                icon = Icons.Default.Close,
+                contentDescription = "Закрыть",
+                onClick = onDismiss,
+                palette = palette,
+                size = 40.dp,
+            )
         }
 
         if (sources.isNotEmpty()) {
@@ -597,7 +726,8 @@ fun SourcesPanel(
                         text = source.title,
                         selected = source.id == sourceId,
                         enabled = source.id == sourceId || sourcesEnabled,
-                        onClick = { onSelectSource(source.id) }
+                        onClick = { onSelectSource(source.id) },
+                        palette = palette,
                     )
                 }
             }
@@ -611,7 +741,7 @@ fun SourcesPanel(
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(14.dp),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = palette.focusContainer,
                         strokeWidth = 2.dp
                     )
                     Spacer(Modifier.width(8.dp))
@@ -647,7 +777,8 @@ fun SourcesPanel(
                     PlayerChip(
                         text = name,
                         selected = idx == translationIndex,
-                        onClick = { onSelectTranslation(idx) }
+                        onClick = { onSelectTranslation(idx) },
+                        palette = palette,
                     )
                 }
             }
@@ -664,7 +795,8 @@ fun SourcesPanel(
                     PlayerChip(
                         text = "Сезон ${s.number}",
                         selected = idx == seasonIndex,
-                        onClick = { onSelectSeason(idx) }
+                        onClick = { onSelectSeason(idx) },
+                        palette = palette,
                     )
                 }
             }
@@ -681,7 +813,8 @@ fun SourcesPanel(
                     PlayerChip(
                         text = epNum.toString(),
                         selected = idx == episodeIndex,
-                        onClick = { onSelectEpisode(idx) }
+                        onClick = { onSelectEpisode(idx) },
+                        palette = palette,
                     )
                 }
             }
@@ -698,7 +831,8 @@ fun SourcesPanel(
                     PlayerChip(
                         text = "Выкл",
                         selected = subtitleKey == null,
-                        onClick = { onSelectSubtitle(null) }
+                        onClick = { onSelectSubtitle(null) },
+                        palette = palette,
                     )
                 }
                 itemsIndexed(subtitles) { _, name ->
@@ -706,7 +840,8 @@ fun SourcesPanel(
                     PlayerChip(
                         text = name,
                         selected = key == subtitleKey,
-                        onClick = { onSelectSubtitle(key) }
+                        onClick = { onSelectSubtitle(key) },
+                        palette = palette,
                     )
                 }
             }
@@ -731,12 +866,18 @@ fun PlayerChip(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
+    palette: PlayerPalette,
     enabled: Boolean = true,
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.15f),
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White,
+        color = if (selected) palette.selectedContainer else palette.inactiveContainer,
+        contentColor = if (selected) palette.selectedContent else palette.inactiveContent,
+        border = if (selected) {
+            null
+        } else {
+            BorderStroke(1.dp, palette.inactiveBorder)
+        },
         modifier = Modifier
             .alpha(if (enabled) 1f else 0.55f)
             .clickable(
@@ -757,7 +898,10 @@ fun PlayerChip(
 // ─── Бейдж режима масштабирования ───────────────────────────────────────────
 
 @Composable
-private fun BoxScope.ResizeModeBadge(mode: VideoResizeMode) {
+private fun BoxScope.ResizeModeBadge(
+    mode: VideoResizeMode,
+    palette: PlayerPalette,
+) {
     var visible by remember { mutableStateOf(false) }
     var lastMode by remember { mutableStateOf(mode) }
 
@@ -780,13 +924,19 @@ private fun BoxScope.ResizeModeBadge(mode: VideoResizeMode) {
     ) {
         Row(
             Modifier
-                .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(50))
+                .background(palette.inactiveContainer, RoundedCornerShape(50))
+                .border(1.dp, palette.inactiveBorder, RoundedCornerShape(50))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(mode.icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(
+                mode.icon,
+                null,
+                tint = palette.inactiveContent,
+                modifier = Modifier.size(18.dp)
+            )
             Spacer(Modifier.width(8.dp))
-            Text(mode.label, color = Color.White, fontSize = 14.sp)
+            Text(mode.label, color = palette.inactiveContent, fontSize = 14.sp)
         }
     }
 }

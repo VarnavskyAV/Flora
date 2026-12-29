@@ -15,6 +15,9 @@ interface BookmarkDao {
     @Query("DELETE FROM bookmarks WHERE kinopoiskId = :id")
     suspend fun deleteBookmark(id: Int)
 
+    @Query("DELETE FROM bookmarks WHERE isBookmarked = 1")
+    suspend fun clearBookmarks()
+
     @Query("SELECT EXISTS(SELECT 1 FROM bookmarks WHERE kinopoiskId = :id AND isBookmarked = 1)")
     suspend fun isBookmarked(id: Int): Boolean
 

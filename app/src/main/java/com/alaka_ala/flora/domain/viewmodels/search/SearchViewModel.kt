@@ -3,13 +3,18 @@ package com.alaka_ala.flora.domain.viewmodels.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
+import com.alaka_ala.flora.data.local.preferences.SearchHistoryPrefs
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SearchViewModel(
-    private val repository: KinopoiskRepository
+    private val repository: KinopoiskRepository,
+    private val historyPrefs: SearchHistoryPrefs,
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
@@ -20,6 +25,9 @@ class SearchViewModel(
 
     private val _state = MutableStateFlow<SearchUiState>(SearchUiState.Idle)
     val state = _state.asStateFlow()
+
+    val history: StateFlow<List<String>> = historyPrefs.history
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var currentPage = 1
     private var totalPages = 1
@@ -37,8 +45,20 @@ class SearchViewModel(
     }
 
     fun searchNow() {
+        val keyword = _query.value.trim()
+        if (keyword.isNotEmpty()) {
+            viewModelScope.launch { historyPrefs.add(keyword) }
+        }
         currentPage = 1
         loadPage(reset = true)
+    }
+
+    fun removeHistoryQuery(value: String) {
+        viewModelScope.launch { historyPrefs.remove(value) }
+    }
+
+    fun clearHistory() {
+        viewModelScope.launch { historyPrefs.clear() }
     }
 
     fun loadNextPage() {

@@ -92,7 +92,6 @@ fun MainScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
-            .statusBarsPadding()
     ) {
         // Мягкий цветовой ореол в верхней части экрана.
         Box(
@@ -111,13 +110,23 @@ fun MainScreen(
 
         when (val s = state) {
             is UiState.Loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding(),
+                    contentAlignment = Alignment.Center
+                ) {
                     CircularProgressIndicator(color = colors.primary)
                 }
             }
 
             is UiState.Error -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding(),
+                    contentAlignment = Alignment.Center
+                ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(text = s.message, color = colors.error)
                         Spacer(Modifier.height(16.dp))
@@ -140,7 +149,9 @@ fun MainScreen(
                 val continueProgress = recentProgress.firstOrNull()
 
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding(),
                     contentPadding = PaddingValues(top = 14.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(26.dp)
                 ) {
@@ -621,7 +632,6 @@ fun MoreCardPhone(onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .shadow(6.dp, shape, clip = false)
                 .clip(shape)
                 .background(
                     Brush.verticalGradient(

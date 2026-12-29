@@ -575,7 +575,7 @@ private fun TvPlayerBottomBar(
     palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .background(
@@ -588,46 +588,60 @@ private fun TvPlayerBottomBar(
                 )
             )
             .padding(start = 32.dp, end = 32.dp, top = 44.dp, bottom = 24.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = formatTime(positionMs),
-            color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.width(64.dp)
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = formatTime(positionMs),
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.width(64.dp)
+            )
 
-        Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(12.dp))
 
-        TvSeekBar(
-            positionMs = positionMs,
-            durationMs = durationMs,
-            onSeekBy = onSeekBy,
-            palette = palette,
-            modifier = Modifier.weight(1f)
-        )
+            TvSeekBar(
+                positionMs = positionMs,
+                durationMs = durationMs,
+                onSeekBy = onSeekBy,
+                palette = palette,
+                onFocusDown = if (showSourcesButton) {
+                    { sourcesFocus.requestFocus() }
+                } else {
+                    null
+                },
+                modifier = Modifier.weight(1f)
+            )
 
-        Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(12.dp))
 
-        Text(
-            text = formatTime(durationMs),
-            color = Color.White.copy(alpha = 0.78f),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.End,
-            modifier = Modifier.width(64.dp)
-        )
+            Text(
+                text = formatTime(durationMs),
+                color = Color.White.copy(alpha = 0.78f),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(64.dp)
+            )
+        }
 
         if (showSourcesButton) {
-            Spacer(Modifier.width(20.dp))
-            TvActionChip(
-                icon = Icons.Filled.Tune,
-                text = "Настройки просмотра",
-                onClick = onOpenSources,
-                palette = palette,
-                modifier = Modifier.focusRequester(sourcesFocus)
-            )
+            Spacer(Modifier.height(14.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                TvActionChip(
+                    icon = Icons.Filled.Tune,
+                    text = "Настройки просмотра",
+                    onClick = onOpenSources,
+                    palette = palette,
+                    modifier = Modifier.focusRequester(sourcesFocus)
+                )
+            }
         }
     }
 }
@@ -644,6 +658,7 @@ private fun TvSeekBar(
     durationMs: Long,
     onSeekBy: (Long) -> Unit,
     palette: PlayerPalette,
+    onFocusDown: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -695,6 +710,14 @@ private fun TvSeekBar(
                     Key.DirectionRight -> {
                         onSeekBy(10_000)
                         true
+                    }
+                    Key.DirectionDown -> {
+                        if (onFocusDown != null) {
+                            onFocusDown()
+                            true
+                        } else {
+                            false
+                        }
                     }
                     else -> false
                 }
@@ -821,13 +844,21 @@ private fun TvRoundButton(
         onClick = onClick,
         modifier = modifier
             .size(size)
-            .shadow(
-                elevation = if (emphasized) 14.dp else 6.dp,
-                shape = CircleShape,
-                ambientColor = palette.focusContainer.copy(
-                    alpha = if (emphasized) 0.35f else 0f
-                ),
-                spotColor = Color.Black.copy(alpha = 0.55f)
+            .then(
+                // Тень под полупрозрачной заливкой просвечивает сквозь неё
+                // и выглядит как лишний круг внутри кнопки.
+                if (palette.inactiveContainer.alpha >= 0.99f) {
+                    Modifier.shadow(
+                        elevation = if (emphasized) 14.dp else 6.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.focusContainer.copy(
+                            alpha = if (emphasized) 0.35f else 0f
+                        ),
+                        spotColor = Color.Black.copy(alpha = 0.55f)
+                    )
+                } else {
+                    Modifier
+                }
             ),
         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
         colors = ClickableSurfaceDefaults.colors(
@@ -881,11 +912,17 @@ private fun TvLabelButton(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.shadow(
-            elevation = 6.dp,
-            shape = shape,
-            ambientColor = Color.Transparent,
-            spotColor = Color.Black.copy(alpha = 0.5f)
+        modifier = modifier.then(
+            if (palette.inactiveContainer.alpha >= 0.99f) {
+                Modifier.shadow(
+                    elevation = 6.dp,
+                    shape = shape,
+                    ambientColor = Color.Transparent,
+                    spotColor = Color.Black.copy(alpha = 0.5f)
+                )
+            } else {
+                Modifier
+            }
         ),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(

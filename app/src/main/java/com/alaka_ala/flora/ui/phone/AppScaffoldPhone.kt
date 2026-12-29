@@ -134,6 +134,7 @@ private fun BottomBarHost(
     val showBottomBar = currentRoute?.startsWith("movie") != true
             && currentRoute?.startsWith("collection") != true
             && currentRoute != Screen.ThemeSettings.route
+            && currentRoute != Screen.PlayerStyle.route
             && currentRoute != Screen.About.route
             && currentRoute != Screen.Settings.route
             && currentRoute != Screen.ProfileMore.route
