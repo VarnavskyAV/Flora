@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Скачанные APK лежат в filesDir/updates и отдаются установщику через FileProvider. -->
+    <files-path
+        name="updates"
+        path="updates/" />
+</paths>

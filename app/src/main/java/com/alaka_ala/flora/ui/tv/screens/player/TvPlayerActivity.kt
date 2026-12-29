@@ -31,6 +31,7 @@ import com.alaka_ala.flora.ui.player.PlayerViewModel
 import com.alaka_ala.flora.ui.player.PlayerViewModelFactory
 import com.alaka_ala.flora.ui.player.model.TypeContent
 import com.alaka_ala.flora.ui.theme.FloraTheme
+import com.alaka_ala.flora.ui.theme.PlayerStyleConfig
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
 
 /**
@@ -85,6 +86,7 @@ class TvPlayerActivity : ComponentActivity() {
                         restoreProgress = restoreProgress,
                         title = title,
                         posterUrl = posterUrl,
+                        playerStyle = themeConfig.playerStyle,
                     )
                 }
             }
@@ -109,6 +111,7 @@ class TvPlayerActivity : ComponentActivity() {
         restoreProgress: Boolean,
         title: String?,
         posterUrl: String?,
+        playerStyle: PlayerStyleConfig,
     ) {
         val context = LocalContext.current
         val vm: PlayerViewModel = viewModel(
@@ -127,7 +130,12 @@ class TvPlayerActivity : ComponentActivity() {
             )
         }
 
-        TvPlayerScreen(state = state, vm = vm, activity = activity)
+        TvPlayerScreen(
+            state = state,
+            vm = vm,
+            activity = activity,
+            playerStyle = playerStyle,
+        )
     }
 
     companion object {

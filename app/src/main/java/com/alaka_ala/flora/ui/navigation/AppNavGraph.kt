@@ -22,6 +22,7 @@ import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModelFactor
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModelFactory
+import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.phone.screens.main.MainScreen
 import com.alaka_ala.flora.ui.phone.screens.bookmark.MovieBookmarkScreen
 import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
@@ -29,13 +30,16 @@ import com.alaka_ala.flora.ui.phone.screens.details.MovieDetailsScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.ProfileScreen
 import com.alaka_ala.flora.ui.phone.screens.search.SearchScreen
 import com.alaka_ala.flora.ui.phone.screens.theme.ThemeSettingsScreen
+import com.alaka_ala.flora.ui.phone.screens.update.UpdateScreen
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.tv.screens.main.TvMainScreen
 import com.alaka_ala.flora.ui.tv.screens.bookmark.TvMovieBookmarkScreen
 import com.alaka_ala.flora.ui.tv.screens.collections.TvCollectionMoviesScreen
 import com.alaka_ala.flora.ui.tv.screens.main.TvMovieDetailsScreen
 import com.alaka_ala.flora.ui.tv.screens.search.TvSearchScreen
+import com.alaka_ala.flora.ui.tv.screens.playerstyle.TvPlayerStyleScreen
 import com.alaka_ala.flora.ui.tv.screens.settings.TvSettingsScreen
+import com.alaka_ala.flora.ui.tv.screens.update.TvUpdateScreen
 
 @Composable
 fun AppNavGraph(
@@ -43,6 +47,7 @@ fun AppNavGraph(
     mainViewModel: MainViewModel,
     themeViewModel: ThemeViewModel,
     repository: KinopoiskRepository,
+    updateViewModel: UpdateViewModel,
     isTv: Boolean
 ){
     NavHost(navController = navController, startDestination = Screen.Main.route) {
@@ -146,10 +151,37 @@ fun AppNavGraph(
             if (isTv) {
                 TvSettingsScreen(
                     viewModel = themeViewModel,
+                    onOpenUpdates = { navController.navigate(Screen.Update.route) },
+                    onOpenPlayerStyle = { navController.navigate(Screen.PlayerStyle.route) },
                     onBack = { navController.popBackStack() }
                 )
             } else {
                 Text("Настройки (в разработке)")
+            }
+        }
+
+        // ===== ОФОРМЛЕНИЕ ПЛЕЕРА =====
+        composable(Screen.PlayerStyle.route) {
+            if (isTv) {
+                TvPlayerStyleScreen(
+                    viewModel = themeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+        }
+
+        // ===== ОБНОВЛЕНИЯ =====
+        composable(Screen.Update.route) {
+            if (isTv) {
+                TvUpdateScreen(
+                    viewModel = updateViewModel,
+                    onBack = { navController.popBackStack() },
+                )
+            } else {
+                UpdateScreen(
+                    viewModel = updateViewModel,
+                    onBack = { navController.popBackStack() },
+                )
             }
         }
 

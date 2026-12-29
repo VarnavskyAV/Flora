@@ -31,9 +31,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,7 +58,10 @@ import androidx.navigation.NavHostController
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
@@ -507,8 +508,8 @@ private fun TvWatchButton(
             .shadow(8.dp, shape),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.secondary,
+            contentColor = MaterialTheme.colorScheme.onSecondary,
             focusedContainerColor = MaterialTheme.colorScheme.primary,
             focusedContentColor = MaterialTheme.colorScheme.onPrimary
         ),
@@ -545,7 +546,7 @@ private fun TvWatchButton(
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f),
+                        color = LocalContentColor.current.copy(alpha = 0.78f),
                         fontSize = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -574,7 +575,7 @@ private fun TvIconButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
             contentColor = if (active) {
-                MaterialTheme.colorScheme.secondary
+                MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -587,7 +588,7 @@ private fun TvIconButton(
                 border = BorderStroke(
                     1.dp,
                     if (active) {
-                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                     } else {
                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                     }

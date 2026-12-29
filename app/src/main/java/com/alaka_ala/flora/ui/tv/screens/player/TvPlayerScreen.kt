@@ -49,9 +49,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -91,7 +89,10 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Glow
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
 import com.alaka_ala.flora.domain.player.util.normalizeSubtitleName
 import com.alaka_ala.flora.ui.player.PlayerViewModel
 import com.alaka_ala.flora.ui.player.formatTime
@@ -100,6 +101,9 @@ import com.alaka_ala.flora.ui.player.model.PlayerSourceOption
 import com.alaka_ala.flora.ui.player.model.PlayerUiState
 import com.alaka_ala.flora.ui.player.model.SeasonInfo
 import com.alaka_ala.flora.ui.player.model.TypeContent
+import com.alaka_ala.flora.ui.theme.PlayerPalette
+import com.alaka_ala.flora.ui.theme.PlayerStyleConfig
+import com.alaka_ala.flora.ui.theme.resolvePlayerPalette
 import kotlinx.coroutines.delay
 
 private const val CONTROLS_AUTO_HIDE_DELAY_MS = 4_000L
@@ -121,9 +125,11 @@ fun TvPlayerScreen(
     state: PlayerUiState,
     vm: PlayerViewModel,
     activity: ComponentActivity,
+    playerStyle: PlayerStyleConfig = PlayerStyleConfig(),
 ) {
     val exoPlayer = vm.player
     val panelOpen = state.openPanel != PlayerPanel.None
+    val palette = resolvePlayerPalette(playerStyle)
 
     val rootFocus = remember { FocusRequester() }
     val playPauseFocus = remember { FocusRequester() }
@@ -283,6 +289,7 @@ fun TvPlayerScreen(
                     onBack = { activity.finish() },
                     playPauseFocus = playPauseFocus,
                     sourcesFocus = sourcesFocus,
+                    palette = palette,
                 )
             }
         }
@@ -313,6 +320,7 @@ fun TvPlayerScreen(
                 onSelectSubtitle = vm::selectSubtitle,
                 onDismiss = vm::closePanel,
                 selectedChipFocus = panelFocus,
+                palette = palette,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 48.dp, vertical = 24.dp)
@@ -333,7 +341,7 @@ fun TvPlayerScreen(
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(42.dp),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Color.White,
                     strokeWidth = 3.dp
                 )
             }
@@ -364,6 +372,7 @@ private fun PlayerControls(
     onBack: () -> Unit,
     playPauseFocus: FocusRequester,
     sourcesFocus: FocusRequester,
+    palette: PlayerPalette,
 ) {
     val activeSourceTitle = state.sources.firstOrNull { it.id == state.sourceId }?.title
 
@@ -376,6 +385,7 @@ private fun PlayerControls(
             resizeDescription = state.resizeMode.label,
             onBack = onBack,
             onCycleResize = vm::cycleResizeMode,
+            palette = palette,
             modifier = Modifier.align(Alignment.TopCenter)
         )
 
@@ -387,6 +397,7 @@ private fun PlayerControls(
             onSeekBy = vm::seekBy,
             onTogglePlayPause = vm::togglePlayPause,
             playPauseFocus = playPauseFocus,
+            palette = palette,
             modifier = Modifier.align(Alignment.Center)
         )
 
@@ -399,6 +410,7 @@ private fun PlayerControls(
             onSeekBy = vm::seekBy,
             onOpenSources = { vm.setPanel(PlayerPanel.Sources) },
             sourcesFocus = sourcesFocus,
+            palette = palette,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
     }
@@ -413,6 +425,7 @@ private fun TvPlayerTopBar(
     resizeDescription: String,
     onBack: () -> Unit,
     onCycleResize: () -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -435,6 +448,7 @@ private fun TvPlayerTopBar(
             contentDescription = "Назад",
             onClick = onBack,
             size = 48.dp,
+            palette = palette,
         )
 
         Spacer(Modifier.width(16.dp))
@@ -459,7 +473,7 @@ private fun TvPlayerTopBar(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
+                            .background(palette.focusContainer)
                     )
                     Spacer(Modifier.width(7.dp))
                     Text(
@@ -476,11 +490,11 @@ private fun TvPlayerTopBar(
 
         Spacer(Modifier.width(16.dp))
 
-        TvRoundButton(
+        TvLabelButton(
             icon = resizeIcon,
-            contentDescription = resizeDescription,
+            label = resizeDescription,
             onClick = onCycleResize,
-            size = 48.dp,
+            palette = palette,
         )
     }
 }
@@ -494,6 +508,7 @@ private fun TvPlayerCenterControls(
     onSeekBy: (Long) -> Unit,
     onTogglePlayPause: () -> Unit,
     playPauseFocus: FocusRequester,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -507,6 +522,7 @@ private fun TvPlayerCenterControls(
                 contentDescription = "Предыдущая серия",
                 onClick = onPrevious,
                 size = 54.dp,
+                palette = palette,
             )
         }
 
@@ -515,6 +531,7 @@ private fun TvPlayerCenterControls(
             contentDescription = "Назад 10 секунд",
             onClick = { onSeekBy(-10_000) },
             size = 58.dp,
+            palette = palette,
         )
 
         TvRoundButton(
@@ -522,8 +539,9 @@ private fun TvPlayerCenterControls(
             contentDescription = if (isPlaying) "Пауза" else "Играть",
             onClick = onTogglePlayPause,
             size = 86.dp,
-            accent = true,
+            emphasized = true,
             modifier = Modifier.focusRequester(playPauseFocus),
+            palette = palette,
         )
 
         TvRoundButton(
@@ -531,6 +549,7 @@ private fun TvPlayerCenterControls(
             contentDescription = "Вперёд 10 секунд",
             onClick = { onSeekBy(10_000) },
             size = 58.dp,
+            palette = palette,
         )
 
         if (isSeries) {
@@ -539,6 +558,7 @@ private fun TvPlayerCenterControls(
                 contentDescription = "Следующая серия",
                 onClick = onNext,
                 size = 54.dp,
+                palette = palette,
             )
         }
     }
@@ -552,9 +572,10 @@ private fun TvPlayerBottomBar(
     onSeekBy: (Long) -> Unit,
     onOpenSources: () -> Unit,
     sourcesFocus: FocusRequester,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .background(
@@ -566,47 +587,45 @@ private fun TvPlayerBottomBar(
                     )
                 )
             )
-            .padding(start = 32.dp, end = 32.dp, top = 46.dp, bottom = 20.dp)
+            .padding(start = 32.dp, end = 32.dp, top = 44.dp, bottom = 24.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = formatTime(positionMs),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.width(64.dp)
-            )
+        Text(
+            text = formatTime(positionMs),
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.width(64.dp)
+        )
 
-            Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(12.dp))
 
-            TvSeekBar(
-                positionMs = positionMs,
-                durationMs = durationMs,
-                onSeekBy = onSeekBy,
-                modifier = Modifier.weight(1f)
-            )
+        TvSeekBar(
+            positionMs = positionMs,
+            durationMs = durationMs,
+            onSeekBy = onSeekBy,
+            palette = palette,
+            modifier = Modifier.weight(1f)
+        )
 
-            Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(12.dp))
 
-            Text(
-                text = formatTime(durationMs),
-                color = Color.White.copy(alpha = 0.78f),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.End,
-                modifier = Modifier.width(64.dp)
-            )
-        }
+        Text(
+            text = formatTime(durationMs),
+            color = Color.White.copy(alpha = 0.78f),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(64.dp)
+        )
 
         if (showSourcesButton) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.width(20.dp))
             TvActionChip(
                 icon = Icons.Filled.Tune,
                 text = "Настройки просмотра",
                 onClick = onOpenSources,
+                palette = palette,
                 modifier = Modifier.focusRequester(sourcesFocus)
             )
         }
@@ -624,6 +643,7 @@ private fun TvSeekBar(
     positionMs: Long,
     durationMs: Long,
     onSeekBy: (Long) -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -644,12 +664,17 @@ private fun TvSeekBar(
     )
     val focusBackground by animateColorAsState(
         targetValue = if (focused) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            palette.focusContainer.copy(alpha = 0.16f)
         } else {
             Color.Transparent
         },
         animationSpec = tween(140),
         label = "tvSeekFocusBackground"
+    )
+    val thumbColor by animateColorAsState(
+        targetValue = if (focused) palette.focusContainer else Color.White,
+        animationSpec = tween(140),
+        label = "tvSeekThumbColor"
     )
 
     val shape = RoundedCornerShape(14.dp)
@@ -679,7 +704,7 @@ private fun TvSeekBar(
             .background(focusBackground)
             .border(
                 width = if (focused) 1.5.dp else 0.dp,
-                color = if (focused) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f) else Color.Transparent,
+                color = if (focused) palette.focusBorder else Color.Transparent,
                 shape = shape
             )
             .semantics {
@@ -696,7 +721,7 @@ private fun TvSeekBar(
                 .fillMaxWidth()
                 .height(trackHeight)
                 .clip(trackShape)
-                .background(Color.White.copy(alpha = 0.24f))
+                .background(palette.progressTrack)
         )
 
         if (fraction > 0f) {
@@ -706,7 +731,7 @@ private fun TvSeekBar(
                     .fillMaxWidth(fraction)
                     .height(trackHeight)
                     .clip(trackShape)
-                    .background(MaterialTheme.colorScheme.primary)
+                    .background(palette.selectedContainer)
             )
         }
 
@@ -716,12 +741,10 @@ private fun TvSeekBar(
                 .offset(x = (maxWidth - thumbSize) * fraction)
                 .size(thumbSize)
                 .clip(CircleShape)
-                .background(
-                    if (focused) Color.White else MaterialTheme.colorScheme.primary
-                )
+                .background(thumbColor)
                 .border(
                     width = if (focused) 2.dp else 0.dp,
-                    color = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
+                    color = if (focused) palette.focusContent.copy(alpha = 0.9f) else Color.Transparent,
                     shape = CircleShape
                 )
         )
@@ -733,6 +756,7 @@ private fun TvActionChip(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(14.dp)
@@ -742,19 +766,24 @@ private fun TvActionChip(
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
-            contentColor = Color.White,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = palette.inactiveContainer,
+            contentColor = palette.inactiveContent,
+            focusedContainerColor = palette.focusContainer,
+            focusedContentColor = palette.focusContent,
+            pressedContainerColor = palette.focusContainer,
+            pressedContentColor = palette.focusContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = Glow(palette.focusContainer.copy(alpha = 0.45f), 10.dp)
+        ),
         border = ClickableSurfaceDefaults.border(
             border = Border(
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                border = BorderStroke(1.dp, palette.inactiveBorder),
                 shape = shape
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.75f)),
+                border = BorderStroke(2.dp, palette.focusBorder),
                 shape = shape
             )
         )
@@ -785,46 +814,44 @@ private fun TvRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 52.dp,
-    accent: Boolean = false,
+    emphasized: Boolean = false,
+    palette: PlayerPalette,
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier
             .size(size)
             .shadow(
-                elevation = if (accent) 14.dp else 6.dp,
-                shape = CircleShape
+                elevation = if (emphasized) 14.dp else 6.dp,
+                shape = CircleShape,
+                ambientColor = palette.focusContainer.copy(
+                    alpha = if (emphasized) 0.35f else 0f
+                ),
+                spotColor = Color.Black.copy(alpha = 0.55f)
             ),
         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (accent) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                Color.Black.copy(alpha = 0.42f)
-            },
-            contentColor = if (accent) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                Color.White
-            },
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = palette.inactiveContainer,
+            contentColor = palette.inactiveContent,
+            focusedContainerColor = palette.focusContainer,
+            focusedContentColor = palette.focusContent,
+            pressedContainerColor = palette.focusContainer,
+            pressedContentColor = palette.focusContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.07f),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = Glow(
+                elevationColor = palette.focusContainer.copy(alpha = 0.45f),
+                elevation = if (emphasized) 18.dp else 12.dp
+            )
+        ),
         border = ClickableSurfaceDefaults.border(
             border = Border(
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (accent) {
-                        Color.White.copy(alpha = 0.2f)
-                    } else {
-                        Color.White.copy(alpha = 0.16f)
-                    }
-                ),
+                border = BorderStroke(1.dp, palette.inactiveBorder),
                 shape = CircleShape
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.78f)),
+                border = BorderStroke(2.dp, palette.focusBorder),
                 shape = CircleShape
             )
         )
@@ -837,6 +864,68 @@ private fun TvRoundButton(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 modifier = Modifier.size(size * 0.45f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TvLabelButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    palette: PlayerPalette,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(50)
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier.shadow(
+            elevation = 6.dp,
+            shape = shape,
+            ambientColor = Color.Transparent,
+            spotColor = Color.Black.copy(alpha = 0.5f)
+        ),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = palette.inactiveContainer,
+            contentColor = palette.inactiveContent,
+            focusedContainerColor = palette.focusContainer,
+            focusedContentColor = palette.focusContent,
+            pressedContainerColor = palette.focusContainer,
+            pressedContentColor = palette.focusContent,
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = Glow(palette.focusContainer.copy(alpha = 0.45f), 10.dp)
+        ),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(1.dp, palette.inactiveBorder),
+                shape = shape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, palette.focusBorder),
+                shape = shape
+            )
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(9.dp))
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
             )
         }
     }
@@ -938,6 +1027,7 @@ private fun TvSourcesPanel(
     onSelectSubtitle: (String?) -> Unit,
     onDismiss: () -> Unit,
     selectedChipFocus: FocusRequester,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
     val pendingSourceTitle = pendingSourceId?.let { id ->
@@ -947,12 +1037,24 @@ private fun TvSourcesPanel(
 
     Column(
         modifier = modifier
-            .shadow(elevation = 24.dp, shape = shape)
+            .shadow(
+                elevation = 28.dp,
+                shape = shape,
+                ambientColor = palette.focusContainer.copy(alpha = 0.22f),
+                spotColor = Color.Black.copy(alpha = 0.6f)
+            )
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        palette.panelSurface,
+                        MaterialTheme.colorScheme.background
+                    )
+                )
+            )
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                color = palette.panelBorder,
                 shape = shape
             )
             .focusGroup()
@@ -967,7 +1069,7 @@ private fun TvSourcesPanel(
                     text = "ПЛЕЕР",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = palette.focusContainer,
                     letterSpacing = 2.sp
                 )
                 Text(
@@ -979,11 +1081,11 @@ private fun TvSourcesPanel(
                 )
             }
 
-            PanelCloseButton(onClick = onDismiss)
+            PanelCloseButton(onClick = onDismiss, palette = palette)
         }
 
         if (sources.isNotEmpty()) {
-            TvPanelLabel("ПРОВАЙДЕР")
+            TvPanelLabel("ПРОВАЙДЕР", palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -995,6 +1097,7 @@ private fun TvSourcesPanel(
                     TvChip(
                         text = source.title,
                         selected = source.id == sourceId,
+                        palette = palette,
                         // Выбранный и проверяемый провайдеры остаются фокусируемыми:
                         // иначе D-pad теряет фокус в момент старта загрузки.
                         enabled = source.id == sourceId ||
@@ -1017,7 +1120,7 @@ private fun TvSourcesPanel(
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = palette.focusContainer,
                         strokeWidth = 2.dp
                     )
                     Spacer(Modifier.width(10.dp))
@@ -1051,7 +1154,7 @@ private fun TvSourcesPanel(
         }
 
         if (translations.isNotEmpty()) {
-            TvPanelLabel("ОЗВУЧКА")
+            TvPanelLabel("ОЗВУЧКА", palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1064,13 +1167,14 @@ private fun TvSourcesPanel(
                         text = name,
                         selected = idx == translationIndex,
                         onClick = { onSelectTranslation(idx) },
+                        palette = palette,
                     )
                 }
             }
         }
 
         if (seasons.isNotEmpty()) {
-            TvPanelLabel("СЕЗОН")
+            TvPanelLabel("СЕЗОН", palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1083,13 +1187,14 @@ private fun TvSourcesPanel(
                         text = "Сезон ${season.number}",
                         selected = idx == seasonIndex,
                         onClick = { onSelectSeason(idx) },
+                        palette = palette,
                     )
                 }
             }
         }
 
         if (episodes.isNotEmpty()) {
-            TvPanelLabel("СЕРИЯ")
+            TvPanelLabel("СЕРИЯ", palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1102,13 +1207,14 @@ private fun TvSourcesPanel(
                         text = number.toString(),
                         selected = idx == episodeIndex,
                         onClick = { onSelectEpisode(idx) },
+                        palette = palette,
                     )
                 }
             }
         }
 
         if (subtitles.isNotEmpty()) {
-            TvPanelLabel("СУБТИТРЫ")
+            TvPanelLabel("СУБТИТРЫ", palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1118,6 +1224,7 @@ private fun TvSourcesPanel(
                         text = "Выкл",
                         selected = subtitleKey == null,
                         onClick = { onSelectSubtitle(null) },
+                        palette = palette,
                     )
                 }
                 itemsIndexed(
@@ -1129,6 +1236,7 @@ private fun TvSourcesPanel(
                         text = name,
                         selected = key == subtitleKey,
                         onClick = { onSelectSubtitle(key) },
+                        palette = palette,
                     )
                 }
             }
@@ -1137,28 +1245,33 @@ private fun TvSourcesPanel(
 }
 
 @Composable
-private fun PanelCloseButton(onClick: () -> Unit) {
+private fun PanelCloseButton(
+    onClick: () -> Unit,
+    palette: PlayerPalette,
+) {
     Surface(
         onClick = onClick,
         modifier = Modifier.size(42.dp),
         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = palette.panelInactiveContainer,
+            contentColor = palette.panelInactiveContent,
+            focusedContainerColor = palette.focusContainer,
+            focusedContentColor = palette.focusContent,
+            pressedContainerColor = palette.focusContainer,
+            pressedContentColor = palette.focusContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = Glow(palette.focusContainer.copy(alpha = 0.45f), 10.dp)
+        ),
         border = ClickableSurfaceDefaults.border(
             border = Border(
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                ),
+                border = BorderStroke(1.dp, palette.panelInactiveBorder),
                 shape = CircleShape
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.75f)),
+                border = BorderStroke(2.dp, palette.focusBorder),
                 shape = CircleShape
             )
         )
@@ -1174,15 +1287,29 @@ private fun PanelCloseButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun TvPanelLabel(text: String) {
-    Text(
-        text = text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.SemiBold,
+private fun TvPanelLabel(
+    text: String,
+    palette: PlayerPalette,
+) {
+    Row(
         modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp),
-        letterSpacing = 1.2.sp
-    )
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(4.dp)
+                .clip(CircleShape)
+                .background(palette.focusContainer)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.2.sp
+        )
+    }
 }
 
 @Composable
@@ -1190,6 +1317,7 @@ private fun TvChip(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
+    palette: PlayerPalette,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
@@ -1202,33 +1330,53 @@ private fun TvChip(
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) {
-                MaterialTheme.colorScheme.primary
+                palette.selectedContainer
             } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
+                palette.panelInactiveContainer
             },
             contentColor = if (selected) {
-                MaterialTheme.colorScheme.onPrimary
+                palette.selectedContent
             } else {
-                MaterialTheme.colorScheme.onSurface
+                palette.panelInactiveContent
             },
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+            // Выбранный элемент остаётся основным цветом даже под фокусом:
+            // фокус лишь добавляет рамку и масштаб.
+            focusedContainerColor = if (selected) {
+                palette.selectedContainer
+            } else {
+                palette.focusContainer
+            },
+            focusedContentColor = if (selected) {
+                palette.selectedContent
+            } else {
+                palette.focusContent
+            },
+            pressedContainerColor = if (selected) {
+                palette.selectedContainer
+            } else {
+                palette.focusContainer
+            },
+            pressedContentColor = if (selected) {
+                palette.selectedContent
+            } else {
+                palette.focusContent
+            },
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = Glow(palette.focusContainer.copy(alpha = 0.4f), 8.dp)
+        ),
         border = ClickableSurfaceDefaults.border(
             border = if (selected) {
                 Border.None
             } else {
                 Border(
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                    ),
+                    border = BorderStroke(1.dp, palette.panelInactiveBorder),
                     shape = shape
                 )
             },
             focusedBorder = Border(
-                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.82f)),
+                border = BorderStroke(2.dp, palette.focusBorder),
                 shape = shape
             )
         ),

@@ -19,5 +19,7 @@ sealed class Screen(val route: String) {
         }
     }
     object ThemeSettings : Screen("theme_settings")
+    object PlayerStyle : Screen("player_style")
     object About : Screen("about")
+    object Update : Screen("update")
 }

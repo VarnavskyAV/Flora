@@ -34,15 +34,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface as M3Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -69,7 +68,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface as TvSurface
+import androidx.tv.material3.Text
 import com.alaka_ala.flora.ui.theme.ThemeConfig
 import com.alaka_ala.flora.ui.theme.ThemeMode
 import com.alaka_ala.flora.ui.theme.ThemePrimaryPresets
@@ -89,7 +91,9 @@ import java.util.Locale
 @Composable
 fun TvSettingsScreen(
     viewModel: ThemeViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenUpdates: () -> Unit = {},
+    onOpenPlayerStyle: () -> Unit = {},
 ) {
     val saved by viewModel.config.collectAsState()
     var local by remember(saved) { mutableStateOf(saved) }
@@ -113,7 +117,7 @@ fun TvSettingsScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(start = 52.dp, end = 56.dp, top = 28.dp, bottom = 28.dp)
     ) {
-        SettingsHeader(onBack = onBack)
+        SettingsHeader(onBack = onBack, onOpenUpdates = onOpenUpdates)
 
         Spacer(Modifier.height(22.dp))
 
@@ -128,6 +132,7 @@ fun TvSettingsScreen(
                 firstFocus = firstFocus,
                 onConfigChange = applyConfig,
                 onPickColor = { pickerTarget = it },
+                onOpenPlayerStyle = onOpenPlayerStyle,
                 modifier = Modifier
                     .weight(0.43f)
                     .fillMaxHeight()
@@ -169,7 +174,10 @@ fun TvSettingsScreen(
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun SettingsHeader(onBack: () -> Unit) {
+private fun SettingsHeader(
+    onBack: () -> Unit,
+    onOpenUpdates: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -198,11 +206,56 @@ private fun SettingsHeader(onBack: () -> Unit) {
             )
         }
 
-        Text(
-            text = "Изменения применяются сразу",
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        TvUpdatesHeaderButton(onClick = onOpenUpdates)
+    }
+}
+
+@Composable
+private fun TvUpdatesHeaderButton(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    TvSurface(
+        onClick = onClick,
+        modifier = Modifier.height(44.dp),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                ),
+                shape = shape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.72f)),
+                shape = shape
+            )
         )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.SystemUpdate,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "Обновления",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
     }
 }
 
@@ -255,6 +308,7 @@ private fun SettingsControlsPanel(
     firstFocus: FocusRequester,
     onConfigChange: (ThemeConfig) -> Unit,
     onPickColor: (PickerTarget) -> Unit,
+    onOpenPlayerStyle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     M3Surface(
@@ -290,12 +344,91 @@ private fun SettingsControlsPanel(
             }
 
             item {
+                PlayerStyleSection(onClick = onOpenPlayerStyle)
+            }
+
+            item {
                 NavigationBackgroundSection(
                     checked = config.navSameAsBackground,
                     onCheckedChange = { checked ->
                         onConfigChange(config.copy(navSameAsBackground = checked))
                     }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerStyleSection(onClick: () -> Unit) {
+    Column {
+        SectionHeader(
+            title = "Плеер",
+            caption = "Цвета и стиль управления"
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        TvSurface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(16.dp)),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                focusedContainerColor = MaterialTheme.colorScheme.primary,
+                focusedContentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+            border = ClickableSurfaceDefaults.border(
+                border = Border(
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                    ),
+                    shape = RoundedCornerShape(16.dp)
+                ),
+                focusedBorder = Border(
+                    border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
+                    shape = RoundedCornerShape(16.dp)
+                )
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(LocalContentColor.current.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Оформление плеера",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "Открыть настройки и превью",
+                        fontSize = 12.sp,
+                        color = LocalContentColor.current.copy(alpha = 0.72f)
+                    )
+                }
             }
         }
     }

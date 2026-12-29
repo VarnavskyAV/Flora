@@ -48,6 +48,7 @@ import androidx.tv.material3.Surface
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
+import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.navigation.AppNavGraph
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
@@ -59,7 +60,8 @@ fun AppScaffoldTv(
     themeViewModel: ThemeViewModel,
     navController: NavHostController,
     mainViewModel: MainViewModel,
-    repository: KinopoiskRepository
+    repository: KinopoiskRepository,
+    updateViewModel: UpdateViewModel
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -81,6 +83,8 @@ fun AppScaffoldTv(
     val showNavigation = currentRoute != Screen.MovieDetails.route
             && currentRoute?.startsWith("collection") != true
             && currentRoute != Screen.Settings.route
+            && currentRoute != Screen.PlayerStyle.route
+            && currentRoute != Screen.Update.route
 
     val navItems = listOf(
         Triple(Screen.Main, "Главная", ImageVector.vectorResource(R.drawable.home_menu)),
@@ -204,6 +208,7 @@ fun AppScaffoldTv(
                 mainViewModel = mainViewModel,
                 themeViewModel = themeViewModel,
                 repository = repository,
+                updateViewModel = updateViewModel,
                 isTv = true
             )
         }

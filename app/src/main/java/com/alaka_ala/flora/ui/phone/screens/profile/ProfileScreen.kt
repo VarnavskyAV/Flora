@@ -96,7 +96,7 @@ fun ProfileScreen(navController: NavHostController) {
                     modifier = Modifier.clickable {
                         when (item.title) {
                             "Профиль" -> navController.navigate(Screen.ProfileMore.route)
-                            //"Проверить обновление"
+                            "Проверить обновление" -> navController.navigate(Screen.Update.route)
                             "Оформление" -> navController.navigate(Screen.ThemeSettings.route)
                             "Настройки" -> navController.navigate(Screen.Settings.route)
                             "О приложении" -> navController.navigate(Screen.About.route)

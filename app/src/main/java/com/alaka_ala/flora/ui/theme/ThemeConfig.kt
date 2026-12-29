@@ -12,4 +12,5 @@ data class ThemeConfig(
     val customSecondary: Color = AccentYellow,
     val customBackground: Color = MatteBlack,
     val navSameAsBackground: Boolean = false,
+    val playerStyle: PlayerStyleConfig = PlayerStyleConfig(),
 )

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
@@ -18,15 +19,18 @@ import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.utils.KinopoiskDatabase
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.main.ViewModelFactory
+import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.phone.AppScaffoldPhone
 import com.alaka_ala.flora.ui.permissions.PermissionOnboarding
 import com.alaka_ala.flora.ui.theme.FloraTheme
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.tv.AppScaffoldTv
+import com.alaka_ala.flora.ui.update.UpdateDialogHost
 import com.alaka_ala.flora.ui.utils.isAndroidTv
 
 class MainActivity : ComponentActivity() {
     private val themeViewModel: ThemeViewModel by viewModels()
+    private val updateViewModel: UpdateViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,21 +60,36 @@ class MainActivity : ComponentActivity() {
 
                     val mainViewModel: MainViewModel = viewModel(factory = factory)
 
+                    // Проверяем обновления при каждом возвращении приложения на
+                    // передний план (не чаще раза в 30 минут) и обновляем
+                    // разрешение на установку APK после системных настроек.
+                    LifecycleResumeEffect(updateViewModel) {
+                        updateViewModel.onAppResumed()
+                        onPauseOrDispose { }
+                    }
+
                     if (isTv) {
                         AppScaffoldTv(
                             themeViewModel = themeViewModel,
                             navController = navController,
                             mainViewModel = mainViewModel,
-                            repository
+                            repository,
+                            updateViewModel = updateViewModel
                         )
                     } else {
                         AppScaffoldPhone(
                             themeViewModel = themeViewModel,
                             navController = navController,
                             mainViewModel = mainViewModel,
-                            repository
+                            repository,
+                            updateViewModel = updateViewModel
                         )
                     }
+
+                    UpdateDialogHost(
+                        viewModel = updateViewModel,
+                        isTv = isTv,
+                    )
                 }
 
                 PermissionOnboarding(isTv = isTv)
