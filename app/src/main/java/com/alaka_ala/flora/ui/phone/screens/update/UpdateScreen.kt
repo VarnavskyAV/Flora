@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,7 +53,6 @@ import com.alaka_ala.flora.domain.update.UpdateUiState
 import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.update.DownloadProgressBlock
 import com.alaka_ala.flora.ui.update.UpdateActionButton
-import com.alaka_ala.flora.ui.update.UpdateStatusBadge
 import com.alaka_ala.flora.ui.update.VersionTransitionRow
 import com.alaka_ala.flora.ui.update.formatUpdateBytes
 
@@ -82,11 +82,11 @@ fun UpdateScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(380.dp)
+                .height(420.dp)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            colors.primary.copy(alpha = 0.14f),
+                            colors.primary.copy(alpha = 0.13f),
                             colors.background.copy(alpha = 0.6f),
                             colors.background,
                         )
@@ -189,19 +189,22 @@ private fun UpdateTopBar(onBack: () -> Unit) {
                 .padding(start = 14.dp)
         ) {
             Text(
-                text = "ОБНОВЛЕНИЯ",
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.primary,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.8.sp,
-            )
-            Text(
-                text = "Обновление приложения",
+                text = "Обновление",
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                 ),
                 color = colors.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "Версия приложения и доступные обновления",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -213,30 +216,45 @@ private fun InstalledVersionCard(installed: InstalledVersionInfo) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        color = colors.surfaceContainer,
+        color = colors.surface.copy(alpha = 0.62f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = colors.outlineVariant.copy(alpha = 0.38f),
+        ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Outlined.SystemUpdate,
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(22.dp),
-            )
-            Spacer(Modifier.size(12.dp))
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .background(
+                        color = colors.primary.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(14.dp),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SystemUpdate,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(Modifier.size(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Текущая версия",
                     fontSize = 12.sp,
                     color = colors.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = "Flora ${installed.versionName} (${installed.versionCode})",
-                    fontSize = 16.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurface,
                 )
@@ -256,34 +274,57 @@ private fun StatusCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainer,
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surface.copy(alpha = 0.62f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = colors.outlineVariant.copy(alpha = 0.38f),
+        ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(22.dp)
+                .padding(horizontal = 18.dp, vertical = 18.dp)
         ) {
-            UpdateStatusBadge(icon = icon, tint = tint, isTv = false)
+            Row(verticalAlignment = Alignment.Top) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .background(
+                            color = tint.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(14.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.size(14.dp))
 
-            Text(
-                text = title,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.onSurface,
-            )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        fontSize = 19.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface,
+                    )
 
-            Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(5.dp))
 
-            Text(
-                text = description,
-                fontSize = 14.sp,
-                lineHeight = 21.sp,
-                color = colors.onSurfaceVariant,
-            )
+                    Text(
+                        text = description,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
 
             content()
         }
@@ -314,8 +355,12 @@ private fun CheckingCard() {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainer,
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surface.copy(alpha = 0.62f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = colors.outlineVariant.copy(alpha = 0.38f),
+        ),
     ) {
         Row(
             modifier = Modifier
@@ -551,6 +596,7 @@ private fun PermissionNote(text: String) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = colors.primary.copy(alpha = 0.10f),
+        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.22f)),
     ) {
         Row(
             modifier = Modifier

@@ -166,11 +166,11 @@ fun UpdateActionButton(
     } else {
         OutlinedButton(
             onClick = onClick,
-            modifier = modifier.height(48.dp),
+            modifier = modifier.height(52.dp),
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
             ),
         ) {
             Text(
