@@ -1,36 +1,57 @@
 package com.alaka_ala.flora.ui.phone.screens.theme
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.SpaceBar
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,216 +61,122 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.alaka_ala.flora.ui.theme.ColorPickerDialog
+import com.alaka_ala.flora.ui.theme.ThemeConfig
 import com.alaka_ala.flora.ui.theme.ThemeMode
 import com.alaka_ala.flora.ui.theme.ThemePrimaryPresets
 import com.alaka_ala.flora.ui.theme.ThemeSecondaryPresets
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.theme.backgroundPresetsFor
+import java.util.Locale
 
+/**
+ * Настройки оформления на телефоне.
+ *
+ * Вверху — компактный предпросмотр реального мобильного интерфейса, ниже — крупные
+ * элементы управления. Цвета применяются сразу и сохраняются через [ThemeViewModel].
+ */
 @Composable
 fun ThemeSettingsScreen(
     navController: NavHostController,
     viewModel: ThemeViewModel,
 ) {
-    val density = LocalDensity.current
-    val statusBarHeightDp = with(density) {
-        WindowInsets.statusBars.getTop(this).toDp()
-    }
-    val headerHeightDp = statusBarHeightDp
-
     val saved by viewModel.config.collectAsState()
     var local by remember(saved) { mutableStateOf(saved) }
     var pickerTarget by remember { mutableStateOf<PickerTarget?>(null) }
 
-    Column(
+    val applyConfig: (ThemeConfig) -> Unit = { config ->
+        local = config
+        viewModel.setConfig(config)
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Row(
+        // Мягкое цветовое пятно в шапке связывает экран с выбранным акцентом.
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = headerHeightDp, bottom = 8.dp, start = 8.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = { navController.popBackStack() }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
-                    tint = MaterialTheme.colorScheme.onBackground,
+                .height(420.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
+                            MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
+                            MaterialTheme.colorScheme.background
+                        )
+                    )
                 )
-            }
-            Text(
-                text = "Оформление",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
+        )
 
-        LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            item {
-                Text(
-                    text = "Тема",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
+            SettingsTopBar(onBack = { navController.popBackStack() })
 
-            item {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+            ) {
+                Spacer(Modifier.height(6.dp))
+
+                PreviewSection(config = local)
+
+                Spacer(Modifier.height(24.dp))
+
+                ThemeModeSection(
+                    selectedMode = local.mode,
+                    onSelect = { mode -> applyConfig(local.copy(mode = mode)) }
+                )
+
+                AnimatedVisibility(
+                    visible = local.mode == ThemeMode.CUSTOM,
+                    enter = expandVertically(animationSpec = tween(260)) + fadeIn(tween(200)),
+                    exit = shrinkVertically(animationSpec = tween(220)) + fadeOut(tween(150))
                 ) {
                     Column {
-                        ThemeModeRow("Системная", local.mode == ThemeMode.SYSTEM) {
-                            local = local.copy(mode = ThemeMode.SYSTEM)
-                            viewModel.setConfig(local)
-                        }
-                        ThemeModeRow("Светлая", local.mode == ThemeMode.LIGHT) {
-                            local = local.copy(mode = ThemeMode.LIGHT)
-                            viewModel.setConfig(local)
-                        }
-                        ThemeModeRow("Тёмная", local.mode == ThemeMode.DARK) {
-                            local = local.copy(mode = ThemeMode.DARK)
-                            viewModel.setConfig(local)
-                        }
-                        ThemeModeRow("Своя", local.mode == ThemeMode.CUSTOM) {
-                            local = local.copy(mode = ThemeMode.CUSTOM)
-                            viewModel.setConfig(local)
-                        }
-                    }
-                }
-            }
-
-            if (local.mode == ThemeMode.CUSTOM) {
-                item {
-                    Text(
-                        text = "Основной цвет",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-                item {
-                    ColorPresetsRow(
-                        presets = ThemePrimaryPresets,
-                        selected = local.customPrimary,
-                        onSelect = {
-                            local = local.copy(customPrimary = it)
-                            viewModel.setConfig(local)
-                        },
-                    )
-                }
-                item {
-                    TextButton(onClick = { pickerTarget = PickerTarget.PRIMARY }) {
-                        Text(
-                            text = "Свой цвет…",
-                            color = MaterialTheme.colorScheme.primary,
+                        Spacer(Modifier.height(24.dp))
+                        CustomColorsSection(
+                            config = local,
+                            onConfigChange = applyConfig,
+                            onPickColor = { pickerTarget = it }
                         )
                     }
                 }
 
-                item {
-                    Text(
-                        text = "Акцент",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-                item {
-                    ColorPresetsRow(
-                        presets = ThemeSecondaryPresets,
-                        selected = local.customSecondary,
-                        onSelect = {
-                            local = local.copy(customSecondary = it)
-                            viewModel.setConfig(local)
-                        },
-                    )
-                }
-                item {
-                    TextButton(onClick = { pickerTarget = PickerTarget.SECONDARY }) {
-                        Text(
-                            text = "Свой цвет…",
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                Spacer(Modifier.height(24.dp))
+
+                NavigationSection(
+                    checked = local.navSameAsBackground,
+                    onCheckedChange = { checked ->
+                        applyConfig(local.copy(navSameAsBackground = checked))
                     }
-                }
-
-                item {
-                    Text(
-                        text = "Фон",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-                item {
-                    ColorPresetsRow(
-                        presets = backgroundPresetsFor(local.customBackground),
-                        selected = local.customBackground,
-                        onSelect = {
-                            local = local.copy(customBackground = it)
-                            viewModel.setConfig(local)
-                        },
-                    )
-                }
-                item {
-                    TextButton(onClick = { pickerTarget = PickerTarget.BACKGROUND }) {
-                        Text(
-                            text = "Свой цвет…",
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            local = local.copy(
-                                navSameAsBackground = !local.navSameAsBackground
-                            )
-                            viewModel.setConfig(local)
-                        }
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = local.navSameAsBackground,
-                        onCheckedChange = {
-                            local = local.copy(navSameAsBackground = it)
-                            viewModel.setConfig(local)
-                        }
-                    )
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        text = "Фон навигации как у приложения",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
-            item {
-                Text(
-                    text = "Превью",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
                 )
-            }
-            item {
-                ThemePreviewCard()
+
+                Spacer(Modifier.height(22.dp))
+
+                SavingHint()
+
+                Spacer(Modifier.height(28.dp))
             }
         }
     }
@@ -264,128 +191,919 @@ fun ThemeSettingsScreen(
             initial = initial,
             onDismiss = { pickerTarget = null },
             onConfirm = { picked ->
-                local = when (target) {
+                val updated = when (target) {
                     PickerTarget.PRIMARY -> local.copy(customPrimary = picked)
                     PickerTarget.SECONDARY -> local.copy(customSecondary = picked)
                     PickerTarget.BACKGROUND -> local.copy(customBackground = picked)
                 }
-                viewModel.setConfig(local)
+                applyConfig(updated)
                 pickerTarget = null
             }
         )
     }
 }
 
-private enum class PickerTarget { PRIMARY, SECONDARY, BACKGROUND }
+// ─────────────────────────────────────────────────────────────────────────────
+// Шапка
+// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ThemeModeRow(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun SettingsTopBar(onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = selected, onClick = onClick)
-        Spacer(Modifier.size(8.dp))
+        Surface(
+            onClick = onBack,
+            modifier = Modifier.size(44.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            )
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Назад",
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 14.dp)
+        ) {
+            Text(
+                text = "Оформление",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = "Настройте внешний вид Flora под себя",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Предпросмотр
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun PreviewSection(config: ThemeConfig) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Предпросмотр",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "В реальном времени",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        PhoneThemePreview(config = config)
+    }
+}
+
+@Composable
+private fun PhoneThemePreview(config: ThemeConfig) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(236.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = colors.background,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.65f)),
+        shadowElevation = 10.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(14.dp)
+        ) {
+            PreviewTopBar()
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                PreviewPoster(
+                    modifier = Modifier
+                        .weight(0.36f)
+                        .fillMaxHeight()
+                )
+                PreviewContinueCard(
+                    modifier = Modifier
+                        .weight(0.64f)
+                        .fillMaxHeight()
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            PreviewBottomNav(
+                navSameAsBackground = config.navSameAsBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PreviewTopBar() {
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(24.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(colors.primary),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "F",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Black,
+                color = colors.onPrimary
+            )
+        }
+
+        Spacer(Modifier.width(8.dp))
+
         Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            text = "FLORA",
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.onBackground,
+            letterSpacing = 2.sp
+        )
+
+        Spacer(Modifier.weight(1f))
+
+        Box(
+            modifier = Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(colors.primary)
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = "LIVE",
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.primary,
+            letterSpacing = 1.sp
         )
     }
 }
 
 @Composable
-private fun ColorPresetsRow(
-    presets: List<Color>,
-    selected: Color,
-    onSelect: (Color) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+private fun PreviewPoster(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        colors.primary,
+                        colors.secondary.copy(alpha = 0.85f),
+                        colors.surfaceVariant
+                    )
+                )
+            )
     ) {
-        presets.forEach { color ->
-            val isSelected = color.toArgb() == selected.toArgb()
+        // Декоративные окружности добавляют постеру глубину без растровых картинок.
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 26.dp, y = (-30).dp)
+                .size(96.dp)
+                .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 10.dp, y = (-16).dp)
+                .size(62.dp)
+                .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = (-22).dp, y = 22.dp)
+                .size(72.dp)
+                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.42f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.62f)
+                    )
+                )
+        )
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 11.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = "FLORA ORIGINAL",
+                fontSize = 7.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.75f),
+                letterSpacing = 1.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Северный свет",
+                fontSize = 14.sp,
+                lineHeight = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(6.dp))
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .then(
-                        if (isSelected) {
-                            Modifier.border(
-                                width = 3.dp,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                shape = CircleShape,
-                            )
-                        } else Modifier
-                    )
-                    .clickable { onSelect(color) },
+                    .width(24.dp)
+                    .height(2.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.8f))
             )
         }
     }
 }
 
 @Composable
-private fun ThemePreviewCard() {
+private fun PreviewContinueCard(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.55f))
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp)
+        ) {
             Text(
-                text = "Название фильма",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                text = "ПРОДОЛЖИТЬ",
+                fontSize = 8.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.primary,
+                letterSpacing = 1.sp,
+                maxLines = 1
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Описание и год",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = "Северный свет",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(12.dp))
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "2 серия · 18:42",
+                fontSize = 10.sp,
+                color = colors.onSurfaceVariant,
+                maxLines = 1
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(colors.onSurface.copy(alpha = 0.12f))
             ) {
                 Box(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "Основная кнопка",
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Box(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "Акцентный элемент",
-                        color = MaterialTheme.colorScheme.secondary,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
+                    modifier = Modifier
+                        .fillMaxWidth(0.42f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.primary)
+                )
             }
         }
     }
 }
+
+@Composable
+private fun PreviewBottomNav(
+    navSameAsBackground: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val navBackground = if (navSameAsBackground) colors.background else colors.surface
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = navBackground,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.65f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PreviewNavIcon(Icons.Filled.Home, selected = true)
+            PreviewNavIcon(Icons.Filled.Search, selected = false)
+            PreviewNavIcon(Icons.Filled.Favorite, selected = false)
+            PreviewNavIcon(Icons.Filled.Person, selected = false)
+        }
+    }
+}
+
+@Composable
+private fun PreviewNavIcon(
+    icon: ImageVector,
+    selected: Boolean
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Box(
+        modifier = Modifier
+            .size(26.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(
+                if (selected) colors.primary.copy(alpha = 0.18f)
+                else Color.Transparent
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.8f),
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Тема
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun ThemeModeSection(
+    selectedMode: ThemeMode,
+    onSelect: (ThemeMode) -> Unit
+) {
+    Column {
+        SectionHeader(
+            title = "Тема",
+            caption = "Выберите основу оформления"
+        )
+
+        Spacer(Modifier.height(14.dp))
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ModeTile(
+                    mode = ThemeMode.SYSTEM,
+                    isSelected = selectedMode == ThemeMode.SYSTEM,
+                    onClick = { onSelect(ThemeMode.SYSTEM) },
+                    modifier = Modifier.weight(1f)
+                )
+                ModeTile(
+                    mode = ThemeMode.LIGHT,
+                    isSelected = selectedMode == ThemeMode.LIGHT,
+                    onClick = { onSelect(ThemeMode.LIGHT) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ModeTile(
+                    mode = ThemeMode.DARK,
+                    isSelected = selectedMode == ThemeMode.DARK,
+                    onClick = { onSelect(ThemeMode.DARK) },
+                    modifier = Modifier.weight(1f)
+                )
+                ModeTile(
+                    mode = ThemeMode.CUSTOM,
+                    isSelected = selectedMode == ThemeMode.CUSTOM,
+                    onClick = { onSelect(ThemeMode.CUSTOM) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeTile(
+    mode: ThemeMode,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .height(64.dp)
+            .semantics { selected = isSelected },
+        shape = RoundedCornerShape(18.dp),
+        color = if (isSelected) colors.primary.copy(alpha = 0.14f) else colors.surface.copy(alpha = 0.7f),
+        contentColor = colors.onSurface,
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 1.dp,
+            color = if (isSelected) colors.primary.copy(alpha = 0.7f) else colors.outlineVariant.copy(alpha = 0.5f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(if (isSelected) colors.primary else colors.primary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = modeIcon(mode),
+                    contentDescription = null,
+                    tint = if (isSelected) colors.onPrimary else colors.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+
+            Spacer(Modifier.width(8.dp))
+
+            Text(
+                text = modeLabel(mode),
+                fontSize = 14.sp,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Свои цвета
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun CustomColorsSection(
+    config: ThemeConfig,
+    onConfigChange: (ThemeConfig) -> Unit,
+    onPickColor: (PickerTarget) -> Unit
+) {
+    Column {
+        SectionHeader(
+            title = "Цвета",
+            caption = "Настройте палитру своей темы"
+        )
+
+        Spacer(Modifier.height(14.dp))
+
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+            )
+        ) {
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                ColorSettingBlock(
+                    label = "Основной цвет",
+                    presets = ThemePrimaryPresets,
+                    selected = config.customPrimary,
+                    onSelect = { color -> onConfigChange(config.copy(customPrimary = color)) },
+                    onOpenPicker = { onPickColor(PickerTarget.PRIMARY) }
+                )
+
+                ColorBlockDivider()
+
+                ColorSettingBlock(
+                    label = "Акцентный цвет",
+                    presets = ThemeSecondaryPresets,
+                    selected = config.customSecondary,
+                    onSelect = { color -> onConfigChange(config.copy(customSecondary = color)) },
+                    onOpenPicker = { onPickColor(PickerTarget.SECONDARY) }
+                )
+
+                ColorBlockDivider()
+
+                ColorSettingBlock(
+                    label = "Цвет фона",
+                    presets = backgroundPresetsFor(config.customBackground),
+                    selected = config.customBackground,
+                    onSelect = { color -> onConfigChange(config.copy(customBackground = color)) },
+                    onOpenPicker = { onPickColor(PickerTarget.BACKGROUND) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorBlockDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+    )
+}
+
+@Composable
+private fun ColorSettingBlock(
+    label: String,
+    presets: List<Color>,
+    selected: Color,
+    onSelect: (Color) -> Unit,
+    onOpenPicker: () -> Unit
+) {
+    val customColor = presets.none { it.toArgb() == selected.toArgb() }
+
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(selected)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = CircleShape
+                    )
+            )
+
+            Spacer(Modifier.width(10.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = selected.toHexLabel(),
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+
+            Spacer(Modifier.width(8.dp))
+
+            PaletteChip(
+                active = customColor,
+                label = "Свой цвет",
+                onClick = onOpenPicker
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
+            contentPadding = PaddingValues(vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(
+                items = presets,
+                key = { color -> color.toArgb() }
+            ) { color ->
+                ColorSwatch(
+                    color = color,
+                    selected = color.toArgb() == selected.toArgb(),
+                    onClick = { onSelect(color) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorSwatch(
+    color: Color,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val outlineColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+    }
+
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .selectable(
+                selected = selected,
+                onClick = onClick
+            )
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = outlineColor,
+                shape = CircleShape
+            )
+            .padding(4.dp)
+            .clip(CircleShape)
+            .background(color),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Outlined.Check,
+                contentDescription = "Выбранный цвет",
+                tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaletteChip(
+    active: Boolean,
+    label: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = if (active) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        },
+        contentColor = if (active) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (active) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            }
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Palette,
+                contentDescription = null,
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Навигация
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun NavigationSection(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Column {
+        SectionHeader(
+            title = "Навигация",
+            caption = "Внешний вид нижней панели"
+        )
+
+        Spacer(Modifier.height(14.dp))
+
+        Surface(
+            onClick = { onCheckedChange(!checked) },
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.SpaceBar,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Фон панели как у приложения",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "Нижняя панель сливается с фоном экрана",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(Modifier.width(10.dp))
+
+                Switch(
+                    checked = checked,
+                    onCheckedChange = null,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    )
+                )
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Общие элементы
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    caption: String
+) {
+    Column {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = caption,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun SavingHint() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "Изменения сохраняются автоматически",
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private enum class PickerTarget { PRIMARY, SECONDARY, BACKGROUND }
+
+private fun modeLabel(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> "Системная"
+    ThemeMode.LIGHT -> "Светлая"
+    ThemeMode.DARK -> "Тёмная"
+    ThemeMode.CUSTOM -> "Своя"
+}
+
+private fun modeIcon(mode: ThemeMode): ImageVector = when (mode) {
+    ThemeMode.SYSTEM -> Icons.Outlined.BrightnessAuto
+    ThemeMode.LIGHT -> Icons.Outlined.LightMode
+    ThemeMode.DARK -> Icons.Outlined.DarkMode
+    ThemeMode.CUSTOM -> Icons.Outlined.Palette
+}
+
+private fun Color.toHexLabel(): String =
+    String.format(Locale.ROOT, "#%06X", 0xFFFFFF and toArgb())

@@ -4,20 +4,42 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,18 +49,30 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.tv.material3.Border
+import androidx.tv.material3.Button
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Surface
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
+import com.alaka_ala.flora.domain.player.PlayerSourceId
+import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
+import com.alaka_ala.flora.domain.playback.PlaybackProgress
 import com.alaka_ala.flora.domain.viewmodels.main.HomeSection
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.main.UiState
+import com.alaka_ala.flora.ui.common.homeGreeting
+import com.alaka_ala.flora.ui.common.movieMetaLine
+import com.alaka_ala.flora.ui.common.resumeLabel
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.tv.screens.player.TvPlayerActivity
 
 @Composable
 fun TvMainScreen(
@@ -46,43 +80,83 @@ fun TvMainScreen(
     viewModel: MainViewModel
 ) {
     val state by viewModel.sections.collectAsState()
+    val recentProgress by viewModel.recentProgress.collectAsState()
+    val context = LocalContext.current
 
     when (val s = state) {
-        is UiState.Loading -> {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
+        is UiState.Loading -> TvHomeLoading()
+
+        is UiState.Error -> TvHomeError(
+            message = s.message,
+            onRetry = { viewModel.loadHomeData(true) }
+        )
+
+        is UiState.Success -> {
+            val featured = s.data.firstOrNull()?.movies?.firstOrNull()
+            val greeting = remember { homeGreeting() }
+            val continueProgress = recentProgress.firstOrNull()
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 24.dp,
+                    end = 44.dp,
+                    top = 18.dp,
+                    bottom = 44.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
-        }
-        is UiState.Error -> {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = s.message, color = MaterialTheme.colorScheme.error)
-                    Spacer(Modifier.height(16.dp))
-                    Button(onClick = { viewModel.loadHomeData(true) }) {
-                        Text("Повторить")
+                item(key = "home_header", contentType = "header") {
+                    TvHomeHeader(greeting = greeting)
+                }
+
+                if (continueProgress != null) {
+                    item(
+                        key = "home_continue_${continueProgress.movieId}",
+                        contentType = "continue"
+                    ) {
+                        TvContinueWatching(
+                            progress = continueProgress,
+                            onClick = {
+                                val source = PlayerSourceRegistry.find(
+                                    PlayerSourceId(continueProgress.sourceId)
+                                )?.id ?: PlayerSourceRegistry.default.id
+                                context.startActivity(
+                                    TvPlayerActivity.intent(
+                                        context = context,
+                                        source = source,
+                                        movieId = continueProgress.movieId,
+                                        type = continueProgress.type,
+                                        resume = continueProgress.toResume(),
+                                        title = continueProgress.title,
+                                        posterUrl = continueProgress.posterUrl,
+                                    )
+                                )
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
                     }
                 }
-            }
-        }
-        is UiState.Success -> {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 24.dp, end = 48.dp, top = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(40.dp),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-            ) {
-                items(s.data) { section ->
+
+                if (featured != null) {
+                    item(key = "home_featured", contentType = "featured") {
+                        TvHeroCard(
+                            movie = featured,
+                            onClick = {
+                                featured.kinopoiskId?.let { id ->
+                                    navController.navigate(Screen.MovieDetails.createRoute(id))
+                                }
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                    }
+                }
+
+                items(
+                    items = s.data,
+                    key = { it.id },
+                    contentType = { "section" }
+                ) { section ->
                     TvSection(
                         section = section,
                         onMovieClick = { id ->
@@ -101,36 +175,448 @@ fun TvMainScreen(
 }
 
 @Composable
+private fun TvContinueWatching(
+    progress: PlaybackProgress,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(20.dp)
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(86.dp),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = colors.surface.copy(alpha = 0.72f),
+            contentColor = colors.onSurface,
+            focusedContainerColor = colors.primary.copy(alpha = 0.2f),
+            focusedContentColor = colors.onSurface,
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.015f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.35f)),
+                shape = shape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.8f)),
+                shape = shape
+            )
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AsyncImage(
+                model = progress.posterUrl,
+                contentDescription = progress.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(width = 40.dp, height = 58.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.surfaceVariant)
+            )
+
+            Spacer(Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Продолжить просмотр",
+                    color = colors.primary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = progress.title.ifBlank { "Без названия" },
+                    color = colors.onBackground,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(Modifier.width(16.dp))
+
+            Text(
+                text = progress.resumeLabel(),
+                color = colors.onSurfaceVariant,
+                fontSize = 14.sp,
+                maxLines = 1
+            )
+
+            Spacer(Modifier.width(16.dp))
+
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(colors.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.PlayArrow,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TvHomeLoading() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(46.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Собираем подборки…",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 16.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun TvHomeError(
+    message: String,
+    onRetry: () -> Unit
+) {
+    val shape = RoundedCornerShape(28.dp)
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    shape = shape
+                )
+                .padding(horizontal = 40.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Не удалось загрузить подборки",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 15.sp
+            )
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = onRetry
+            ) {
+                Text(
+                    text = "Повторить",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TvHomeHeader(greeting: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
+    ) {
+        Text(
+            text = greeting.uppercase(),
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 2.sp
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            text = "Что посмотрим сегодня?",
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 32.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "Популярное кино, сериалы и золотая классика Flora",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 15.sp
+        )
+    }
+}
+
+/**
+ * Большой featured-баннер первого популярного фильма.
+ * Вся карточка — одна фокусируемая цель: D-pad → «Подробнее» → карточка фильма.
+ */
+@Composable
+private fun TvHeroCard(
+    movie: MovieDetailsData,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(28.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.012f else 1f,
+        animationSpec = tween(200),
+        label = "homeHeroScale"
+    )
+    val shadowElevation by animateDpAsState(
+        targetValue = if (focused) 24.dp else 8.dp,
+        animationSpec = tween(200),
+        label = "homeHeroShadow"
+    )
+
+    val metaLine = movieMetaLine(movie)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(312.dp)
+            .onFocusChanged { focused = it.isFocused }
+            .selectable(
+                selected = focused,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .shadow(shadowElevation, shape, clip = false)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        AsyncImage(
+            model = movie.coverUrl ?: movie.posterUrl ?: movie.posterUrlPreview,
+            contentDescription = movie.nameRu,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.86f),
+                            Color.Black.copy(alpha = 0.48f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.42f to Color.Transparent,
+                        0.72f to Color.Black.copy(alpha = 0.55f),
+                        1f to Color.Black.copy(alpha = 0.92f)
+                    )
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(24.dp)
+                .clip(RoundedCornerShape(50))
+                .background(MaterialTheme.colorScheme.primary)
+                .padding(horizontal = 14.dp, vertical = 7.dp)
+        ) {
+            Text(
+                text = "ВЫБОР FLORA",
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.4.sp
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth(0.72f)
+                .padding(start = 32.dp, end = 24.dp, bottom = 26.dp)
+        ) {
+            Text(
+                text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
+                color = Color.White,
+                fontSize = 34.sp,
+                lineHeight = 40.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (movie.ratingKinopoisk != null || metaLine.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    movie.ratingKinopoisk?.let { rating ->
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(Color.Black.copy(alpha = 0.5f))
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "★",
+                                color = LocalExtendedColors.current.ratingGold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = "%.1f".format(rating),
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        if (metaLine.isNotEmpty()) {
+                            Spacer(Modifier.width(12.dp))
+                        }
+                    }
+
+                    if (metaLine.isNotEmpty()) {
+                        Text(
+                            text = metaLine,
+                            color = Color.White.copy(alpha = 0.78f),
+                            fontSize = 15.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Подробнее",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(17.dp)
+                )
+            }
+        }
+
+        if (focused) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White.copy(alpha = 0.04f))
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(3.dp, MaterialTheme.colorScheme.primary, shape)
+            )
+        }
+    }
+}
+
+@Composable
 fun TvSection(
     section: HomeSection,
     onMovieClick: (Int) -> Unit,
     onMoreClick: () -> Unit
 ) {
     var isRowFocused by remember { mutableStateOf(false) }
+    val titleColor by animateColorAsState(
+        targetValue = if (isRowFocused) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onBackground
+        },
+        animationSpec = tween(180),
+        label = "sectionTitleColor"
+    )
 
     Column {
-        Box(
-            modifier = Modifier.padding(start = 16.dp, bottom = 16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(24.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+            Spacer(Modifier.width(10.dp))
             Text(
                 text = section.title,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isRowFocused) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onBackground
-                    }
-                )
+                color = titleColor,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
+        Spacer(Modifier.height(14.dp))
+
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier
-                .onFocusChanged { isRowFocused = it.hasFocus }
+            contentPadding = PaddingValues(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            modifier = Modifier.onFocusChanged { isRowFocused = it.hasFocus }
         ) {
             items(section.movies) { movie ->
                 TvMovieCard(movie) {
@@ -138,10 +624,9 @@ fun TvSection(
                 }
             }
 
-            // Кнопка «Больше» в конце списка
-            item(key = "more_${section.title}") {
+            item(key = "more_${section.id}") {
                 TvMoreButton(
-                    label = "Больше",
+                    label = "Смотреть все",
                     onClick = onMoreClick
                 )
             }
@@ -152,53 +637,56 @@ fun TvSection(
 @Composable
 fun TvMoreButton(label: String, onClick: () -> Unit) {
     var isFocused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(16.dp)
 
     val scale by animateFloatAsState(
         targetValue = if (isFocused) 1.06f else 1f,
         animationSpec = tween(180),
         label = "moreScale"
     )
-
+    val shadowElevation by animateDpAsState(
+        targetValue = if (isFocused) 18.dp else 5.dp,
+        animationSpec = tween(180),
+        label = "moreShadow"
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        },
+        animationSpec = tween(180),
+        label = "moreContainer"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.primary
+        },
+        animationSpec = tween(180),
+        label = "moreContent"
+    )
     val borderColor by animateColorAsState(
         targetValue = if (isFocused) {
-            MaterialTheme.colorScheme.secondary
+            Color.White.copy(alpha = 0.72f)
         } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
         },
         animationSpec = tween(180),
         label = "moreBorder"
     )
 
-    val bgColor by animateColorAsState(
-        targetValue = if (isFocused) {
-            MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
-        } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-        },
-        animationSpec = tween(180),
-        label = "moreBg"
-    )
-
-    val contentColor by animateColorAsState(
-        targetValue = if (isFocused) {
-            MaterialTheme.colorScheme.secondary
-        } else {
-            MaterialTheme.colorScheme.onBackground
-        },
-        animationSpec = tween(180),
-        label = "moreContent"
-    )
-
     Box(
         modifier = Modifier
-            .width(200.dp)
-            .height(300.dp),
+            .width(208.dp)
+            .height(328.dp),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .width(180.dp)
-                .height(180.dp)
+                .width(196.dp)
+                .height(294.dp)
                 .onFocusChanged { isFocused = it.isFocused }
                 .selectable(
                     selected = isFocused,
@@ -210,37 +698,55 @@ fun TvMoreButton(label: String, onClick: () -> Unit) {
                     scaleX = scale
                     scaleY = scale
                 }
-                .shadow(
-                    elevation = if (isFocused) 16.dp else 6.dp,
-                    shape = RoundedCornerShape(16.dp),
-                    clip = false
+                .shadow(shadowElevation, shape, clip = false)
+                .clip(shape)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(containerColor, containerColor.copy(alpha = 0.82f))
+                    )
                 )
-                .clip(RoundedCornerShape(16.dp))
-                .background(bgColor)
                 .border(
-                    width = if (isFocused) 3.dp else 1.dp,
+                    width = if (isFocused) 2.dp else 1.dp,
                     color = borderColor,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = shape
                 ),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "→",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 36.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = contentColor
-                )
-                Spacer(Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .size(58.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isFocused) {
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)
+                            } else {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = contentColor
+                    color = contentColor,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Открыть подборку",
+                    color = contentColor.copy(alpha = 0.72f),
+                    fontSize = 12.sp,
+                    maxLines = 1
                 )
             }
         }
@@ -250,29 +756,29 @@ fun TvMoreButton(label: String, onClick: () -> Unit) {
 @Composable
 fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
     var isFocused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(16.dp)
 
     val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.10f else 1f,
-        animationSpec = tween(180),
+        targetValue = if (isFocused) 1.06f else 1f,
+        animationSpec = tween(170),
         label = "cardScale"
     )
-
     val shadowElevation by animateDpAsState(
-        targetValue = if (isFocused) 16.dp else 8.dp,
-        animationSpec = tween(180),
+        targetValue = if (isFocused) 18.dp else 5.dp,
+        animationSpec = tween(170),
         label = "cardShadow"
     )
 
     Box(
         modifier = Modifier
-            .width(224.dp)
-            .height(340.dp),
+            .width(208.dp)
+            .height(328.dp),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .width(200.dp)
-                .height(300.dp)
+                .width(196.dp)
+                .height(294.dp)
                 .onFocusChanged { isFocused = it.isFocused }
                 .selectable(
                     selected = isFocused,
@@ -284,13 +790,12 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                     scaleX = scale
                     scaleY = scale
                 }
-                .shadow(shadowElevation, RoundedCornerShape(12.dp), clip = false)
-                .clip(RoundedCornerShape(12.dp))
+                .shadow(shadowElevation, shape, clip = false)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
-            val posterUrl = movie.posterUrlPreview ?: movie.posterUrl ?: movie.coverUrl
-
             AsyncImage(
-                model = posterUrl,
+                model = movie.posterUrlPreview ?: movie.posterUrl ?: movie.coverUrl,
                 contentDescription = movie.nameRu,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -299,37 +804,39 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.5f)
+                    .fillMaxHeight(0.64f)
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.92f))
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.95f))
                         )
                     )
             )
 
-            if (isFocused) {
-                Box(
+            movie.ratingKinopoisk?.let { rating ->
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.White.copy(alpha = 0.08f))
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .border(
-                            width = 3.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .background(MaterialTheme.colorScheme.primary)
-                )
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.58f))
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "★",
+                        color = LocalExtendedColors.current.ratingGold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = "%.1f".format(rating),
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             Column(
@@ -339,34 +846,41 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                     .padding(horizontal = 14.dp, vertical = 16.dp)
             ) {
                 Text(
-                    text = movie.nameRu ?: movie.nameOriginal ?: "—",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
+                    text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
                     color = Color.White,
+                    fontSize = 16.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = movie.year ?: "",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    movie.ratingKinopoisk?.let {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "★ %.1f".format(it),
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = LocalExtendedColors.current.ratingGold
-                        )
-                    }
-                }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = movie.year ?: "",
+                    color = Color.White.copy(alpha = 0.68f),
+                    fontSize = 13.sp,
+                    maxLines = 1
+                )
+            }
+
+            if (isFocused) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White.copy(alpha = 0.04f))
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .border(3.dp, MaterialTheme.colorScheme.primary, shape)
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(MaterialTheme.colorScheme.primary)
+                )
             }
         }
     }

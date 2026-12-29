@@ -42,7 +42,8 @@ import coil.compose.AsyncImage
 fun TvMovieStrip(
     title: String,
     movies: List<StripMovie>,
-    onMovieClick: (Int) -> Unit
+    onMovieClick: (Int) -> Unit,
+    horizontalPadding: Int = 24
 ) {
     if (movies.isEmpty()) return
 
@@ -54,10 +55,14 @@ fun TvMovieStrip(
                 fontWeight = FontWeight.Bold
             ),
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 24.dp, bottom = 12.dp)
+            modifier = Modifier.padding(
+                start = horizontalPadding.dp,
+                end = horizontalPadding.dp,
+                bottom = 12.dp
+            )
         )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 24.dp),
+            contentPadding = PaddingValues(horizontal = horizontalPadding.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             items(movies) { movie ->

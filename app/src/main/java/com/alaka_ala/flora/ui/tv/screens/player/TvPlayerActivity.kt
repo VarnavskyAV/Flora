@@ -22,7 +22,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
+import com.alaka_ala.flora.data.local.LocalDatabase
+import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.domain.player.PlayerSourceId
+import com.alaka_ala.flora.domain.playback.PlaybackResume
 import com.alaka_ala.flora.ui.player.PlayerLaunch
 import com.alaka_ala.flora.ui.player.PlayerViewModel
 import com.alaka_ala.flora.ui.player.PlayerViewModelFactory
@@ -38,6 +41,11 @@ import com.alaka_ala.flora.ui.theme.ThemeViewModel
 class TvPlayerActivity : ComponentActivity() {
 
     private val themeViewModel: ThemeViewModel by viewModels()
+    private var playerViewModel: PlayerViewModel? = null
+
+    private val progressRepository by lazy {
+        PlaybackProgressRepository(LocalDatabase.getInstance(applicationContext).playbackProgressDao())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +64,10 @@ class TvPlayerActivity : ComponentActivity() {
         val startTr = intent.getIntExtra(PlayerLaunch.EXTRA_START_TRANSLATION, 0)
         val startS = intent.getIntExtra(PlayerLaunch.EXTRA_START_SEASON, 0)
         val startE = intent.getIntExtra(PlayerLaunch.EXTRA_START_EPISODE, 0)
+        val resume = PlayerLaunch.resumeOf(intent)
+        val restoreProgress = PlayerLaunch.shouldRestoreProgress(intent)
+        val title = intent.getStringExtra(PlayerLaunch.EXTRA_TITLE)
+        val posterUrl = intent.getStringExtra(PlayerLaunch.EXTRA_POSTER_URL)
 
         setContent {
             val themeConfig by themeViewModel.config.collectAsStateWithLifecycle()
@@ -69,10 +81,19 @@ class TvPlayerActivity : ComponentActivity() {
                         startTr = startTr,
                         startS = startS,
                         startE = startE,
+                        resume = resume,
+                        restoreProgress = restoreProgress,
+                        title = title,
+                        posterUrl = posterUrl,
                     )
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        playerViewModel?.saveProgress()
+        super.onStop()
     }
 
     @Composable
@@ -84,15 +105,26 @@ class TvPlayerActivity : ComponentActivity() {
         startTr: Int,
         startS: Int,
         startE: Int,
+        resume: PlaybackResume?,
+        restoreProgress: Boolean,
+        title: String?,
+        posterUrl: String?,
     ) {
         val context = LocalContext.current
         val vm: PlayerViewModel = viewModel(
-            factory = PlayerViewModelFactory(context.applicationContext, source)
+            factory = PlayerViewModelFactory(context.applicationContext, source, progressRepository)
         )
         val state by vm.uiState.collectAsStateWithLifecycle()
 
+        LaunchedEffect(vm) { playerViewModel = vm }
         LaunchedEffect(movieId) {
-            vm.init(movieId, type, startTr, startS, startE)
+            vm.init(
+                movieId, type, startTr, startS, startE,
+                resume = resume,
+                restoreProgress = restoreProgress,
+                title = title,
+                posterUrl = posterUrl,
+            )
         }
 
         TvPlayerScreen(state = state, vm = vm, activity = activity)
@@ -107,9 +139,17 @@ class TvPlayerActivity : ComponentActivity() {
             startTranslation: Int = 0,
             startSeason: Int = 0,
             startEpisode: Int = 0,
+            resume: PlaybackResume? = null,
+            restoreProgress: Boolean = true,
+            title: String? = null,
+            posterUrl: String? = null,
         ): Intent = PlayerLaunch.intent(
             context, TvPlayerActivity::class.java, source, movieId, type,
             startTranslation, startSeason, startEpisode,
+            resume = resume,
+            restoreProgress = restoreProgress,
+            title = title,
+            posterUrl = posterUrl,
         )
     }
 }

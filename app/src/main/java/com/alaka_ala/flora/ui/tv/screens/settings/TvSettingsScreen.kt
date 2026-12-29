@@ -1,37 +1,47 @@
 package com.alaka_ala.flora.ui.tv.screens.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Surface as M3Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -51,14 +62,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Border
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Surface as TvSurface
+import com.alaka_ala.flora.ui.theme.ThemeConfig
 import com.alaka_ala.flora.ui.theme.ThemeMode
 import com.alaka_ala.flora.ui.theme.ThemePrimaryPresets
 import com.alaka_ala.flora.ui.theme.ThemeSecondaryPresets
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.theme.TvColorPickerDialog
 import com.alaka_ala.flora.ui.theme.backgroundPresetsFor
+import java.util.Locale
 
+/**
+ * Настройки оформления для ТВ.
+ *
+ * Экран разделён на две колонки: слева — компактные настройки с крупным ТВ-фокусом,
+ * справа — предпросмотр телевизионного интерфейса. Все элементы управления используют
+ * общую ТВ-стилистику приложения; превью не содержит декоративных кнопок.
+ */
 @Composable
 fun TvSettingsScreen(
     viewModel: ThemeViewModel,
@@ -67,220 +94,51 @@ fun TvSettingsScreen(
     val saved by viewModel.config.collectAsState()
     var local by remember(saved) { mutableStateOf(saved) }
     var pickerTarget by remember { mutableStateOf<PickerTarget?>(null) }
-
     val firstFocus = remember { FocusRequester() }
 
-    BackHandler {
-        onBack()
+    val applyConfig: (ThemeConfig) -> Unit = { config ->
+        local = config
+        viewModel.setConfig(config)
     }
 
+    BackHandler { onBack() }
+
     LaunchedEffect(Unit) {
-        firstFocus.requestFocus()
+        runCatching { firstFocus.requestFocus() }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 64.dp, vertical = 36.dp)
+            .padding(start = 52.dp, end = 56.dp, top = 28.dp, bottom = 28.dp)
     ) {
+        SettingsHeader(onBack = onBack)
 
-        // HEADER
+        Spacer(Modifier.height(22.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            TvBackButton(onClick = onBack)
-
-            Column(
-                modifier = Modifier.padding(start = 22.dp)
-            ) {
-                Text(
-                    text = "Оформление",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-                Text(
-                    text = "Настройте внешний вид приложения под себя",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        // SETTINGS
-
-        LazyColumn(
             modifier = Modifier
-                .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            contentPadding = PaddingValues(
-                top = 16.dp,
-                bottom = 40.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(30.dp)
+                .weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(28.dp)
         ) {
+            SettingsControlsPanel(
+                config = local,
+                firstFocus = firstFocus,
+                onConfigChange = applyConfig,
+                onPickColor = { pickerTarget = it },
+                modifier = Modifier
+                    .weight(0.43f)
+                    .fillMaxHeight()
+            )
 
-            // THEME MODE
-
-            item {
-                SettingsSection(
-                    title = "Режим оформления",
-                    subtitle = "Выберите предпочитаемый режим"
-                ) {
-                    Column {
-                        TvThemeModeRow(
-                            title = "Системная",
-                            description = "Следовать настройкам устройства",
-                            selected = local.mode == ThemeMode.SYSTEM,
-                            modifier = Modifier.focusRequester(firstFocus),
-                            onSelect = {
-                                local = local.copy(mode = ThemeMode.SYSTEM)
-                                viewModel.setConfig(local)
-                            }
-                        )
-
-                        TvThemeModeRow(
-                            title = "Светлая",
-                            description = "Светлое оформление приложения",
-                            selected = local.mode == ThemeMode.LIGHT,
-                            onSelect = {
-                                local = local.copy(mode = ThemeMode.LIGHT)
-                                viewModel.setConfig(local)
-                            }
-                        )
-
-                        TvThemeModeRow(
-                            title = "Тёмная",
-                            description = "Тёмное оформление приложения",
-                            selected = local.mode == ThemeMode.DARK,
-                            onSelect = {
-                                local = local.copy(mode = ThemeMode.DARK)
-                                viewModel.setConfig(local)
-                            }
-                        )
-
-                        TvThemeModeRow(
-                            title = "Своя",
-                            description = "Настроить цвета самостоятельно",
-                            selected = local.mode == ThemeMode.CUSTOM,
-                            onSelect = {
-                                local = local.copy(mode = ThemeMode.CUSTOM)
-                                viewModel.setConfig(local)
-                            }
-                        )
-                    }
-                }
-            }
-
-            // CUSTOM COLORS
-
-            if (local.mode == ThemeMode.CUSTOM) {
-
-                item {
-                    SettingsSection(
-                        title = "Основной цвет",
-                        subtitle = "Главный цвет интерфейса"
-                    ) {
-                        Column {
-                            TvColorPresetsRow(
-                                presets = ThemePrimaryPresets,
-                                selected = local.customPrimary,
-                                onSelect = {
-                                    local = local.copy(customPrimary = it)
-                                    viewModel.setConfig(local)
-                                }
-                            )
-
-                            TvTextButton(
-                                text = "Свой цвет…",
-                                onClick = { pickerTarget = PickerTarget.PRIMARY }
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    SettingsSection(
-                        title = "Акцентный цвет",
-                        subtitle = "Дополнительные элементы интерфейса"
-                    ) {
-                        Column {
-                            TvColorPresetsRow(
-                                presets = ThemeSecondaryPresets,
-                                selected = local.customSecondary,
-                                onSelect = {
-                                    local = local.copy(customSecondary = it)
-                                    viewModel.setConfig(local)
-                                }
-                            )
-
-                            TvTextButton(
-                                text = "Свой цвет…",
-                                onClick = { pickerTarget = PickerTarget.SECONDARY }
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    SettingsSection(
-                        title = "Цвет фона",
-                        subtitle = "Фоновая поверхность приложения"
-                    ) {
-                        Column {
-                            TvColorPresetsRow(
-                                presets = backgroundPresetsFor(local.customBackground),
-                                selected = local.customBackground,
-                                onSelect = {
-                                    local = local.copy(customBackground = it)
-                                    viewModel.setConfig(local)
-                                }
-                            )
-
-                            TvTextButton(
-                                text = "Свой цвет…",
-                                onClick = { pickerTarget = PickerTarget.BACKGROUND }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // NAVIGATION BACKGROUND
-
-            item {
-                SettingsSection(
-                    title = "Фон навигации",
-                    subtitle = "Использовать фон приложения для панели навигации"
-                ) {
-                    TvCheckboxRow(
-                        title = "Фон навигации как у приложения",
-                        checked = local.navSameAsBackground,
-                        onCheckedChange = {
-                            local = local.copy(navSameAsBackground = it)
-                            viewModel.setConfig(local)
-                        }
-                    )
-                }
-            }
-
-            // PREVIEW
-
-            item {
-                SettingsSection(
-                    title = "Предпросмотр",
-                    subtitle = "Так будет выглядеть интерфейс Flora"
-                ) {
-                    TvThemePreviewCard()
-                }
-            }
+            ThemePreviewPane(
+                config = local,
+                modifier = Modifier
+                    .weight(0.57f)
+                    .fillMaxHeight()
+            )
         }
     }
 
@@ -294,320 +152,344 @@ fun TvSettingsScreen(
             initial = initial,
             onDismiss = { pickerTarget = null },
             onConfirm = { picked ->
-                local = when (target) {
+                val updated = when (target) {
                     PickerTarget.PRIMARY -> local.copy(customPrimary = picked)
                     PickerTarget.SECONDARY -> local.copy(customSecondary = picked)
                     PickerTarget.BACKGROUND -> local.copy(customBackground = picked)
                 }
-                viewModel.setConfig(local)
+                applyConfig(updated)
                 pickerTarget = null
             }
         )
     }
 }
 
-private enum class PickerTarget { PRIMARY, SECONDARY, BACKGROUND }
-
-// -----------------------------------------------------
-// BACK BUTTON
-// -----------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Шапка
+// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun TvBackButton(
-    onClick: () -> Unit
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.06f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "backScale"
-    )
-
+private fun SettingsHeader(onBack: () -> Unit) {
     Row(
-        modifier = Modifier
-            .padding(8.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .onFocusChanged {
-                focused = it.isFocused
-            }
-            .clip(RoundedCornerShape(14.dp))
-            .background(
-                if (focused)
-                    MaterialTheme.colorScheme.primaryContainer
-                else
-                    MaterialTheme.colorScheme.surfaceContainer
-            )
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused)
-                    MaterialTheme.colorScheme.primary
-                else
-                    MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(14.dp)
-            )
-            .clickable(onClick = onClick)
-            .focusable()
-            .padding(horizontal = 20.dp, vertical = 15.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = "←",
-            style = MaterialTheme.typography.titleLarge,
-            color = if (focused)
-                MaterialTheme.colorScheme.onPrimaryContainer
-            else
-                MaterialTheme.colorScheme.onSurface
-        )
+        TvBackButton(onClick = onBack)
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 18.dp)
+        ) {
+            Text(
+                text = "НАСТРОЙКИ",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 2.sp
+            )
+            Text(
+                text = "Оформление",
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
 
         Text(
-            text = "Назад",
-            modifier = Modifier.padding(start = 10.dp),
-            style = MaterialTheme.typography.titleMedium,
-            color = if (focused)
-                MaterialTheme.colorScheme.onPrimaryContainer
-            else
-                MaterialTheme.colorScheme.onSurface
+            text = "Изменения применяются сразу",
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-// -----------------------------------------------------
-// SECTION
-// -----------------------------------------------------
+@Composable
+private fun TvBackButton(onClick: () -> Unit) {
+    TvSurface(
+        onClick = onClick,
+        modifier = Modifier
+            .size(48.dp)
+            .shadow(6.dp, CircleShape),
+        shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.1f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                shape = CircleShape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
+                shape = CircleShape
+            )
+        )
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Назад",
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Левая колонка: настройки
+// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun SettingsSection(
-    title: String,
-    subtitle: String,
-    content: @Composable () -> Unit
+private fun SettingsControlsPanel(
+    config: ThemeConfig,
+    firstFocus: FocusRequester,
+    onConfigChange: (ThemeConfig) -> Unit,
+    onPickColor: (PickerTarget) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize()
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
+    M3Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
         )
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            item {
+                ThemeModeSection(
+                    selectedMode = config.mode,
+                    firstFocus = firstFocus,
+                    onSelect = { mode -> onConfigChange(config.copy(mode = mode)) }
+                )
+            }
+
+            if (config.mode == ThemeMode.CUSTOM) {
+                item {
+                    CustomColorsSection(
+                        config = config,
+                        onConfigChange = onConfigChange,
+                        onPickColor = onPickColor
+                    )
+                }
+            }
+
+            item {
+                NavigationBackgroundSection(
+                    checked = config.navSameAsBackground,
+                    onCheckedChange = { checked ->
+                        onConfigChange(config.copy(navSameAsBackground = checked))
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeModeSection(
+    selectedMode: ThemeMode,
+    firstFocus: FocusRequester,
+    onSelect: (ThemeMode) -> Unit
+) {
+    Column {
+        SectionHeader(
+            title = "Тема",
+            caption = "Выберите основу оформления"
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ThemeMode.entries.forEach { mode ->
+                TvModeChip(
+                    label = modeLabel(mode),
+                    selected = mode == selectedMode,
+                    onClick = { onSelect(mode) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (mode == selectedMode) Modifier.focusRequester(firstFocus)
+                            else Modifier
+                        )
+                )
+            }
+        }
+
+        Spacer(Modifier.height(9.dp))
+
+        Text(
+            text = modeDescription(selectedMode),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun TvModeChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TvSurface(
+        onClick = onClick,
+        modifier = modifier.height(44.dp),
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+            },
+            contentColor = if (selected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border.None,
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(12.dp)
+            )
+        )
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun CustomColorsSection(
+    config: ThemeConfig,
+    onConfigChange: (ThemeConfig) -> Unit,
+    onPickColor: (PickerTarget) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        SectionHeader(
+            title = "Цвета темы",
+            caption = "Настройте палитру под себя"
+        )
+
+        ColorSettingBlock(
+            label = "Основной цвет",
+            presets = ThemePrimaryPresets,
+            selected = config.customPrimary,
+            onSelect = { color -> onConfigChange(config.copy(customPrimary = color)) },
+            onOpenPicker = { onPickColor(PickerTarget.PRIMARY) }
+        )
+
+        ColorSettingBlock(
+            label = "Акцентный цвет",
+            presets = ThemeSecondaryPresets,
+            selected = config.customSecondary,
+            onSelect = { color -> onConfigChange(config.copy(customSecondary = color)) },
+            onOpenPicker = { onPickColor(PickerTarget.SECONDARY) }
+        )
+
+        ColorSettingBlock(
+            label = "Цвет фона",
+            presets = backgroundPresetsFor(config.customBackground),
+            selected = config.customBackground,
+            onSelect = { color -> onConfigChange(config.copy(customBackground = color)) },
+            onOpenPicker = { onPickColor(PickerTarget.BACKGROUND) }
+        )
+    }
+}
+
+@Composable
+private fun ColorSettingBlock(
+    label: String,
+    presets: List<Color>,
+    selected: Color,
+    onSelect: (Color) -> Unit,
+    onOpenPicker: () -> Unit
+) {
+    val customColor = presets.none { it.toArgb() == selected.toArgb() }
+
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+
+            PaletteChip(
+                active = customColor,
+                label = "Свой цвет",
+                onClick = onOpenPicker
+            )
+        }
 
         Spacer(Modifier.height(4.dp))
 
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        content()
-    }
-}
-
-// -----------------------------------------------------
-// THEME MODE
-// -----------------------------------------------------
-
-@Composable
-private fun TvThemeModeRow(
-    title: String,
-    description: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.025f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "modeScale"
-    )
-
-    val backgroundColor = when {
-        focused -> MaterialTheme.colorScheme.primaryContainer
-        selected -> MaterialTheme.colorScheme.surfaceContainerHigh
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-
-    val borderColor = when {
-        focused -> MaterialTheme.colorScheme.primary
-        selected -> MaterialTheme.colorScheme.outlineVariant
-        else -> Color.Transparent
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 9.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .onFocusChanged {
-                focused = it.isFocused
-            }
-            .clip(RoundedCornerShape(18.dp))
-            .background(backgroundColor)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(18.dp)
-            )
-            .clickable(onClick = onSelect)
-            .padding(horizontal = 24.dp, vertical = 19.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Column(
-            modifier = Modifier.weight(1f)
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (focused)
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                else
-                    MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(Modifier.height(4.dp))
-
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (focused)
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
-                else
-                    MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        RadioButton(
-            selected = selected,
-            onClick = null
-        )
-    }
-}
-
-// -----------------------------------------------------
-// CHECKBOX ROW
-// -----------------------------------------------------
-
-@Composable
-private fun TvCheckboxRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.025f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "checkboxScale"
-    )
-
-    val backgroundColor = when {
-        focused -> MaterialTheme.colorScheme.primaryContainer
-        checked -> MaterialTheme.colorScheme.surfaceContainerHigh
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-
-    val borderColor = when {
-        focused -> MaterialTheme.colorScheme.primary
-        checked -> MaterialTheme.colorScheme.outlineVariant
-        else -> Color.Transparent
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 9.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+            items(
+                items = presets,
+                key = { color -> color.toArgb() }
+            ) { color ->
+                ColorSwatch(
+                    color = color,
+                    selected = color.toArgb() == selected.toArgb(),
+                    onClick = { onSelect(color) }
+                )
             }
-            .onFocusChanged {
-                focused = it.isFocused
-            }
-            .clip(RoundedCornerShape(18.dp))
-            .background(backgroundColor)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(18.dp)
-            )
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 24.dp, vertical = 19.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (focused)
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                else
-                    MaterialTheme.colorScheme.onSurface
-            )
-        }
-
-        androidx.compose.material3.Checkbox(
-            checked = checked,
-            onCheckedChange = null
-        )
-    }
-}
-
-// -----------------------------------------------------
-// COLOR PRESETS
-// -----------------------------------------------------
-
-@Composable
-private fun TvColorPresetsRow(
-    presets: List<Color>,
-    selected: Color,
-    onSelect: (Color) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp)
-            .focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(22.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        presets.forEach { color ->
-            TvColorPreset(
-                color = color,
-                selected = color.toArgb() == selected.toArgb(),
-                onClick = { onSelect(color) }
-            )
         }
     }
 }
 
 @Composable
-private fun TvColorPreset(
+private fun ColorSwatch(
     color: Color,
     selected: Boolean,
     onClick: () -> Unit
@@ -615,286 +497,644 @@ private fun TvColorPreset(
     var focused by remember { mutableStateOf(false) }
 
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.12f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "colorScale"
+        targetValue = if (focused) 1.14f else 1f,
+        animationSpec = tween(140),
+        label = "colorSwatchScale"
     )
 
     Box(
         modifier = Modifier
-            .padding(10.dp)
-            .size(64.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .onFocusChanged {
-                focused = it.isFocused
-            }
-            .clip(CircleShape)
-            .background(color)
-            .border(
-                width = when {
-                    focused -> 4.dp
-                    selected -> 3.dp
-                    else -> 1.dp
-                },
-                color = when {
-                    focused -> MaterialTheme.colorScheme.primary
-                    selected -> MaterialTheme.colorScheme.onBackground
-                    else -> MaterialTheme.colorScheme.outlineVariant
-                },
-                shape = CircleShape
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        if (selected) {
-            Icon(
-                imageVector = Icons.Outlined.Check,
-                contentDescription = "Выбранный цвет",
-                tint = if (color.luminance() > 0.5f)
-                    Color.Black
-                else
-                    Color.White,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-    }
-}
-
-// -----------------------------------------------------
-// TEXT BUTTON (TV)
-// -----------------------------------------------------
-
-@Composable
-private fun TvTextButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.04f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "textButtonScale"
-    )
-
-    Row(
-        modifier = modifier
-            .padding(horizontal = 12.dp, vertical = 10.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .onFocusChanged {
-                focused = it.isFocused
-            }
-            .clip(RoundedCornerShape(12.dp))
-            .background(
-                if (focused)
-                    MaterialTheme.colorScheme.primaryContainer
-                else
-                    Color.Transparent
-            )
-            .border(
-                width = if (focused) 2.dp else 0.dp,
-                color = if (focused)
-                    MaterialTheme.colorScheme.primary
-                else
-                    Color.Transparent,
-                shape = RoundedCornerShape(12.dp)
-            )
-            .clickable(onClick = onClick)
-            .focusable()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (focused)
-                MaterialTheme.colorScheme.onPrimaryContainer
-            else
-                MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-// -----------------------------------------------------
-// PREVIEW (focusable)
-// -----------------------------------------------------
-
-@Composable
-private fun TvThemePreviewCard(
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.02f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "previewScale"
-    )
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 9.dp)
+            .size(42.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(24.dp))
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
             .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused)
-                    MaterialTheme.colorScheme.primary
-                else
-                    MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(24.dp)
+                width = if (focused) 2.dp else 0.dp,
+                color = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
+                shape = CircleShape
             )
-            .focusable(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            .padding(4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(color)
+                .border(
+                    width = if (selected) 2.dp else 1.dp,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Outlined.Check,
+                    contentDescription = "Выбранный цвет",
+                    tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
+                    modifier = Modifier.size(17.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaletteChip(
+    active: Boolean,
+    label: String,
+    onClick: () -> Unit
+) {
+    TvSurface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(50)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (active) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+            },
+            contentColor = if (active) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border.None,
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(50)
+            )
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Palette,
+                contentDescription = null,
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+private fun NavigationBackgroundSection(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Column {
+        SectionHeader(
+            title = "Навигация",
+            caption = "Панель разделов телевизора"
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        TvToggleRow(
+            title = "Фон панели как у приложения",
+            description = "Панель слева использует тот же фон, что и экран",
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+    }
+}
+
+@Composable
+private fun TvToggleRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    TvSurface(
+        onClick = { onCheckedChange(!checked) },
+        modifier = Modifier.fillMaxWidth(),
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(16.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (checked) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
+            },
+            contentColor = if (checked) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (checked) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                    }
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(16.dp)
+            )
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(28.dp),
-            horizontalArrangement = Arrangement.spacedBy(30.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = description,
+                    fontSize = 12.sp,
+                    color = LocalContentColor.current.copy(alpha = 0.72f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
-            // POSTER
+            Spacer(Modifier.width(12.dp))
+
+            SettingsSwitch(checked = checked)
+        }
+    }
+}
+
+@Composable
+private fun SettingsSwitch(
+    checked: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val contentColor = LocalContentColor.current
+
+    val thumbOffset by animateDpAsState(
+        targetValue = if (checked) 20.dp else 0.dp,
+        animationSpec = tween(160),
+        label = "settingsSwitchThumb"
+    )
+    val trackColor by animateColorAsState(
+        targetValue = if (checked) contentColor else Color.Transparent,
+        animationSpec = tween(160),
+        label = "settingsSwitchTrack"
+    )
+    val trackBorderColor by animateColorAsState(
+        targetValue = if (checked) Color.Transparent else contentColor.copy(alpha = 0.45f),
+        animationSpec = tween(160),
+        label = "settingsSwitchBorder"
+    )
+    val thumbColor by animateColorAsState(
+        targetValue = if (checked) MaterialTheme.colorScheme.primary else contentColor,
+        animationSpec = tween(160),
+        label = "settingsSwitchThumbColor"
+    )
+
+    Box(
+        modifier = modifier
+            .width(44.dp)
+            .height(24.dp)
+            .clip(RoundedCornerShape(50))
+            .background(trackColor)
+            .border(1.dp, trackBorderColor, RoundedCornerShape(50))
+            .padding(2.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(thumbColor)
+        )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Правая колонка: предпросмотр
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun ThemePreviewPane(
+    config: ThemeConfig,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Предпросмотр",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "Так тема выглядит на телевизоре",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        TvThemePreview(
+            config = config,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+        )
+
+        Spacer(Modifier.height(18.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PreviewColorCard(
+                label = "Основной",
+                color = colors.primary,
+                modifier = Modifier.weight(1f)
+            )
+            PreviewColorCard(
+                label = "Акцент",
+                color = colors.secondary,
+                modifier = Modifier.weight(1f)
+            )
+            PreviewColorCard(
+                label = "Фон",
+                color = colors.background,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TvThemePreview(
+    config: ThemeConfig,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val navBackground = if (config.navSameAsBackground) colors.background else colors.surface
+
+    M3Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        color = colors.background,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.7f))
+    ) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            PreviewNavRail(
+                background = navBackground,
+                modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
+            )
 
             Box(
                 modifier = Modifier
-                    .size(width = 190.dp, height = 260.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.tertiary,
-                                MaterialTheme.colorScheme.surfaceContainerHighest
-                            )
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "FLORA",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = "CINEMA",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.75f)
-                    )
-                }
-            }
-
-            // MOVIE INFORMATION
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(colors.outlineVariant.copy(alpha = 0.4f))
+            )
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(16.dp)
             ) {
-                Text(
-                    text = "Рекомендуем посмотреть",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Text(
-                    text = "За гранью времени",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Text(
-                    text = "Фантастика  •  2026  •  2 ч. 15 мин.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(Modifier.height(18.dp))
-
-                Text(
-                    text = "Путешествие сквозь пространство и время. " +
-                            "История о выборе, надежде и будущем человечества.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(Modifier.height(26.dp))
-
-                // PRIMARY ACTION
-
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primary
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 17.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "▶   Смотреть",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimary
+                            text = "FLORA",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primary,
+                            letterSpacing = 2.sp
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "Продолжить просмотр",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
+
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(colors.surfaceVariant)
+                            .border(1.dp, colors.outlineVariant, CircleShape)
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))
 
-                // SECONDARY ACTION
-
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Box(
+                    PreviewPoster(
+                        gradient = Brush.verticalGradient(
+                            listOf(
+                                colors.primary.copy(alpha = 0.95f),
+                                colors.primary.copy(alpha = 0.35f),
+                                colors.surfaceVariant
+                            )
+                        ),
+                        focused = true,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 17.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Подробнее",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    }
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                    PreviewPoster(
+                        gradient = Brush.verticalGradient(
+                            listOf(
+                                colors.secondary.copy(alpha = 0.9f),
+                                colors.secondary.copy(alpha = 0.3f),
+                                colors.surfaceVariant
+                            )
+                        ),
+                        focused = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                    PreviewPoster(
+                        gradient = Brush.linearGradient(
+                            listOf(
+                                colors.primaryContainer,
+                                colors.surfaceVariant,
+                                colors.surface
+                            )
+                        ),
+                        focused = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun PreviewNavRail(
+    background: Color,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = modifier
+            .background(background)
+            .padding(top = 14.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(11.dp)
+    ) {
+        PreviewNavIcon(Icons.Default.Home, selected = true)
+        PreviewNavIcon(Icons.Default.Search, selected = false)
+        PreviewNavIcon(Icons.Default.Favorite, selected = false)
+        PreviewNavIcon(Icons.Default.Settings, selected = false)
+    }
+}
+
+@Composable
+private fun PreviewNavIcon(
+    icon: ImageVector,
+    selected: Boolean
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(
+                if (selected) colors.primary.copy(alpha = 0.22f)
+                else Color.Transparent
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.8f),
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+@Composable
+private fun PreviewPoster(
+    gradient: Brush,
+    focused: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(14.dp)
+
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(gradient)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.5f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.72f)
+                    )
+                )
+        )
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 11.dp, vertical = 12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.76f)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.9f))
+            )
+            Spacer(Modifier.height(5.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.46f)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.48f))
+            )
+        }
+
+        if (focused) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(2.dp, colors.primary, shape)
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(colors.primary)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PreviewColorCard(
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    M3Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(color)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                        shape = CircleShape
+                    )
+            )
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = label,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Text(
+                    text = color.toHexLabel(),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Общие элементы и подписи
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    caption: String
+) {
+    Column {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = caption,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private enum class PickerTarget { PRIMARY, SECONDARY, BACKGROUND }
+
+private fun modeLabel(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> "Системная"
+    ThemeMode.LIGHT -> "Светлая"
+    ThemeMode.DARK -> "Тёмная"
+    ThemeMode.CUSTOM -> "Своя"
+}
+
+private fun modeDescription(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> "Следовать настройкам устройства"
+    ThemeMode.LIGHT -> "Светлое оформление приложения"
+    ThemeMode.DARK -> "Тёмное оформление приложения"
+    ThemeMode.CUSTOM -> "Собственная палитра: основной, акцентный и фоновый цвета"
+}
+
+private fun Color.toHexLabel(): String =
+    String.format(Locale.ROOT, "#%06X", 0xFFFFFF and toArgb())

@@ -3,7 +3,6 @@ package com.alaka_ala.flora.domain.player.source.collapse
 import com.alaka_ala.flora.data.network.cdn.collapse.CollapseRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.models.SubtitleObjectItem
 import com.alaka_ala.flora.domain.player.PlayerDataProvider
-import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.models.Episode
 import com.alaka_ala.flora.domain.player.models.MediaStream
 import com.alaka_ala.flora.domain.player.models.PlayerContent
@@ -17,8 +16,6 @@ import kotlinx.coroutines.withContext
 class CollapsePlayerDataProvider(
     private val repo: CollapseRepository = CollapseRepository(),
 ) : PlayerDataProvider {
-
-    override val id: PlayerSourceId = PlayerSourceId.COLLAPSE
 
     override suspend fun fetch(movieId: String): PlayerContent = withContext(Dispatchers.IO) {
         try {

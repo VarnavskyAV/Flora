@@ -98,6 +98,13 @@ class PlayerSession(
         return null
     }
 
+    /** Есть ли следующая серия или сезон, не изменяя текущий выбор. */
+    fun hasNext(): Boolean {
+        val seasons = visibleSeasons()
+        val episodes = seasons.getOrNull(seasonIndex)?.episodeNumbers.orEmpty()
+        return episodeIndex + 1 < episodes.size || seasonIndex + 1 < seasons.size
+    }
+
     fun previous(): PlaybackRequest? {
         if (episodeIndex > 0) {
             episodeIndex -= 1

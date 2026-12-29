@@ -3,7 +3,6 @@ package com.alaka_ala.flora.domain.player.source.hdvb
 import com.alaka_ala.flora.data.network.cdn.hdvb.RetrofitClientHdvb
 import com.alaka_ala.flora.data.network.cdn.hdvb.parser.models.HdvbResult
 import com.alaka_ala.flora.domain.player.PlayerDataProvider
-import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.models.Episode
 import com.alaka_ala.flora.domain.player.models.MediaStream
 import com.alaka_ala.flora.domain.player.models.PlayerContent
@@ -14,8 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class HdvbPlayerDataProvider : PlayerDataProvider {
-
-    override val id: PlayerSourceId = PlayerSourceId.HDVB
 
     override suspend fun fetch(movieId: String): PlayerContent = withContext(Dispatchers.IO) {
         when (val res = RetrofitClientHdvb.parser.fetch(movieId)) {

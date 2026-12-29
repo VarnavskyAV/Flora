@@ -2,13 +2,17 @@ package com.alaka_ala.flora.domain.viewmodels.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.data.network.kinopoisk.enums.CollectionType
+import com.alaka_ala.flora.domain.playback.PlaybackProgress
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 // Модель для одной горизонтальной секции на главной
@@ -25,11 +29,21 @@ sealed interface UiState<out T> {
 }
 
 class MainViewModel(
-    private val repo: KinopoiskRepository
+    private val repo: KinopoiskRepository,
+    progressRepository: PlaybackProgressRepository,
 ) : ViewModel() {
 
     private val _sections = MutableStateFlow<UiState<List<HomeSection>>>(UiState.Loading)
     val sections: StateFlow<UiState<List<HomeSection>>> = _sections.asStateFlow()
+
+    /** Незавершённые фильмы и сериалы, последние — первыми. */
+    val recentProgress: StateFlow<List<PlaybackProgress>> =
+        progressRepository.observeRecent(limit = 10)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList(),
+            )
 
     init {
         loadHomeData()

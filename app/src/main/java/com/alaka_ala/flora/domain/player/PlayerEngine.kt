@@ -28,9 +28,15 @@ import kotlinx.coroutines.launch
 @OptIn(UnstableApi::class)
 class PlayerEngine(
     context: Context,
-    private val upstreamFactory: DataSource.Factory = defaultUpstream(context),
+    initialUpstreamFactory: DataSource.Factory = defaultUpstream(context),
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /**
+     * ExoPlayer создаётся один раз и остаётся привязанным к [PlayerView] на телефоне и ТВ.
+     * При смене источника меняется только фабрика сетевых запросов внутри неё.
+     */
+    private val upstreamFactory = SwitchableDataSourceFactory(initialUpstreamFactory)
 
     val player: ExoPlayer = ExoPlayer.Builder(context)
         .setMediaSourceFactory(DefaultMediaSourceFactory(upstreamFactory))
@@ -88,10 +94,43 @@ class PlayerEngine(
 
     // ─── Публичный API ─────────────────────────────────────────────────────
 
-    fun setPlaylist(items: List<MediaItem>, startIndex: Int, startPositionMs: Long = 0L) {
+    fun setUpstreamFactory(factory: DataSource.Factory) {
+        upstreamFactory.update(factory)
+    }
+
+    fun setPlaylist(
+        items: List<MediaItem>,
+        startIndex: Int,
+        startPositionMs: Long = 0L,
+        playWhenReady: Boolean = true,
+    ) {
+        pendingAudioIndex = null
+        pendingSubtitleKey = null
+        pendingDisableSubtitles = false
+        _state.update { it.copy(error = null, ended = false) }
         player.setMediaItems(items, startIndex, startPositionMs)
         player.prepare()
-        player.playWhenReady = true
+        player.playWhenReady = playWhenReady
+    }
+
+    /** Останавливает старый контент, если новый источник не дал ни одного потока. */
+    fun clearPlaylist() {
+        pendingAudioIndex = null
+        pendingSubtitleKey = null
+        pendingDisableSubtitles = false
+        player.stop()
+        player.clearMediaItems()
+        _state.update {
+            it.copy(
+                isPlaying = false,
+                isBuffering = false,
+                ended = false,
+                positionMs = 0L,
+                durationMs = 0L,
+                currentMediaId = null,
+                error = null,
+            )
+        }
     }
 
     fun selectAudio(index: Int) {
@@ -188,6 +227,19 @@ class PlayerEngine(
                 .setAllowCrossProtocolRedirects(true)
             return DefaultDataSource.Factory(context, http)
         }
+    }
+
+    private class SwitchableDataSourceFactory(
+        initial: DataSource.Factory,
+    ) : DataSource.Factory {
+        @Volatile
+        private var current: DataSource.Factory = initial
+
+        fun update(factory: DataSource.Factory) {
+            current = factory
+        }
+
+        override fun createDataSource(): DataSource = current.createDataSource()
     }
 }
 

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,12 +46,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,17 +60,17 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import coil.compose.AsyncImage
-import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
-import com.alaka_ala.flora.domain.player.PlayerSourceId
+import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
 import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
 import com.alaka_ala.flora.ui.common.StripMovie
 import com.alaka_ala.flora.ui.common.TvFactsSection
 import com.alaka_ala.flora.ui.common.TvMovieStrip
+import com.alaka_ala.flora.ui.common.movieMetaLine
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
 import com.alaka_ala.flora.ui.tv.screens.player.TvPlayerActivity
@@ -89,31 +90,20 @@ fun TvMovieDetailsScreen(
     val isBookmarked by viewModel.isBookmarked.collectAsState()
 
     val playFocusRequester = remember { FocusRequester() }
-    val backFocusRequester = remember { FocusRequester() }
-
-    var showTitle by remember { mutableStateOf(false) }
-    var showRating by remember { mutableStateOf(false) }
-    var showDescription by remember { mutableStateOf(false) }
-    var showButton by remember { mutableStateOf(false) }
+    var showHero by remember { mutableStateOf(false) }
 
     BackHandler {
         navController.popBackStack()
     }
 
     LaunchedEffect(state) {
-        when (state) {
-            is DetailsUiState.Success -> {
-                delay(80); showTitle = true
-                delay(100); showRating = true
-                delay(100); showDescription = true
-                delay(100); showButton = true
-                delay(50)
-                playFocusRequester.requestFocus()
-            }
-            else -> {
-                showTitle = false; showRating = false
-                showDescription = false; showButton = false
-            }
+        if (state is DetailsUiState.Success) {
+            showHero = true
+            // Даём hero-блоку появиться в дереве фокуса и ставим фокус на «Смотреть».
+            delay(160)
+            runCatching { playFocusRequester.requestFocus() }
+        } else {
+            showHero = false
         }
     }
 
@@ -166,18 +156,20 @@ fun TvMovieDetailsScreen(
             }
 
             val background = MaterialTheme.colorScheme.background
+            val description = movie.description?.takeIf { it.isNotBlank() }
+                ?: movie.shortDescription?.takeIf { it.isNotBlank() }
+            val metaLine = movieMetaLine(movie)
 
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(background)
             ) {
-
                 // ===== HERO BACKGROUND =====
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(520.dp)
+                        .height(500.dp)
                 ) {
                     AsyncImage(
                         model = movie.coverUrl ?: movie.posterUrl,
@@ -185,63 +177,75 @@ fun TvMovieDetailsScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
+
+                    // Затемняем левую часть, чтобы текст и кнопки всегда читались.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    0f to background.copy(alpha = 0.94f),
+                                    0.35f to background.copy(alpha = 0.78f),
+                                    0.64f to background.copy(alpha = 0.32f),
+                                    0.88f to Color.Transparent,
+                                    1f to Color.Transparent
+                                )
+                            )
+                    )
+
+                    // Плавно растворяем постер в фоне страницы.
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
                                 Brush.verticalGradient(
                                     0f to Color.Transparent,
-                                    0.45f to Color.Transparent,
+                                    0.42f to Color.Transparent,
+                                    0.72f to background.copy(alpha = 0.72f),
                                     1f to background
-                                )
-                            )
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.horizontalGradient(
-                                    0f to background.copy(alpha = 0.75f),
-                                    0.5f to background.copy(alpha = 0.35f),
-                                    1f to Color.Transparent
                                 )
                             )
                     )
                 }
 
-                // ===== SCROLLABLE CONTENT =====
+                // ===== HERO: НАЗАД + ИНФОРМАЦИЯ + КОМПАКТНЫЕ ДЕЙСТВИЯ =====
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .focusRestorer(),
                     contentPadding = PaddingValues(bottom = 48.dp)
                 ) {
-                    // ===== HERO + BACK + BOOKMARK =====
                     item {
-                        Box(modifier = Modifier.fillMaxWidth()) {
-
-                            // Кнопка Назад
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 500.dp)
+                        ) {
                             Surface(
                                 onClick = { navController.popBackStack() },
                                 modifier = Modifier
                                     .padding(32.dp)
                                     .align(Alignment.TopStart)
                                     .size(48.dp)
-                                    .shadow(6.dp, CircleShape)
-                                    .onFocusChanged { /* no-op */ }
-                                    .focusRequester(backFocusRequester),
+                                    .shadow(6.dp, CircleShape),
                                 shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                                 colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
                                     contentColor = MaterialTheme.colorScheme.onSurface,
                                     focusedContainerColor = MaterialTheme.colorScheme.primary,
                                     focusedContentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
-                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
+                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.1f),
                                 border = ClickableSurfaceDefaults.border(
-                                    border = Border.None,
+                                    border = Border(
+                                        border = BorderStroke(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                        ),
+                                        shape = CircleShape
+                                    ),
                                     focusedBorder = Border(
-                                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                                        border = BorderStroke(2.dp, Color.White.copy(alpha = 0.78f)),
                                         shape = CircleShape
                                     )
                                 )
@@ -258,191 +262,92 @@ fun TvMovieDetailsScreen(
                                 }
                             }
 
-                            // Кнопка Закладка
-                            Surface(
-                                onClick = { viewModel.toggleBookmark(movie) },
-                                modifier = Modifier
-                                    .padding(32.dp)
-                                    .align(Alignment.TopEnd)
-                                    .size(48.dp)
-                                    .shadow(6.dp, CircleShape),
-                                shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
-                                colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-                                    contentColor = if (isBookmarked) {
-                                        MaterialTheme.colorScheme.secondary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    focusedContainerColor = MaterialTheme.colorScheme.primary,
-                                    focusedContentColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
-                                border = ClickableSurfaceDefaults.border(
-                                    border = Border.None,
-                                    focusedBorder = Border(
-                                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-                                        shape = CircleShape
-                                    )
-                                )
-                            ) {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.favorite),
-                                        contentDescription = if (isBookmarked) {
-                                            "Убрать из избранного"
-                                        } else {
-                                            "Добавить в избранное"
-                                        },
-                                        modifier = Modifier.size(24.dp),
-                                        tint = if (isBookmarked) {
-                                            MaterialTheme.colorScheme.secondary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
-                                    )
-                                }
-                            }
-
                             Column(
                                 modifier = Modifier
-                                    .fillMaxWidth(0.55f)
-                                    .padding(start = 56.dp, end = 16.dp, top = 320.dp, bottom = 24.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                                    .fillMaxWidth(0.62f)
+                                    .padding(start = 56.dp, end = 24.dp, top = 112.dp, bottom = 28.dp)
                             ) {
                                 AnimatedVisibility(
-                                    visible = showTitle,
-                                    enter = fadeIn(animationSpec = tween(350)) + slideInVertically(
-                                        initialOffsetY = { it / 5 }, animationSpec = tween(350)
+                                    visible = showHero,
+                                    enter = fadeIn(animationSpec = tween(320)) + slideInVertically(
+                                        animationSpec = tween(320),
+                                        initialOffsetY = { it / 14 }
                                     ),
-                                    exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
-                                        targetOffsetY = { it / 5 }, animationSpec = tween(150)
-                                    )
+                                    exit = fadeOut(animationSpec = tween(150))
                                 ) {
-                                    Text(
-                                        text = movie.nameRu ?: movie.nameOriginal ?: "—",
-                                        fontSize = 36.sp,
-                                        lineHeight = 42.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onBackground
-                                    )
-                                }
-
-                                AnimatedVisibility(
-                                    visible = showRating,
-                                    enter = fadeIn(animationSpec = tween(350)) + slideInVertically(
-                                        initialOffsetY = { it / 5 }, animationSpec = tween(350)
-                                    ),
-                                    exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
-                                        targetOffsetY = { it / 5 }, animationSpec = tween(150)
-                                    )
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        movie.year?.let {
-                                            Text(
-                                                it,
-                                                fontSize = 16.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        movie.ratingKinopoisk?.let { rating ->
-                                            Spacer(Modifier.width(16.dp))
-                                            Box(
-                                                modifier = Modifier
-                                                    .background(
-                                                        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.15f),
-                                                        RoundedCornerShape(6.dp)
-                                                    )
-                                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                                            ) {
-                                                Text(
-                                                    "★ %.1f".format(rating),
-                                                    fontSize = 16.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = LocalExtendedColors.current.ratingGold
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                AnimatedVisibility(
-                                    visible = showDescription,
-                                    enter = fadeIn(animationSpec = tween(350)) + slideInVertically(
-                                        initialOffsetY = { it / 5 }, animationSpec = tween(350)
-                                    ),
-                                    exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
-                                        targetOffsetY = { it / 5 }, animationSpec = tween(150)
-                                    )
-                                ) {
-                                    Text(
-                                        text = movie.description?.takeIf { it.isNotBlank() }
-                                            ?: movie.shortDescription?.takeIf { it.isNotBlank() }
-                                            ?: "Описание отсутствует",
-                                        fontSize = 16.sp,
-                                        lineHeight = 24.sp,
-                                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
-                                        maxLines = 5,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                Spacer(Modifier.height(8.dp))
-
-                                AnimatedVisibility(
-                                    visible = showButton,
-                                    enter = fadeIn(animationSpec = tween(350)) + slideInVertically(
-                                        initialOffsetY = { it / 3 }, animationSpec = tween(350)
-                                    ),
-                                    exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
-                                        targetOffsetY = { it / 3 }, animationSpec = tween(150)
-                                    )
-                                ) {
-                                    Surface(
-                                        onClick = {
-                                            movie.kinopoiskId?.let { id ->
-                                                context.startActivity(
-                                                    TvPlayerActivity.intent(
-                                                        context = context,
-                                                        source = PlayerSourceId.COLLAPSE,
-                                                        movieId = id.toString(),
-                                                        type = movie.type,
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        modifier = Modifier
-                                            .width(200.dp)
-                                            .height(56.dp)
-                                            .shadow(8.dp, RoundedCornerShape(14.dp))
-                                            .focusRequester(playFocusRequester),
-                                        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(14.dp)),
-                                        colors = ClickableSurfaceDefaults.colors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            focusedContainerColor = MaterialTheme.colorScheme.primary,
-                                            focusedContentColor = MaterialTheme.colorScheme.onPrimary
-                                        ),
-                                        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
-                                        border = ClickableSurfaceDefaults.border(
-                                            border = Border.None,
-                                            focusedBorder = Border(
-                                                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-                                                shape = RoundedCornerShape(14.dp)
-                                            )
+                                    Column {
+                                        Text(
+                                            text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
+                                            ?: "—",
+                                            fontSize = 40.sp,
+                                            lineHeight = 46.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onBackground,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentAlignment = Alignment.Center
+
+                                        if (movie.ratingKinopoisk != null || metaLine.isNotEmpty()) {
+                                            Spacer(Modifier.height(14.dp))
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                movie.ratingKinopoisk?.let { rating ->
+                                                    TvRatingChip(rating = rating)
+                                                }
+                                                if (movie.ratingKinopoisk != null && metaLine.isNotEmpty()) {
+                                                    Spacer(Modifier.width(14.dp))
+                                                }
+                                                if (metaLine.isNotEmpty()) {
+                                                    Text(
+                                                        text = metaLine,
+                                                        fontSize = 16.sp,
+                                                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        Spacer(Modifier.height(22.dp))
+
+                                        // «Смотреть» и избранное — одна компактная группа.
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
+                                            TvWatchButton(
+                                                onClick = {
+                                                    movie.kinopoiskId?.let { id ->
+                                                        context.startActivity(
+                                                            TvPlayerActivity.intent(
+                                                                context = context,
+                                                                source = PlayerSourceRegistry.default.id,
+                                                                movieId = id.toString(),
+                                                                type = movie.type,
+                                                                title = movie.nameRu,
+                                                                posterUrl = movie.posterUrl ?: movie.posterUrlPreview,
+                                                            )
+                                                        )
+                                                    }
+                                                },
+                                                modifier = Modifier.focusRequester(playFocusRequester)
+                                            )
+
+                                            TvFavoriteButton(
+                                                isBookmarked = isBookmarked,
+                                                onClick = { viewModel.toggleBookmark(movie) }
+                                            )
+                                        }
+
+                                        if (description != null) {
+                                            Spacer(Modifier.height(20.dp))
                                             Text(
-                                                text = "Смотреть",
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold
+                                                text = description,
+                                                fontSize = 16.sp,
+                                                lineHeight = 24.sp,
+                                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.82f),
+                                                maxLines = 5,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }
@@ -457,10 +362,12 @@ fun TvMovieDetailsScreen(
                             Spacer(Modifier.height(24.dp))
                             TvMovieStrip(
                                 title = "Похожие",
-                                movies = similarMovies
-                            ) { id ->
-                                navController.navigate(Screen.MovieDetails.createRoute(id))
-                            }
+                                movies = similarMovies,
+                                onMovieClick = { id ->
+                                    navController.navigate(Screen.MovieDetails.createRoute(id))
+                                },
+                                horizontalPadding = 56
+                            )
                         }
                     }
 
@@ -470,10 +377,12 @@ fun TvMovieDetailsScreen(
                             Spacer(Modifier.height(24.dp))
                             TvMovieStrip(
                                 title = "Сиквелы",
-                                movies = sequelMovies
-                            ) { id ->
-                                navController.navigate(Screen.MovieDetails.createRoute(id))
-                            }
+                                movies = sequelMovies,
+                                onMovieClick = { id ->
+                                    navController.navigate(Screen.MovieDetails.createRoute(id))
+                                },
+                                horizontalPadding = 56
+                            )
                         }
                     }
 
@@ -483,10 +392,12 @@ fun TvMovieDetailsScreen(
                             Spacer(Modifier.height(24.dp))
                             TvMovieStrip(
                                 title = "Приквелы",
-                                movies = prequelMovies
-                            ) { id ->
-                                navController.navigate(Screen.MovieDetails.createRoute(id))
-                            }
+                                movies = prequelMovies,
+                                onMovieClick = { id ->
+                                    navController.navigate(Screen.MovieDetails.createRoute(id))
+                                },
+                                horizontalPadding = 56
+                            )
                         }
                     }
 
@@ -501,6 +412,156 @@ fun TvMovieDetailsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HERO-КОМПОНЕНТЫ
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun TvRatingChip(rating: Double) {
+    Row(
+        modifier = Modifier
+            .background(
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(8.dp)
+            )
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "★",
+            color = LocalExtendedColors.current.ratingGold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = "%.1f".format(rating),
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun TvWatchButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(16.dp)
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .width(220.dp)
+            .height(56.dp)
+            .shadow(8.dp, shape),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+                shape = shape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.8f)),
+                shape = shape
+            )
+        )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.PlayArrow,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "Смотреть",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+private fun TvFavoriteButton(
+    isBookmarked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(16.dp)
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .width(220.dp)
+            .height(56.dp),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
+            contentColor = if (isBookmarked) {
+                MaterialTheme.colorScheme.secondary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(
+                    1.dp,
+                    if (isBookmarked) {
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    }
+                ),
+                shape = shape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.8f)),
+                shape = shape
+            )
+        )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (isBookmarked) {
+                    Icons.Filled.Favorite
+                } else {
+                    Icons.Outlined.FavoriteBorder
+                },
+                contentDescription = null,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = if (isBookmarked) "В избранном" else "В избранное",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }

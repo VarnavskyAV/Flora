@@ -1,17 +1,39 @@
 package com.alaka_ala.flora.domain.player
 
-import com.alaka_ala.flora.domain.player.source.collapse.CollapsePlayerDataProvider
-import com.alaka_ala.flora.domain.player.source.hdvb.HdvbPlayerDataProvider
+import android.content.Context
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
 
-/** Идентификатор поставщика. Новый CDN — новое значение и одна реализация [PlayerDataProvider]. */
-enum class PlayerSourceId {
-    COLLAPSE,
-    HDVB,
+/**
+ * Стабильный идентификатор источника. Он хранится в intent и в состоянии UI,
+ * поэтому значение нужно менять только при отказе от совместимости.
+ */
+@JvmInline
+value class PlayerSourceId(val value: String) {
+    override fun toString(): String = value
 }
 
-object PlayerSources {
-    fun create(id: PlayerSourceId): PlayerDataProvider = when (id) {
-        PlayerSourceId.COLLAPSE -> CollapsePlayerDataProvider()
-        PlayerSourceId.HDVB -> HdvbPlayerDataProvider()
-    }
+/**
+ * Описание источника контента — единственное, что знают плеер и UI о конкретном CDN.
+ *
+ * Чтобы добавить источник, реализуй [PlayerDataProvider] и этот интерфейс,
+ * затем добавь объект в [PlayerSourceRegistry.all]. Экраны телефона и ТВ
+ * менять не нужно: список источников в панели строится из реестра.
+ */
+interface PlayerSource {
+    val id: PlayerSourceId
+
+    /** Название для выбора источника в плеере. */
+    val title: String
+
+    /** Создаёт провайдера каталога. Вызывается при каждом новом сеансе. */
+    fun createDataProvider(): PlayerDataProvider
+
+    /**
+     * Сетевой слой для ExoPlayer: заголовки, cookies, резолвинг ссылок и т. п.
+     * Для обычного HTTP достаточно [PlayerEngine.defaultUpstream].
+     */
+    @OptIn(UnstableApi::class)
+    fun createUpstreamFactory(context: Context): DataSource.Factory
 }

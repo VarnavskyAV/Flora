@@ -13,11 +13,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.alaka_ala.flora.data.local.LocalDatabase
+import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.utils.KinopoiskDatabase
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.main.ViewModelFactory
 import com.alaka_ala.flora.ui.phone.AppScaffoldPhone
+import com.alaka_ala.flora.ui.permissions.PermissionOnboarding
 import com.alaka_ala.flora.ui.theme.FloraTheme
 import com.alaka_ala.flora.ui.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.tv.AppScaffoldTv
@@ -33,6 +35,7 @@ class MainActivity : ComponentActivity() {
         val db = KinopoiskDatabase.getInstance(applicationContext)
         val localDb = LocalDatabase.getInstance(applicationContext)
         val repository = KinopoiskRepository(db.kinopoiskDao())
+        val progressRepository = PlaybackProgressRepository(localDb.playbackProgressDao())
 
 
         val isTv = applicationContext.isAndroidTv()
@@ -47,7 +50,8 @@ class MainActivity : ComponentActivity() {
 
                     // Создаем фабрику с ОБОИМИ репозиториями
                     val factory = ViewModelFactory(
-                        kinopoiskRepository = repository
+                        kinopoiskRepository = repository,
+                        progressRepository = progressRepository,
                     )
 
                     val mainViewModel: MainViewModel = viewModel(factory = factory)
@@ -68,6 +72,8 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+
+                PermissionOnboarding(isTv = isTv)
             }
         }
     }

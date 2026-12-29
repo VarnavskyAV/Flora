@@ -1,5 +1,6 @@
 package com.alaka_ala.flora.ui.phone.screens.details
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,20 +12,23 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +42,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -46,18 +51,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
-import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
+import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
 import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.SectionState
 import com.alaka_ala.flora.ui.common.FactsSection
 import com.alaka_ala.flora.ui.common.MovieStrip
 import com.alaka_ala.flora.ui.common.StripMovie
+import com.alaka_ala.flora.ui.common.movieMetaLine
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.ui.phone.screens.player.PlayerActivity
 import com.alaka_ala.flora.ui.theme.LocalExtendedColors
 
@@ -76,7 +81,7 @@ fun MovieDetailsScreen(
     when (val s = details) {
         DetailsUiState.Loading -> {
             Box(
-                Modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
@@ -87,7 +92,7 @@ fun MovieDetailsScreen(
 
         is DetailsUiState.Error -> {
             Box(
-                Modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
@@ -113,24 +118,25 @@ fun MovieDetailsScreen(
 
             val isBookmarked by viewModel.isBookmarked.collectAsState()
 
-            // Проверяем закладку при смене фильма
             LaunchedEffect(movie.kinopoiskId) {
                 movie.kinopoiskId?.let { viewModel.checkBookmark(it) }
             }
 
             val background = MaterialTheme.colorScheme.background
+            val description = movie.description?.takeIf { it.isNotBlank() }
+                ?: movie.shortDescription?.takeIf { it.isNotBlank() }
+            val metaLine = movieMetaLine(movie)
 
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(background)
             ) {
-
-                // ==== ФОНОВЫЙ ПОСТЕР С БЛЮРОМ ====
+                // Мягкий размытый фон, который растворяется в цвет темы.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(400.dp)
+                        .height(360.dp)
                 ) {
                     AsyncImage(
                         model = movie.coverUrl ?: movie.posterUrl,
@@ -138,7 +144,7 @@ fun MovieDetailsScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
-                            .blur(24.dp)
+                            .blur(18.dp)
                     )
                     Box(
                         modifier = Modifier
@@ -146,8 +152,9 @@ fun MovieDetailsScreen(
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
+                                        background.copy(alpha = 0.3f),
                                         Color.Transparent,
-                                        background.copy(alpha = 0.8f),
+                                        background.copy(alpha = 0.72f),
                                         background
                                     )
                                 )
@@ -155,164 +162,204 @@ fun MovieDetailsScreen(
                     )
                 }
 
-                // ==== Шапка: кнопка "Назад" + кнопка "Избранное" ====
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(56.dp)
-                        .padding(horizontal = 16.dp)
-                        .zIndex(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    IconButton(
-                        onClick = { navController.popBackStack() },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f),
-                                RoundedCornerShape(50)
-                            )
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад",
-                            tint = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { viewModel.toggleBookmark(movie) },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f),
-                                RoundedCornerShape(50)
-                            )
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.favorite),
-                            contentDescription = if (isBookmarked) "Убрать из избранного" else "Добавить в избранное",
-                            tint = if (isBookmarked) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                MaterialTheme.colorScheme.onBackground
-                            }
-                        )
-                    }
-                }
-
-                // ==== ОСНОВНОЙ КОНТЕНТ ====
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .navigationBarsPadding(),
                     contentPadding = PaddingValues(bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    // Верхний отступ, чтобы контент начинался ниже фона
-                    item { Spacer(Modifier.height(200.dp)) }
+                    // Оставляем воздух над постером, чтобы была видна обложка.
+                    item { Spacer(Modifier.height(176.dp)) }
 
-                    // Постер + Инфо
+                    // Постер + название + метаданные + компактные действия.
                     item {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                .padding(horizontal = 16.dp)
                         ) {
-                            AsyncImage(
-                                model = movie.posterUrl ?: movie.posterUrlPreview,
-                                contentDescription = movie.nameRu,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .width(120.dp)
-                                    .aspectRatio(2f / 3f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                            )
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.Center
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Text(
-                                    text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
-                                    ?: "—",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 22.sp,
-                                        lineHeight = 26.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onBackground
+                                AsyncImage(
+                                    model = movie.posterUrl ?: movie.posterUrlPreview,
+                                    contentDescription = movie.nameRu,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .width(116.dp)
+                                        .aspectRatio(2f / 3f)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                 )
 
-                                Spacer(Modifier.height(8.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .align(Alignment.CenterVertically)
+                                ) {
+                                    Text(
+                                        text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
+                                        ?: "—",
+                                        style = MaterialTheme.typography.titleLarge.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 23.sp,
+                                            lineHeight = 27.sp
+                                        ),
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
 
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    movie.year?.let {
-                                        Text(
-                                            it,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontSize = 14.sp
-                                        )
-                                        Spacer(Modifier.width(12.dp))
+                                    Spacer(Modifier.height(8.dp))
+
+                                    movie.ratingKinopoisk?.let { rating ->
+                                        PhoneRatingChip(rating = rating)
                                     }
-                                    movie.ratingKinopoisk?.let {
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f),
-                                                    RoundedCornerShape(6.dp)
+
+                                    if (movie.ratingKinopoisk != null && metaLine.isNotEmpty()) {
+                                        Spacer(Modifier.height(6.dp))
+                                    }
+
+                                    if (metaLine.isNotEmpty()) {
+                                        Text(
+                                            text = metaLine,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 13.sp,
+                                            lineHeight = 18.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(Modifier.height(18.dp))
+
+                            // Оба действия рядом: «Смотреть» и избранное.
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    onClick = {
+                                        movie.kinopoiskId?.let { id ->
+                                            context.startActivity(
+                                                PlayerActivity.intent(
+                                                    context = context,
+                                                    source = PlayerSourceRegistry.default.id,
+                                                    movieId = id.toString(),
+                                                    type = movie.type,
+                                                    title = movie.nameRu,
+                                                    posterUrl = movie.posterUrl ?: movie.posterUrlPreview,
                                                 )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
-                                            Text(
-                                                "★ %.1f".format(it),
-                                                color = LocalExtendedColors.current.ratingGold,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 14.sp
                                             )
                                         }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    shadowElevation = 8.dp
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxSize(),
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.PlayArrow,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = "Смотреть",
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
                                     }
                                 }
 
-
-
+                                Surface(
+                                    onClick = { viewModel.toggleBookmark(movie) },
+                                    modifier = Modifier
+                                        .size(56.dp)
+                                        .semantics { selected = isBookmarked },
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = if (isBookmarked) {
+                                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                                    },
+                                    contentColor = if (isBookmarked) {
+                                        MaterialTheme.colorScheme.secondary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    border = BorderStroke(
+                                        width = 1.dp,
+                                        color = if (isBookmarked) {
+                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                                        } else {
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                                        }
+                                    ),
+                                    shadowElevation = 2.dp
+                                ) {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isBookmarked) {
+                                                Icons.Filled.Favorite
+                                            } else {
+                                                Icons.Outlined.FavoriteBorder
+                                            },
+                                            contentDescription = if (isBookmarked) {
+                                                "Убрать из избранного"
+                                            } else {
+                                                "Добавить в избранное"
+                                            },
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
                             }
-                        }
-                    }
-
-                    item {
-                        Spacer(Modifier.height(16.dp))
-                        Button(onClick = {
-                            context.startActivity(
-                                PlayerActivity.intent(
-                                    context = context,
-                                    source = PlayerSourceId.COLLAPSE,
-                                    movieId = movie.kinopoiskId.toString(),
-                                    type = movie.type,
-                                )
-                            )
-                        }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp)) {
-
-                            Icon(Icons.Default.PlayArrow, contentDescription = "Смотреть", modifier = Modifier.size(16.dp))
-                            Text("Смотреть")
-
                         }
                     }
 
                     // Описание
-                    movie.description?.let {
+                    if (description != null) {
                         item {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
-                                lineHeight = 22.sp,
-                                maxLines = 15,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            ) {
+                                Text(
+                                    text = "О фильме",
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = description,
+                                    fontSize = 15.sp,
+                                    lineHeight = 23.sp,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                                    maxLines = 15,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
 
@@ -369,8 +416,76 @@ fun MovieDetailsScreen(
                         }
                     }
                 }
+
+                // Фиксированная кнопка возврата поверх прокручиваемого контента.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .zIndex(1f)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    background.copy(alpha = 0.9f),
+                                    background.copy(alpha = 0.45f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                        .statusBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
+                ) {
+                    Surface(
+                        onClick = { navController.popBackStack() },
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        ),
+                        shadowElevation = 6.dp
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Назад",
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun PhoneRatingChip(rating: Double) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "★",
+            color = LocalExtendedColors.current.ratingGold,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = "%.1f".format(rating),
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

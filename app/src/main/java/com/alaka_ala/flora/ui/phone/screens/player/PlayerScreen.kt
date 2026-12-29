@@ -30,6 +30,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,7 @@ import com.alaka_ala.flora.domain.player.util.normalizeSubtitleName
 import com.alaka_ala.flora.ui.player.PlayerViewModel
 import com.alaka_ala.flora.ui.player.formatTime
 import com.alaka_ala.flora.ui.player.model.PlayerPanel
+import com.alaka_ala.flora.ui.player.model.PlayerSourceOption
 import com.alaka_ala.flora.ui.player.model.PlayerUiState
 import com.alaka_ala.flora.ui.player.model.SeasonInfo
 import com.alaka_ala.flora.ui.player.model.TypeContent
@@ -70,7 +72,12 @@ fun PlayerScreen(
     val exoPlayer = vm.player
 
     // Автоскрытие контролов
-    LaunchedEffect(state.isControlsVisible, state.isPlaying, state.openPanel) {
+    LaunchedEffect(
+        state.isControlsVisible,
+        state.isPlaying,
+        state.openPanel,
+        state.userActivityVersion
+    ) {
         if (state.isControlsVisible && state.isPlaying && state.openPanel == PlayerPanel.None) {
             delay(3500)
             vm.setControlsVisible(false)
@@ -282,7 +289,8 @@ fun PlayerScreen(
                     durationMs = state.durationMs,
                     onSeek = vm::seekTo,
                     onOpenSources = { vm.setPanel(PlayerPanel.Sources) },
-                    showSourcesButton = state.translations.isNotEmpty() ||
+                    showSourcesButton = state.sources.size > 1 ||
+                            state.translations.isNotEmpty() ||
                             state.subtitles.isNotEmpty(),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -297,6 +305,12 @@ fun PlayerScreen(
             onDismiss = { vm.closePanel() }
         ) { panelModifier ->
             SourcesPanel(
+                sources = state.sources,
+                sourceId = state.sourceId,
+                pendingSourceId = state.pendingSourceId,
+                sourceError = state.sourceError,
+                sourcesEnabled = state.pendingSourceId == null && !state.isLoadingContent,
+                onSelectSource = vm::selectSource,
                 translations = state.translations,
                 translationIndex = state.translationIndex,
                 seasons = state.seasons,
@@ -318,7 +332,7 @@ fun PlayerScreen(
         }
 
         // 6) Буферизация
-        if (state.isBuffering) {
+        if (state.isBuffering || state.isLoadingContent) {
             CircularProgressIndicator(
                 Modifier.align(Alignment.Center),
                 color = MaterialTheme.colorScheme.primary
@@ -525,6 +539,12 @@ fun PlayerBottomBar(
  */
 @Composable
 fun SourcesPanel(
+    sources: List<PlayerSourceOption>,
+    sourceId: String,
+    pendingSourceId: String?,
+    sourceError: String?,
+    sourcesEnabled: Boolean,
+    onSelectSource: (String) -> Unit,
     translations: List<String>,
     translationIndex: Int,
     seasons: List<SeasonInfo>,
@@ -540,6 +560,10 @@ fun SourcesPanel(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val pendingSourceTitle = pendingSourceId?.let { id ->
+        sources.firstOrNull { it.id == id }?.title
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -560,6 +584,57 @@ fun SourcesPanel(
             IconButton(onClick = onDismiss) {
                 Icon(Icons.Default.Close, null, tint = Color.White)
             }
+        }
+
+        if (sources.isNotEmpty()) {
+            PanelLabel("Провайдер")
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                itemsIndexed(sources, key = { _, source -> source.id }) { _, source ->
+                    PlayerChip(
+                        text = source.title,
+                        selected = source.id == sourceId,
+                        enabled = source.id == sourceId || sourcesEnabled,
+                        onClick = { onSelectSource(source.id) }
+                    )
+                }
+            }
+
+            if (pendingSourceId != null) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Загрузка «${pendingSourceTitle ?: "источника"}»…",
+                        color = Color.White.copy(alpha = 0.75f),
+                        fontSize = 13.sp
+                    )
+                }
+            }
+
+            sourceError?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 13.sp,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
         }
 
         if (translations.isNotEmpty()) {
@@ -652,16 +727,24 @@ private fun PanelLabel(text: String) {
 }
 
 @Composable
-fun PlayerChip(text: String, selected: Boolean, onClick: () -> Unit) {
+fun PlayerChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
     Surface(
         shape = RoundedCornerShape(50),
         color = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.15f),
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White,
-        modifier = Modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = onClick
-        )
+        modifier = Modifier
+            .alpha(if (enabled) 1f else 0.55f)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+                onClick = onClick
+            )
     ) {
         Text(
             text,
@@ -707,4 +790,3 @@ private fun BoxScope.ResizeModeBadge(mode: VideoResizeMode) {
         }
     }
 }
-
