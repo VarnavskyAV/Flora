@@ -3,6 +3,7 @@ package com.alaka_ala.flora.ui.phone.screens.profile
 import android.content.res.Resources
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.profile.model.ProfileFailure
+import com.alaka_ala.flora.domain.profile.transfer.BackupTransferFailure
 import java.text.DateFormat as JavaDateFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -119,6 +120,34 @@ fun profileFailureText(resources: Resources, failure: ProfileFailure?): String =
 
     ProfileFailure.CONFIRMATION_REQUIRED, null ->
         resources.getString(R.string.profile_import_error_generic)
+}
+
+fun lanBackupFailureText(
+    resources: Resources,
+    failure: BackupTransferFailure?,
+): String = when (failure) {
+    BackupTransferFailure.NO_NETWORK -> resources.getString(R.string.lan_error_no_network)
+    BackupTransferFailure.SERVER_FAILED -> resources.getString(R.string.lan_error_server_failed)
+    BackupTransferFailure.TIMEOUT -> resources.getString(R.string.lan_error_timeout)
+    BackupTransferFailure.CONNECTION_FAILED ->
+        resources.getString(R.string.lan_error_connection_failed)
+
+    BackupTransferFailure.WRONG_CODE -> resources.getString(R.string.lan_error_wrong_code)
+    BackupTransferFailure.TOO_MANY_ATTEMPTS ->
+        resources.getString(R.string.lan_error_too_many_attempts)
+
+    BackupTransferFailure.EXPIRED -> resources.getString(R.string.lan_error_expired)
+    BackupTransferFailure.BUSY -> resources.getString(R.string.lan_error_busy)
+    BackupTransferFailure.UNSUPPORTED_PROTOCOL -> resources.getString(R.string.lan_error_protocol)
+    BackupTransferFailure.INVALID_RESPONSE ->
+        resources.getString(R.string.lan_error_invalid_response)
+
+    BackupTransferFailure.RESPONSE_TOO_LARGE -> resources.getString(R.string.lan_error_too_large)
+    BackupTransferFailure.PERMISSION_DENIED -> resources.getString(R.string.lan_error_permission)
+    BackupTransferFailure.INVALID_CODE -> resources.getString(R.string.lan_error_invalid_code)
+    BackupTransferFailure.INVALID_ADDRESS -> resources.getString(R.string.lan_error_invalid_address)
+    BackupTransferFailure.CANCELLED -> resources.getString(R.string.lan_error_cancelled)
+    BackupTransferFailure.UNKNOWN, null -> resources.getString(R.string.lan_error_unknown)
 }
 
 fun initialFromTitle(title: String): String {

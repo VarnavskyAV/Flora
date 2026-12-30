@@ -157,6 +157,7 @@ fun AppNavGraph(
                     activityRepository = profileEnvironment.activityRepository,
                     settingsRepository = profileEnvironment.settingsRepository,
                     playbackProgressRepository = profileEnvironment.playbackProgressRepository,
+                    backupLanManager = profileEnvironment.backupLanManager,
                 )
             )
             if (isTv) {

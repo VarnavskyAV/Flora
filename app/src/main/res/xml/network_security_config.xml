@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Получатель LAN-копии обращается к динамическому частному IP отправителя
+    (например, 192.168.1.5), а Network Security Config не поддерживает
+    диапазоны адресов. Поэтому cleartext разрешён на уровне приложения.
+    Новый HTTP-эндпоинт этой функции — только загрузка копии по локальной сети;
+    основные API работают по HTTPS. Будущий удалённый сервер должен работать
+    только по HTTPS/TLS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

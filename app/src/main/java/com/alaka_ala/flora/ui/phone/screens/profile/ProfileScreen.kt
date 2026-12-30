@@ -1,8 +1,11 @@
 package com.alaka_ala.flora.ui.phone.screens.profile
 
+import android.Manifest
 import android.content.Context
 import android.content.res.Resources
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -41,6 +44,8 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.WifiFind
+import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +89,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.alaka_ala.flora.R
@@ -95,6 +102,7 @@ import com.alaka_ala.flora.domain.profile.model.ProfileExport
 import com.alaka_ala.flora.domain.profile.model.StatsPeriod
 import com.alaka_ala.flora.domain.profile.model.UserProfile
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanSendState
 import com.alaka_ala.flora.domain.viewmodels.profile.ProfileEvent
 import com.alaka_ala.flora.domain.viewmodels.profile.ProfileMessage
 import com.alaka_ala.flora.domain.viewmodels.profile.ProfileUiState
@@ -118,9 +126,45 @@ fun ProfileScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingExport by remember { mutableStateOf<ProfileExport?>(null) }
+    var pendingLanAction by rememberSaveable { mutableStateOf<LanAction?>(null) }
     var showAutoDelete by remember { mutableStateOf(false) }
     var showClearHistory by remember { mutableStateOf(false) }
     var showWipe by remember { mutableStateOf(false) }
+    val lanSendState by viewModel.lanSendState.collectAsStateWithLifecycle()
+    val lanReceiveState by viewModel.lanReceiveState.collectAsStateWithLifecycle()
+
+    fun runLanAction(action: LanAction) {
+        when (action) {
+            LanAction.SEND -> viewModel.requestLanSend()
+            LanAction.RECEIVE -> viewModel.startLanReceive()
+        }
+    }
+
+    val lanPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val action = pendingLanAction
+        pendingLanAction = null
+        if (granted && action != null) {
+            runLanAction(action)
+        } else if (!granted) {
+            viewModel.reportLanPermissionDenied()
+        }
+    }
+
+    fun requestLanAction(action: LanAction) {
+        val needsPermission = Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            ) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingLanAction = action
+            lanPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            runLanAction(action)
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -240,6 +284,8 @@ fun ProfileScreen(
         onImportPick = {
             importLauncher.launch(arrayOf("*/*"))
         },
+        onLanSend = { requestLanAction(LanAction.SEND) },
+        onLanReceive = { requestLanAction(LanAction.RECEIVE) },
         onOpenPrivacy = { navController.navigate(Screen.Privacy.route) },
         onOpenAutoDelete = { showAutoDelete = true },
         onClearAllHistory = { showClearHistory = true },
@@ -249,6 +295,22 @@ fun ProfileScreen(
         onOpenUpdates = { navController.navigate(Screen.Update.route) },
         onOpenAbout = { navController.navigate(Screen.About.route) },
     )
+
+    if (lanSendState !is BackupLanSendState.Idle) {
+        LanSendDialog(
+            state = lanSendState,
+            onStop = viewModel::stopLanSend,
+        )
+    }
+
+    if (lanReceiveState.active) {
+        LanReceiveDialog(
+            state = lanReceiveState,
+            onRefresh = viewModel::refreshLanDiscovery,
+            onReceive = viewModel::receiveLanBackup,
+            onDismiss = viewModel::stopLanReceive,
+        )
+    }
 
     val preview = state.importPreview
     if (preview != null) {
@@ -309,6 +371,8 @@ private fun ProfileContent(
     onClearHistoryItem: (WatchHistory) -> Unit,
     onExport: () -> Unit,
     onImportPick: () -> Unit,
+    onLanSend: () -> Unit,
+    onLanReceive: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenAutoDelete: () -> Unit,
     onClearAllHistory: () -> Unit,
@@ -447,6 +511,8 @@ private fun ProfileContent(
                         state = state,
                         onExport = onExport,
                         onImport = onImportPick,
+                        onLanSend = onLanSend,
+                        onLanReceive = onLanReceive,
                         onOpenPrivacy = onOpenPrivacy,
                         onAutoDelete = onOpenAutoDelete,
                         onClearHistory = onClearAllHistory,
@@ -820,6 +886,8 @@ private fun DataManagementCard(
     state: ProfileUiState,
     onExport: () -> Unit,
     onImport: () -> Unit,
+    onLanSend: () -> Unit,
+    onLanReceive: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onAutoDelete: () -> Unit,
     onClearHistory: () -> Unit,
@@ -864,6 +932,22 @@ private fun DataManagementCard(
                 title = stringResource(R.string.profile_import),
                 description = stringResource(R.string.profile_import_desc),
                 onClick = onImport,
+                enabled = !state.isBusy,
+            )
+            ManagementDivider()
+            ManagementRow(
+                icon = Icons.Outlined.WifiTethering,
+                title = stringResource(R.string.profile_lan_send),
+                description = stringResource(R.string.profile_lan_send_desc),
+                onClick = onLanSend,
+                enabled = !state.isBusy,
+            )
+            ManagementDivider()
+            ManagementRow(
+                icon = Icons.Outlined.WifiFind,
+                title = stringResource(R.string.profile_lan_receive),
+                description = stringResource(R.string.profile_lan_receive_desc),
+                onClick = onLanReceive,
                 enabled = !state.isBusy,
             )
             ManagementDivider()
@@ -1055,9 +1139,17 @@ internal fun profileMessageText(
         }
 
         ProfileMessage.IMPORT_FILE_TOO_LARGE -> resources.getString(R.string.profile_import_too_large)
+        ProfileMessage.LAN_PERMISSION_DENIED ->
+            resources.getString(R.string.profile_lan_permission_denied)
+
         ProfileMessage.WIPE_SUCCEEDED -> resources.getString(R.string.profile_wipe_success)
         ProfileMessage.WIPE_FAILED -> resources.getString(R.string.profile_wipe_failed)
     }
+}
+
+private enum class LanAction {
+    SEND,
+    RECEIVE,
 }
 
 internal sealed interface ImportReadResult {

@@ -29,8 +29,14 @@ import com.alaka_ala.flora.domain.profile.repository.FavoritesRepository
 import com.alaka_ala.flora.domain.profile.repository.HistoryRepository
 import com.alaka_ala.flora.domain.profile.repository.ProfileRepository
 import com.alaka_ala.flora.domain.profile.repository.SettingsRepository
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanManager
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanReceiveState
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanSendState
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanSource
+import com.alaka_ala.flora.domain.profile.transfer.BackupTransferResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,6 +83,7 @@ enum class ProfileMessage {
     IMPORT_INVALID,
     IMPORT_FAILED,
     IMPORT_FILE_TOO_LARGE,
+    LAN_PERMISSION_DENIED,
     WIPE_SUCCEEDED,
     WIPE_FAILED,
 }
@@ -101,6 +108,7 @@ class ProfileViewModel(
     private val activityRepository: ActivityRepository,
     private val settingsRepository: SettingsRepository,
     private val playbackProgressRepository: PlaybackProgressRepository,
+    private val backupLanManager: BackupLanManager,
 ) : ViewModel() {
 
     private val statsPeriod = MutableStateFlow(StatsPeriod.ALL_TIME)
@@ -110,9 +118,13 @@ class ProfileViewModel(
     private val importPreview = MutableStateFlow<ImportPreview?>(null)
     private val importStrategy = MutableStateFlow(ImportStrategy.MERGE)
     private var pendingImportJson: String? = null
+    private var lanReceiveJob: Job? = null
 
     private val events = Channel<ProfileEvent>(Channel.BUFFERED)
     val eventStream: Flow<ProfileEvent> = events.receiveAsFlow()
+
+    val lanSendState: StateFlow<BackupLanSendState> = backupLanManager.sendState
+    val lanReceiveState: StateFlow<BackupLanReceiveState> = backupLanManager.receiveState
 
     private val statisticsFlow = statsPeriod.flatMapLatest(activityRepository::observeStatistics)
     private val chartFlow = chartPeriod.flatMapLatest(activityRepository::observeChart)
@@ -347,6 +359,99 @@ class ProfileViewModel(
         send(ProfileEvent.Message(ProfileMessage.IMPORT_FILE_TOO_LARGE, failure = ProfileFailure.INVALID_FORMAT))
     }
 
+    /**
+     * Готовит тот же снимок, что и экспорт в файл, и отдаёт его LAN-серверу.
+     * Если пользователь не разрешил доступ к локальной сети, экран вызовет
+     * [reportLanPermissionDenied], а сервер не запускается.
+     */
+    fun requestLanSend() {
+        if (busy.value) return
+        if (backupLanManager.receiveState.value.active) return
+        if (backupLanManager.sendState.value != BackupLanSendState.Idle) return
+        viewModelScope.launch {
+            busy.value = true
+            try {
+                when (val outcome = profileRepository.exportProfile()) {
+                    is ProfileOutcome.Success -> backupLanManager.startSending(outcome.value)
+                    is ProfileOutcome.Failure -> send(
+                        ProfileEvent.Message(
+                            ProfileMessage.EXPORT_FAILED,
+                            failure = outcome.error.reason,
+                        )
+                    )
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
+                send(ProfileEvent.Message(ProfileMessage.EXPORT_FAILED))
+            } finally {
+                busy.value = false
+                refreshStorageInfo()
+            }
+        }
+    }
+
+    fun stopLanSend() {
+        backupLanManager.stopSending()
+    }
+
+    fun startLanReceive() {
+        if (busy.value) return
+        if (backupLanManager.sendState.value != BackupLanSendState.Idle) return
+        if (backupLanManager.receiveState.value.active) return
+        backupLanManager.startDiscovery()
+    }
+
+    fun refreshLanDiscovery() {
+        if (busy.value) return
+        if (backupLanManager.sendState.value != BackupLanSendState.Idle) return
+        if (backupLanManager.receiveState.value.receiving != null) return
+        backupLanManager.startDiscovery()
+    }
+
+    fun stopLanReceive() {
+        lanReceiveJob?.cancel()
+        lanReceiveJob = null
+        backupLanManager.stopReceiving()
+    }
+
+    /**
+     * Скачанная копия проходит штатный previewImport: контрольная сумма,
+     * версия схемы и выбор MERGE/REPLACE. До подтверждения база не меняется.
+     */
+    fun receiveLanBackup(source: BackupLanSource, code: String) {
+        if (busy.value) return
+        if (backupLanManager.receiveState.value.receiving != null) return
+        lanReceiveJob?.cancel()
+        lanReceiveJob = viewModelScope.launch {
+            busy.value = true
+            var receivedJson: String? = null
+            try {
+                when (val result = backupLanManager.receive(source, code)) {
+                    is BackupTransferResult.Success -> {
+                        receivedJson = result.value
+                        backupLanManager.stopReceiving()
+                    }
+
+                    is BackupTransferResult.Failure -> Unit
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
+                // Сетевой слой уже вернул типизированную ошибку в состояние;
+                // неожиданный сбой не должен менять данные профиля.
+            } finally {
+                busy.value = false
+            }
+            val json = receivedJson ?: return@launch
+            prepareImport(json)
+        }
+    }
+
+    fun reportLanPermissionDenied() {
+        send(ProfileEvent.Message(ProfileMessage.LAN_PERMISSION_DENIED))
+    }
+
     fun selectImportStrategy(strategy: ImportStrategy) {
         importStrategy.value = strategy
     }
@@ -483,6 +588,14 @@ class ProfileViewModel(
     private fun send(event: ProfileEvent) {
         events.trySend(event)
     }
+
+    override fun onCleared() {
+        lanReceiveJob?.cancel()
+        lanReceiveJob = null
+        backupLanManager.stopReceiving()
+        backupLanManager.stopSending()
+        super.onCleared()
+    }
 }
 
 class ProfileViewModelFactory(
@@ -492,6 +605,7 @@ class ProfileViewModelFactory(
     private val activityRepository: ActivityRepository,
     private val settingsRepository: SettingsRepository,
     private val playbackProgressRepository: PlaybackProgressRepository,
+    private val backupLanManager: BackupLanManager,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -503,6 +617,7 @@ class ProfileViewModelFactory(
                 activityRepository,
                 settingsRepository,
                 playbackProgressRepository,
+                backupLanManager,
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

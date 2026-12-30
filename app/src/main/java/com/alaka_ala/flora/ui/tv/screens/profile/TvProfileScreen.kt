@@ -1,7 +1,10 @@
 package com.alaka_ala.flora.ui.tv.screens.profile
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Environment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +45,8 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.WifiFind
+import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -80,6 +85,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.alaka_ala.flora.R
@@ -93,6 +99,7 @@ import com.alaka_ala.flora.domain.profile.model.ProfileExport
 import com.alaka_ala.flora.domain.profile.model.StatsPeriod
 import com.alaka_ala.flora.domain.profile.model.UserProfile
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanSendState
 import com.alaka_ala.flora.domain.viewmodels.profile.ProfileEvent
 import com.alaka_ala.flora.domain.viewmodels.profile.ProfileUiState
 import com.alaka_ala.flora.domain.viewmodels.profile.ProfileViewModel
@@ -101,6 +108,8 @@ import com.alaka_ala.flora.ui.phone.screens.profile.AutoDeleteDialog
 import com.alaka_ala.flora.ui.phone.screens.profile.ClearHistoryDialog
 import com.alaka_ala.flora.ui.phone.screens.profile.ImportPreviewDialog
 import com.alaka_ala.flora.ui.phone.screens.profile.ImportReadResult
+import com.alaka_ala.flora.ui.phone.screens.profile.LanReceiveDialog
+import com.alaka_ala.flora.ui.phone.screens.profile.LanSendDialog
 import com.alaka_ala.flora.ui.phone.screens.profile.WipeProfileDialog
 import com.alaka_ala.flora.ui.phone.screens.profile.capitalized
 import com.alaka_ala.flora.ui.phone.screens.profile.formatDuration
@@ -138,6 +147,42 @@ fun TvProfileScreen(
     var showClearHistory by remember { mutableStateOf(false) }
     var showWipe by remember { mutableStateOf(false) }
     var showEditNickname by remember { mutableStateOf(false) }
+    var pendingLanAction by rememberSaveable { mutableStateOf<TvLanAction?>(null) }
+    val lanSendState by viewModel.lanSendState.collectAsStateWithLifecycle()
+    val lanReceiveState by viewModel.lanReceiveState.collectAsStateWithLifecycle()
+
+    fun runLanAction(action: TvLanAction) {
+        when (action) {
+            TvLanAction.SEND -> viewModel.requestLanSend()
+            TvLanAction.RECEIVE -> viewModel.startLanReceive()
+        }
+    }
+
+    val lanPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val action = pendingLanAction
+        pendingLanAction = null
+        if (granted && action != null) {
+            runLanAction(action)
+        } else if (!granted) {
+            viewModel.reportLanPermissionDenied()
+        }
+    }
+
+    fun requestLanAction(action: TvLanAction) {
+        val needsPermission = Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            ) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingLanAction = action
+            lanPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            runLanAction(action)
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -283,6 +328,8 @@ fun TvProfileScreen(
                 }
             }
         },
+        onLanSend = { requestLanAction(TvLanAction.SEND) },
+        onLanReceive = { requestLanAction(TvLanAction.RECEIVE) },
         onOpenAutoDelete = { showAutoDelete = true },
         onOpenClearHistory = { showClearHistory = true },
         onOpenWipe = { showWipe = true },
@@ -292,6 +339,22 @@ fun TvProfileScreen(
         onOpenUpdates = { navController.navigate(Screen.Update.route) },
         onOpenAbout = { navController.navigate(Screen.About.route) },
     )
+
+    if (lanSendState !is BackupLanSendState.Idle) {
+        LanSendDialog(
+            state = lanSendState,
+            onStop = viewModel::stopLanSend,
+        )
+    }
+
+    if (lanReceiveState.active) {
+        LanReceiveDialog(
+            state = lanReceiveState,
+            onRefresh = viewModel::refreshLanDiscovery,
+            onReceive = viewModel::receiveLanBackup,
+            onDismiss = viewModel::stopLanReceive,
+        )
+    }
 
     val preview = state.importPreview
     if (preview != null) {
@@ -365,6 +428,8 @@ private fun TvProfileContent(
     onClearHistoryItem: (WatchHistory) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
+    onLanSend: () -> Unit,
+    onLanReceive: () -> Unit,
     onOpenAutoDelete: () -> Unit,
     onOpenClearHistory: () -> Unit,
     onOpenWipe: () -> Unit,
@@ -519,6 +584,8 @@ private fun TvProfileContent(
                             entryFocus = dataEntryFocus,
                             onExport = onExport,
                             onImport = onImport,
+                            onLanSend = onLanSend,
+                            onLanReceive = onLanReceive,
                             onOpenAutoDelete = onOpenAutoDelete,
                             onOpenClearHistory = onOpenClearHistory,
                             onOpenWipe = onOpenWipe,
@@ -889,6 +956,8 @@ private fun TvDataTab(
     entryFocus: FocusRequester,
     onExport: () -> Unit,
     onImport: () -> Unit,
+    onLanSend: () -> Unit,
+    onLanReceive: () -> Unit,
     onOpenAutoDelete: () -> Unit,
     onOpenClearHistory: () -> Unit,
     onOpenWipe: () -> Unit,
@@ -922,6 +991,20 @@ private fun TvDataTab(
             title = resources.getString(R.string.profile_import),
             description = resources.getString(R.string.tv_profile_import_desc),
             onClick = onImport,
+            enabled = !state.isBusy,
+        ),
+        TvActionTileData(
+            icon = Icons.Outlined.WifiTethering,
+            title = resources.getString(R.string.profile_lan_send),
+            description = resources.getString(R.string.profile_lan_send_desc),
+            onClick = onLanSend,
+            enabled = !state.isBusy,
+        ),
+        TvActionTileData(
+            icon = Icons.Outlined.WifiFind,
+            title = resources.getString(R.string.profile_lan_receive),
+            description = resources.getString(R.string.profile_lan_receive_desc),
+            onClick = onLanReceive,
             enabled = !state.isBusy,
         ),
         TvActionTileData(
@@ -1052,6 +1135,11 @@ private data class TvActionTileData(
     val onClick: () -> Unit,
     val enabled: Boolean = true,
 )
+
+private enum class TvLanAction {
+    SEND,
+    RECEIVE,
+}
 
 @Composable
 private fun TvNicknameDialog(

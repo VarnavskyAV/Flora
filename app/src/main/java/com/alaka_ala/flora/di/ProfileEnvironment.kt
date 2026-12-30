@@ -12,11 +12,13 @@ import com.alaka_ala.flora.data.local.profile.RoomProfileStore
 import com.alaka_ala.flora.data.local.profile.SettingsRepositoryImpl
 import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.local.preferences.SearchHistoryPrefs
+import com.alaka_ala.flora.data.network.backup.lan.AndroidBackupLanManager
 import com.alaka_ala.flora.domain.profile.repository.ActivityRepository
 import com.alaka_ala.flora.domain.profile.repository.FavoritesRepository
 import com.alaka_ala.flora.domain.profile.repository.HistoryRepository
 import com.alaka_ala.flora.domain.profile.repository.ProfileRepository
 import com.alaka_ala.flora.domain.profile.repository.SettingsRepository
+import com.alaka_ala.flora.domain.profile.transfer.BackupLanManager
 import java.io.File
 
 /**
@@ -30,6 +32,7 @@ class ProfileEnvironment(
     val activityRepository: ActivityRepository,
     val settingsRepository: SettingsRepository,
     val playbackProgressRepository: PlaybackProgressRepository,
+    val backupLanManager: BackupLanManager,
 ) {
     companion object {
         fun create(context: Context, database: LocalDatabase): ProfileEnvironment {
@@ -57,6 +60,7 @@ class ProfileEnvironment(
                 dao = database.playbackProgressDao(),
                 onSaved = { progress -> historyRepository.recordPlayback(progress) },
             )
+            val backupLanManager = AndroidBackupLanManager(context.applicationContext)
             return ProfileEnvironment(
                 profileRepository = profileRepository,
                 favoritesRepository = favoritesRepository,
@@ -64,6 +68,7 @@ class ProfileEnvironment(
                 activityRepository = activityRepository,
                 settingsRepository = settingsRepository,
                 playbackProgressRepository = playbackProgressRepository,
+                backupLanManager = backupLanManager,
             )
         }
     }
