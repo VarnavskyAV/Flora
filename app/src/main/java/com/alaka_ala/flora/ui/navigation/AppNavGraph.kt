@@ -26,6 +26,7 @@ import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModelFactory
 import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.phone.screens.main.MainScreen
+import com.alaka_ala.flora.ui.phone.screens.about.AboutScreen
 import com.alaka_ala.flora.ui.phone.screens.bookmark.MovieBookmarkScreen
 import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
 import com.alaka_ala.flora.ui.phone.screens.details.MovieDetailsScreen
@@ -40,6 +41,7 @@ import com.alaka_ala.flora.ui.tv.screens.main.TvMainScreen
 import com.alaka_ala.flora.ui.tv.screens.bookmark.TvMovieBookmarkScreen
 import com.alaka_ala.flora.ui.tv.screens.collections.TvCollectionMoviesScreen
 import com.alaka_ala.flora.ui.tv.screens.main.TvMovieDetailsScreen
+import com.alaka_ala.flora.ui.tv.screens.about.TvAboutScreen
 import com.alaka_ala.flora.ui.tv.screens.search.TvSearchScreen
 import com.alaka_ala.flora.ui.tv.screens.playerstyle.TvPlayerStyleScreen
 import com.alaka_ala.flora.ui.tv.screens.profile.TvPrivacyScreen
@@ -222,7 +224,19 @@ fun AppNavGraph(
             }
         }
 
-        composable(Screen.About.route) { Text("О приложении (в разработке)") }
+        composable(Screen.About.route) {
+            if (isTv) {
+                TvAboutScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenUpdates = { navController.navigate(Screen.Update.route) },
+                )
+            } else {
+                AboutScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenUpdates = { navController.navigate(Screen.Update.route) },
+                )
+            }
+        }
 
         composable(Screen.ProfileMore.route) { Text("Расширенный профиль Ещё (в разработке)") }
 

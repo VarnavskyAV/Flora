@@ -1,6 +1,7 @@
 package com.alaka_ala.flora.data.local.progress
 
 import com.alaka_ala.flora.domain.playback.PlaybackProgress
+import com.alaka_ala.flora.domain.profile.WatchCompletion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -32,6 +33,12 @@ class PlaybackProgressRepository(
         val saved = progress.copy(
             createdAt = current?.createdAt ?: timestamp,
             updatedAt = timestamp,
+            isFinished = WatchCompletion.isCompleted(
+                mediaType = progress.type,
+                positionMs = progress.positionMs,
+                durationMs = progress.durationMs,
+                finishedByPlayer = progress.isFinished,
+            ),
         )
         dao.upsert(saved.toEntity())
         onSaved(saved)

@@ -845,34 +845,7 @@ private fun TvWatchStatsCard(
                     modifier = Modifier.weight(1.25f),
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.36f))
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = resources.getString(R.string.profile_top_genres),
-                    fontSize = 11.sp,
-                    color = colors.onSurfaceVariant,
-                )
-                Text(
-                    text = if (stats.topGenres.isEmpty()) {
-                        resources.getString(R.string.profile_genres_empty)
-                    } else {
-                        stats.topGenres.joinToString(" · ") { it.name }
-                    },
-                    modifier = Modifier.weight(1f),
-                    fontSize = 12.sp,
-                    fontWeight = if (stats.topGenres.isEmpty()) FontWeight.Normal else FontWeight.SemiBold,
-                    color = if (stats.topGenres.isEmpty()) colors.onSurfaceVariant else colors.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.weight(1f))
             Text(
                 text = resources.getString(R.string.profile_watch_time_note),
                 fontSize = 10.sp,
@@ -1068,9 +1041,6 @@ private fun TvDataTab(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            item(key = "upcoming", span = { GridItemSpan(maxLineSpan) }) {
-                TvUpcomingStrip()
-            }
         }
     }
 }
@@ -1082,56 +1052,6 @@ private data class TvActionTileData(
     val onClick: () -> Unit,
     val enabled: Boolean = true,
 )
-
-@Composable
-private fun TvUpcomingStrip() {
-    val resources = LocalResources.current
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 2.dp),
-        shape = RoundedCornerShape(18.dp),
-        color = colors.surface.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.28f)),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = resources.getString(R.string.profile_upcoming_title),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onSurface,
-                )
-                Text(
-                    text = listOf(
-                        resources.getString(R.string.profile_upcoming_account),
-                        resources.getString(R.string.profile_upcoming_subscription),
-                        resources.getString(R.string.profile_upcoming_sync),
-                    ).joinToString(" · "),
-                    fontSize = 11.sp,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = colors.primary.copy(alpha = 0.13f),
-                contentColor = colors.primary,
-            ) {
-                Text(
-                    text = resources.getString(R.string.profile_soon),
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun TvNicknameDialog(

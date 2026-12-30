@@ -11,7 +11,6 @@ import com.alaka_ala.flora.domain.profile.model.ActivityChart
 import com.alaka_ala.flora.domain.profile.model.ActivityStatistics
 import com.alaka_ala.flora.domain.profile.model.ChartPeriod
 import com.alaka_ala.flora.domain.profile.model.FavoriteItem
-import com.alaka_ala.flora.domain.profile.model.GenreCount
 import com.alaka_ala.flora.domain.profile.model.ImportPreview
 import com.alaka_ala.flora.domain.profile.model.ImportStrategy
 import com.alaka_ala.flora.domain.profile.model.ImportSummary
@@ -30,7 +29,6 @@ import com.alaka_ala.flora.domain.profile.repository.FavoritesRepository
 import com.alaka_ala.flora.domain.profile.repository.HistoryRepository
 import com.alaka_ala.flora.domain.profile.repository.ProfileRepository
 import com.alaka_ala.flora.domain.profile.repository.SettingsRepository
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -176,7 +174,7 @@ class ProfileViewModel(
             favorites = ready.base.favorites,
             started = history.filter { it.status == WatchStatus.STARTED },
             completed = history.filter { it.status == WatchStatus.COMPLETED },
-            watchStats = buildWatchStats(history, ready.base.favorites),
+            watchStats = buildWatchStats(history),
             statsPeriod = ready.base.period,
             activity = ready.base.activity,
             chartPeriod = ready.base.chartPeriod,
@@ -474,36 +472,11 @@ class ProfileViewModel(
         )
     }
 
-    private fun buildWatchStats(
-        history: List<WatchHistory>,
-        favorites: List<FavoriteItem>,
-    ): WatchStatistics {
-        val genresByTitle = linkedMapOf<Pair<Int, String>, MutableSet<String>>()
-        history.forEach { entry ->
-            val key = entry.filmId to entry.type
-            genresByTitle.getOrPut(key) { linkedSetOf() }.addAll(entry.genres)
-        }
-        favorites.forEach { entry ->
-            val key = entry.filmId to entry.type
-            genresByTitle.getOrPut(key) { linkedSetOf() }.addAll(entry.genres)
-        }
-        val counts = linkedMapOf<String, Pair<String, Int>>()
-        genresByTitle.values.flatten().forEach { raw ->
-            val name = raw.trim()
-            if (name.isEmpty()) return@forEach
-            val key = name.lowercase(Locale.ROOT)
-            val current = counts[key]
-            counts[key] = if (current == null) name to 1 else current.first to (current.second + 1)
-        }
-        val topGenres = counts.values
-            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase(Locale.ROOT) })
-            .take(3)
-            .map { (name, count) -> GenreCount(name = name, count = count) }
+    private fun buildWatchStats(history: List<WatchHistory>): WatchStatistics {
         return WatchStatistics(
             completedCount = history.count { it.status == WatchStatus.COMPLETED },
             startedCount = history.count { it.status == WatchStatus.STARTED },
             totalWatchSeconds = history.sumOf { it.progressSeconds.coerceAtLeast(0L) },
-            topGenres = topGenres,
         )
     }
 

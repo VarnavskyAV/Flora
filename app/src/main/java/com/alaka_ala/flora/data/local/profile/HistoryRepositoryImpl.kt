@@ -1,6 +1,7 @@
 package com.alaka_ala.flora.data.local.profile
 
 import com.alaka_ala.flora.domain.playback.PlaybackProgress
+import com.alaka_ala.flora.domain.profile.WatchCompletion
 import com.alaka_ala.flora.domain.profile.model.LOCAL_USER_ID
 import com.alaka_ala.flora.domain.profile.model.MediaTypes
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
@@ -51,7 +52,18 @@ class HistoryRepositoryImpl(
             progressSeconds = progress.positionMs.coerceAtLeast(0L) / 1_000L,
             totalDurationSeconds = progress.durationMs.coerceAtLeast(0L) / 1_000L,
             lastWatchedAt = now(),
-            status = if (progress.isFinished) WatchStatus.COMPLETED else WatchStatus.STARTED,
+            status = if (
+                WatchCompletion.isCompleted(
+                    mediaType = progress.type,
+                    positionMs = progress.positionMs,
+                    durationMs = progress.durationMs,
+                    finishedByPlayer = progress.isFinished,
+                )
+            ) {
+                WatchStatus.COMPLETED
+            } else {
+                WatchStatus.STARTED
+            },
             genres = ProfileJson.decodeGenres(existing?.genresJson),
         )
         store.watchHistoryDao.upsert(entry.toEntity())

@@ -34,7 +34,7 @@ import com.alaka_ala.flora.data.local.progress.PlaybackProgressEntity
         ActivityEventEntity::class,
         SettingsEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class LocalDatabase : RoomDatabase() {
@@ -59,7 +59,7 @@ abstract class LocalDatabase : RoomDatabase() {
                     LocalDatabase::class.java,
                     "flora.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { INSTANCE = it }
             }
@@ -231,6 +231,36 @@ abstract class LocalDatabase : RoomDatabase() {
                            NULL
                     FROM `playback_progress`
                     WHERE CAST(`movieId` AS INTEGER) > 0
+                    """.trimIndent()
+                )
+            }
+        }
+
+        /**
+         * Фильмы, просмотренные больше чем на 95%, становятся «просмотренными»
+         * без ожидания финальных титров. Сериалы не трогаем: для них отметка
+         * завершения по-прежнему означает просмотр последней серии.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    UPDATE `watch_history`
+                    SET `status` = 'completed'
+                    WHERE `type` = 'movie'
+                      AND `totalDurationSeconds` > 0
+                      AND `progressSeconds` * 100 > `totalDurationSeconds` * 95
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    UPDATE `playback_progress`
+                    SET `isFinished` = 1
+                    WHERE `durationMs` > 0
+                      AND `positionMs` * 100 > `durationMs` * 95
+                      AND LOWER(`type`) NOT LIKE '%series%'
+                      AND LOWER(`type`) NOT LIKE '%serial%'
+                      AND LOWER(`type`) != 'tv'
                     """.trimIndent()
                 )
             }

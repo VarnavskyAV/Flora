@@ -88,6 +88,7 @@ fun AppScaffoldTv(
             && currentRoute != Screen.PlayerStyle.route
             && currentRoute != Screen.Update.route
             && currentRoute != Screen.Privacy.route
+            && currentRoute != Screen.About.route
 
     val navItems = listOf(
         Triple(Screen.Main, "Главная", ImageVector.vectorResource(R.drawable.home_menu)),

@@ -38,12 +38,8 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -211,11 +207,6 @@ fun ProfileScreen(
         state = state,
         snackbarHostState = snackbarHostState,
         onSaveNickname = viewModel::updateNickname,
-        onAvatarClick = {
-            scope.launch {
-                snackbarHostState.showSnackbar(resources.getString(R.string.profile_avatar_soon))
-            }
-        },
         onSelectStatsPeriod = viewModel::selectStatsPeriod,
         onSelectChartPeriod = viewModel::selectChartPeriod,
         onOpenFavorite = { favorite ->
@@ -309,7 +300,6 @@ private fun ProfileContent(
     state: ProfileUiState,
     snackbarHostState: SnackbarHostState,
     onSaveNickname: suspend (String) -> Boolean,
-    onAvatarClick: () -> Unit,
     onSelectStatsPeriod: (StatsPeriod) -> Unit,
     onSelectChartPeriod: (com.alaka_ala.flora.domain.profile.model.ChartPeriod) -> Unit,
     onOpenFavorite: (FavoriteItem) -> Unit,
@@ -398,7 +388,6 @@ private fun ProfileContent(
                     ProfileHeaderCard(
                         profile = profile,
                         onSaveNickname = onSaveNickname,
-                        onAvatarClick = onAvatarClick,
                         modifier = Modifier.padding(horizontal = 20.dp),
                     )
                 }
@@ -476,9 +465,6 @@ private fun ProfileContent(
                     )
                 }
 
-                item(key = "profile_upcoming") {
-                    UpcomingCard(modifier = Modifier.padding(horizontal = 20.dp))
-                }
             }
         }
 
@@ -496,7 +482,6 @@ private fun ProfileContent(
 private fun ProfileHeaderCard(
     profile: UserProfile,
     onSaveNickname: suspend (String) -> Boolean,
-    onAvatarClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
@@ -548,8 +533,7 @@ private fun ProfileHeaderCard(
                                 )
                             )
                         )
-                        .semantics { contentDescription = avatarDescription }
-                        .clickable(role = Role.Button, onClick = onAvatarClick),
+                        .semantics { contentDescription = avatarDescription },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -558,23 +542,6 @@ private fun ProfileHeaderCard(
                         fontSize = 27.sp,
                         fontWeight = FontWeight.Bold,
                     )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(2.dp)
-                            .size(27.dp)
-                            .clip(CircleShape)
-                            .background(colors.surface)
-                            .border(1.dp, colors.outlineVariant.copy(alpha = 0.45f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.PhotoCamera,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(15.dp),
-                        )
-                    }
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -838,29 +805,7 @@ private fun WatchStatsCard(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = stringResource(R.string.profile_top_genres),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(6.dp))
-            if (stats.topGenres.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.profile_genres_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    text = stats.topGenres.joinToString(" · ") { it.name },
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                    color = colors.primary,
-                )
-            }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.profile_watch_time_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -1065,83 +1010,6 @@ private fun ManagementDivider() {
         modifier = Modifier.padding(horizontal = 16.dp),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f),
     )
-}
-
-@Composable
-private fun UpcomingCard(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    ProfileCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(R.string.profile_upcoming_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onSurface,
-            )
-            Spacer(Modifier.height(14.dp))
-            UpcomingRow(
-                icon = Icons.Outlined.Person,
-                title = stringResource(R.string.profile_upcoming_account),
-                description = stringResource(R.string.profile_upcoming_account_desc),
-            )
-            Spacer(Modifier.height(14.dp))
-            UpcomingRow(
-                icon = Icons.Outlined.Star,
-                title = stringResource(R.string.profile_upcoming_subscription),
-                description = stringResource(R.string.profile_upcoming_subscription_desc),
-            )
-            Spacer(Modifier.height(14.dp))
-            UpcomingRow(
-                icon = Icons.Outlined.Sync,
-                title = stringResource(R.string.profile_upcoming_sync),
-                description = stringResource(R.string.profile_upcoming_sync_desc),
-            )
-        }
-    }
-}
-
-@Composable
-private fun UpcomingRow(
-    icon: ImageVector,
-    title: String,
-    description: String,
-) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier.size(22.dp),
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                color = colors.onSurface,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = colors.primary.copy(alpha = 0.13f),
-            contentColor = colors.primary,
-        ) {
-            Text(
-                text = stringResource(R.string.profile_soon),
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
 }
 
 private fun avatarInitials(nickname: String): String {

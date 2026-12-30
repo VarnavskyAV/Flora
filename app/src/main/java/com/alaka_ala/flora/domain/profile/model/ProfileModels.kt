@@ -142,16 +142,10 @@ data class ActivityChart(
     val hasData: Boolean = false,
 )
 
-data class GenreCount(
-    val name: String,
-    val count: Int,
-)
-
 data class WatchStatistics(
     val completedCount: Int = 0,
     val startedCount: Int = 0,
     val totalWatchSeconds: Long = 0L,
-    val topGenres: List<GenreCount> = emptyList(),
 )
 
 data class ProfileStorageInfo(

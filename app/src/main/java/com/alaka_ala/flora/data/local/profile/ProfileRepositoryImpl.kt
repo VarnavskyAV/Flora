@@ -11,6 +11,7 @@ import com.alaka_ala.flora.data.local.profile.entity.UserProfileEntity
 import com.alaka_ala.flora.data.local.profile.entity.WatchHistoryEntity
 import com.alaka_ala.flora.domain.profile.ProfileRules
 import com.alaka_ala.flora.domain.profile.ActivityAggregator
+import com.alaka_ala.flora.domain.profile.WatchCompletion
 import com.alaka_ala.flora.domain.profile.model.ExportSummary
 import com.alaka_ala.flora.domain.profile.model.ImportPreview
 import com.alaka_ala.flora.domain.profile.model.ImportStrategy
@@ -24,6 +25,7 @@ import com.alaka_ala.flora.domain.profile.model.ProfileOutcome
 import com.alaka_ala.flora.domain.profile.model.ProfileStorageInfo
 import com.alaka_ala.flora.domain.profile.model.UserProfile
 import com.alaka_ala.flora.domain.profile.model.UserSettings
+import com.alaka_ala.flora.domain.profile.model.WatchStatus
 import com.alaka_ala.flora.domain.profile.repository.ProfileRepository
 import java.time.Instant
 import java.time.ZoneId
@@ -225,7 +227,9 @@ class ProfileRepositoryImpl(
         strategy: ImportStrategy,
     ): ProfileOutcome<ImportSummary> = decodeOutcome {
         val decoded = codec.decode(json)
-        val snapshot = decoded.snapshot.closedOpenSessions(decoded.exportedAt)
+        val snapshot = decoded.snapshot
+            .closedOpenSessions(decoded.exportedAt)
+            .applyCompletionRule()
         val summary = store.transaction {
             val timestamp = now()
             if (store.userProfileDao.get(userId) == null) {
@@ -399,6 +403,31 @@ class ProfileRepositoryImpl(
             }
         )
 
+    /**
+     * Старые резервные копии могли хранить фильм с прогрессом >95% как started.
+     * Приводим историю и техническую точку к действующему правилу просмотра.
+     */
+    private fun ProfileBackupSnapshot.applyCompletionRule(): ProfileBackupSnapshot = copy(
+        watchHistory = watchHistory.map { entry ->
+            val completed = WatchCompletion.isCompleted(
+                mediaType = entry.type,
+                positionMs = entry.progressSeconds * 1_000L,
+                durationMs = entry.totalDurationSeconds * 1_000L,
+                finishedByPlayer = entry.status == WatchStatus.COMPLETED,
+            )
+            if (completed) entry.copy(status = WatchStatus.COMPLETED) else entry
+        },
+        resumePoints = resumePoints.map { point ->
+            val completed = WatchCompletion.isCompleted(
+                mediaType = point.type,
+                positionMs = point.positionMs,
+                durationMs = point.durationMs,
+                finishedByPlayer = point.isFinished,
+            )
+            if (point.isFinished == completed) point else point.copy(isFinished = completed)
+        },
+    )
+
     private suspend fun readSnapshot(timestamp: Long): ProfileBackupSnapshot {
         val profile = store.userProfileDao.get(userId)
             ?: throw ProfileBackupException(ProfileFailure.NOT_FOUND, "profile")
@@ -411,7 +440,7 @@ class ProfileRepositoryImpl(
             settings = store.settingsDao.get(userId)?.toDomain()
                 ?: defaultSettings(timestamp).toDomain(),
             resumePoints = store.playbackProgressDao.getAll().map { it.toDomain() },
-        ).closedOpenSessions(timestamp)
+        ).closedOpenSessions(timestamp).applyCompletionRule()
     }
 
     private fun defaultProfile(timestamp: Long): UserProfileEntity = UserProfileEntity(

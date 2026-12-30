@@ -361,6 +361,7 @@ private fun TvFavoriteCard(
                 fontSize = 13.sp,
                 lineHeight = 16.sp,
                 fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -451,6 +452,7 @@ private fun TvCompletedCard(
                 fontSize = 13.sp,
                 lineHeight = 16.sp,
                 fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -536,6 +538,7 @@ private fun TvStartedCard(
                         fontSize = 15.sp,
                         lineHeight = 18.sp,
                         fontWeight = FontWeight.SemiBold,
+                        minLines = 2,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )

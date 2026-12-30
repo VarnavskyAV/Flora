@@ -12,9 +12,7 @@
     <string name="profile_nickname_error">Никнейм — от 2 до 24 символов, без управляющих символов</string>
     <string name="profile_nickname_saved">Никнейм обновлён</string>
     <string name="profile_registered">С нами с %1$s</string>
-    <string name="profile_avatar_description">Аватар профиля. Выбор фото появится позже</string>
-    <string name="profile_avatar_edit_description">Изменить аватар. Скоро</string>
-    <string name="profile_avatar_soon">Выбор фото из галереи появится в одном из следующих обновлений</string>
+    <string name="profile_avatar_description">Аватар профиля</string>
     <string name="profile_edit_nickname_description">Редактировать никнейм</string>
     <string name="profile_loading">Загружаем профиль…</string>
     <string name="profile_unknown">Гость</string>
@@ -89,8 +87,6 @@
     <string name="profile_watched_movies">Просмотрено</string>
     <string name="profile_watch_time">Время просмотра</string>
     <string name="profile_streak">Серия дней</string>
-    <string name="profile_top_genres">Любимые жанры</string>
-    <string name="profile_genres_empty">Добавьте фильмы в избранное — жанры появятся здесь.</string>
     <string name="profile_watched_value">%1$d</string>
     <string name="profile_streak_zero">0 дней</string>
     <string name="profile_watch_time_note">По сохранённым точкам просмотра</string>
@@ -185,16 +181,6 @@
     <string name="profile_import_preview_replace_desc">Удалит текущие данные профиля и восстановит состояние из файла.</string>
     <string name="profile_import_confirm">Импортировать</string>
 
-    <!-- Скоро -->
-    <string name="profile_soon">Скоро</string>
-    <string name="profile_upcoming_title">Аккаунт и синхронизация</string>
-    <string name="profile_upcoming_account">Аккаунт</string>
-    <string name="profile_upcoming_account_desc">Вход и перенос профиля между устройствами</string>
-    <string name="profile_upcoming_subscription">Подписка</string>
-    <string name="profile_upcoming_subscription_desc">Тарифы и дополнительные возможности Flora</string>
-    <string name="profile_upcoming_sync">Синхронизация</string>
-    <string name="profile_upcoming_sync_desc">Резервное копирование и обновление данных</string>
-
     <!-- Приватность -->
     <string name="privacy_title">Что хранится локально</string>
     <string name="privacy_intro">Flora хранит данные профиля только на этом устройстве. Они не отправляются на сервер и не синхронизируются с другими устройствами.</string>
@@ -218,8 +204,6 @@
     <string name="privacy_export_body">JSON-файл создаётся только по вашей команде и сохраняется туда, куда вы его отправите. В файле есть версия схемы и контрольная сумма.</string>
     <string name="privacy_control_title">Ваш контроль</string>
     <string name="privacy_control_body">Очистить историю или удалить все данные можно в разделе «Профиль». Удаление необратимо.</string>
-    <string name="privacy_future_title">Что дальше</string>
-    <string name="privacy_future_body">Аккаунт, подписка и синхронизация пока недоступны. Когда они появятся, синхронизация будет явной: вы сами решите, включать ли её.</string>
     <string name="privacy_footer">Данные не уходят на сервер.</string>
 
     <!-- Профиль на ТВ -->
@@ -252,4 +236,30 @@
     <string name="tv_profile_export_fallback_failed">Не удалось сохранить копию в память устройства.</string>
     <string name="tv_profile_import_no_file">Копия не найдена. Скопируйте flora-profile-*.json в папку Documents приложения и повторите импорт.</string>
     <string name="tv_profile_import_desc">Выбрать файл или последнюю копию из памяти приложения</string>
+
+    <!-- О приложении -->
+    <string name="about_title">О приложении</string>
+    <string name="about_eyebrow">FLORA</string>
+    <string name="about_version">Версия %1$s (%2$d)</string>
+    <string name="about_tagline">Кино и сериалы в вашем ритме</string>
+    <string name="about_description">Flora помогает находить фильмы и сериалы, смотреть их в удобном плеере и сохранять личную историю просмотров.</string>
+    <string name="about_features_title">Возможности</string>
+    <string name="about_feature_search_title">Каталог и поиск</string>
+    <string name="about_feature_search_desc">Подборки, фильтры и поиск по названию.</string>
+    <string name="about_feature_player_title">Плеер</string>
+    <string name="about_feature_player_desc">Выбор источника, озвучки, сезона и серии.</string>
+    <string name="about_feature_history_title">История и продолжение</string>
+    <string name="about_feature_history_desc">Продолжайте с последней позиции на телефоне и ТВ.</string>
+    <string name="about_feature_profile_title">Профиль и статистика</string>
+    <string name="about_feature_profile_desc">Активность, стрик и избранное в одном месте.</string>
+    <string name="about_feature_appearance_title">Оформление</string>
+    <string name="about_feature_appearance_desc">Светлая, тёмная и собственная цветовая тема.</string>
+    <string name="about_technologies_title">Технологии</string>
+    <string name="about_tech_kotlin">Kotlin</string>
+    <string name="about_tech_compose">Jetpack Compose</string>
+    <string name="about_tech_room">Room</string>
+    <string name="about_tech_media3">Media3 ExoPlayer</string>
+    <string name="about_privacy_note">Профиль и история хранятся локально на устройстве.</string>
+    <string name="about_check_updates">Проверить обновления</string>
+    <string name="about_copyright">© %1$d Flora</string>
 </resources>

@@ -58,7 +58,6 @@ fun PrivacyScreen(onBack: () -> Unit) {
         R.string.privacy_theme_title to R.string.privacy_theme_body,
         R.string.privacy_export_title to R.string.privacy_export_body,
         R.string.privacy_control_title to R.string.privacy_control_body,
-        R.string.privacy_future_title to R.string.privacy_future_body,
     )
 
     Box(
