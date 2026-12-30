@@ -16,4 +16,4 @@
 
 # Gson-модели резервной копии профиля читаются рефлексией.
 # @Keep уже стоит на DTO; правило страхует имена полей от переименования R8.
--keep class com.alaka_ala.flora.data.local.profile.backup.** { *; }
+-keep class com.alaka_ala.flora.data.profile.local.backup.** { *; }

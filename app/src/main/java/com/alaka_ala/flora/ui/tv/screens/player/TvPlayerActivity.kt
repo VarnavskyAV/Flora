@@ -23,16 +23,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
 import com.alaka_ala.flora.FloraApplication
-import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
+import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.domain.player.PlayerSourceId
-import com.alaka_ala.flora.domain.playback.PlaybackResume
-import com.alaka_ala.flora.ui.player.PlayerLaunch
-import com.alaka_ala.flora.ui.player.PlayerViewModel
-import com.alaka_ala.flora.ui.player.PlayerViewModelFactory
-import com.alaka_ala.flora.ui.player.model.TypeContent
-import com.alaka_ala.flora.ui.theme.FloraTheme
-import com.alaka_ala.flora.ui.theme.PlayerStyleConfig
-import com.alaka_ala.flora.ui.theme.ThemeViewModel
+import com.alaka_ala.flora.domain.profile.playback.PlaybackResume
+import com.alaka_ala.flora.ui.common.player.PlayerLaunch
+import com.alaka_ala.flora.ui.viewmodel.player.PlayerViewModel
+import com.alaka_ala.flora.ui.viewmodel.player.PlayerViewModelFactory
+import com.alaka_ala.flora.ui.common.player.model.TypeContent
+import com.alaka_ala.flora.ui.common.theme.FloraTheme
+import com.alaka_ala.flora.ui.common.theme.PlayerStyleConfig
+import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
 
 /**
  * Плеер для ТВ. Вся логика данных и воспроизведения — в общей [PlayerViewModel],

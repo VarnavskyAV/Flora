@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.ImageItems
-import com.alaka_ala.flora.domain.viewmodels.details.SectionState
-import com.alaka_ala.flora.domain.viewmodels.images.ImagesViewModel
+import com.alaka_ala.flora.ui.viewmodel.details.SectionState
+import com.alaka_ala.flora.ui.viewmodel.images.ImagesViewModel
 
 @Composable
 fun TvImagesScreen(

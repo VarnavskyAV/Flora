@@ -61,7 +61,7 @@ import coil.compose.AsyncImage
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.profile.model.FavoriteItem
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
-import com.alaka_ala.flora.domain.viewmodels.profile.ProfileUiState
+import com.alaka_ala.flora.ui.viewmodel.profile.ProfileUiState
 import com.alaka_ala.flora.ui.phone.screens.profile.formatDuration
 import kotlin.math.roundToInt
 

@@ -10,7 +10,7 @@ const val LOCAL_USER_ID = "local-default"
 const val PROFILE_SCHEMA_VERSION = 1
 
 /** Версия формата JSON-экспорта. */
-const val EXPORT_SCHEMA_VERSION = 1
+const val EXPORT_SCHEMA_VERSION = 2
 
 const val EXPORT_FORMAT = "flora.profile"
 

@@ -103,10 +103,10 @@ import com.alaka_ala.flora.domain.profile.model.StatsPeriod
 import com.alaka_ala.flora.domain.profile.model.UserProfile
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
 import com.alaka_ala.flora.domain.profile.transfer.BackupLanSendState
-import com.alaka_ala.flora.domain.viewmodels.profile.ProfileEvent
-import com.alaka_ala.flora.domain.viewmodels.profile.ProfileMessage
-import com.alaka_ala.flora.domain.viewmodels.profile.ProfileUiState
-import com.alaka_ala.flora.domain.viewmodels.profile.ProfileViewModel
+import com.alaka_ala.flora.ui.viewmodel.profile.ProfileEvent
+import com.alaka_ala.flora.ui.viewmodel.profile.ProfileMessage
+import com.alaka_ala.flora.ui.viewmodel.profile.ProfileUiState
+import com.alaka_ala.flora.ui.viewmodel.profile.ProfileViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.phone.screens.player.PlayerActivity
 import java.io.ByteArrayOutputStream

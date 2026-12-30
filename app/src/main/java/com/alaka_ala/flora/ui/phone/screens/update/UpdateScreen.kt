@@ -46,15 +46,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alaka_ala.flora.data.update.InstalledVersionInfo
-import com.alaka_ala.flora.data.update.UpdateInfo
-import com.alaka_ala.flora.domain.update.RetryAction
-import com.alaka_ala.flora.domain.update.UpdateUiState
-import com.alaka_ala.flora.domain.update.UpdateViewModel
-import com.alaka_ala.flora.ui.update.DownloadProgressBlock
-import com.alaka_ala.flora.ui.update.UpdateActionButton
-import com.alaka_ala.flora.ui.update.VersionTransitionRow
-import com.alaka_ala.flora.ui.update.formatUpdateBytes
+import com.alaka_ala.flora.data.network.update.InstalledVersionInfo
+import com.alaka_ala.flora.data.network.update.UpdateInfo
+import com.alaka_ala.flora.ui.viewmodel.update.RetryAction
+import com.alaka_ala.flora.ui.viewmodel.update.UpdateUiState
+import com.alaka_ala.flora.ui.viewmodel.update.UpdateViewModel
+import com.alaka_ala.flora.ui.common.update.DownloadProgressBlock
+import com.alaka_ala.flora.ui.common.update.UpdateActionButton
+import com.alaka_ala.flora.ui.common.update.VersionTransitionRow
+import com.alaka_ala.flora.ui.common.update.formatUpdateBytes
 
 /**
  * Экран обновления для смартфона. Открывается из профиля («Проверить

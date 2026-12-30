@@ -60,16 +60,16 @@ import coil.size.Scale
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
-import com.alaka_ala.flora.domain.playback.PlaybackProgress
-import com.alaka_ala.flora.domain.viewmodels.main.HomeSection
-import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
-import com.alaka_ala.flora.domain.viewmodels.main.UiState
+import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
+import com.alaka_ala.flora.ui.viewmodel.main.HomeSection
+import com.alaka_ala.flora.ui.viewmodel.main.MainViewModel
+import com.alaka_ala.flora.ui.viewmodel.main.UiState
 import com.alaka_ala.flora.ui.common.homeGreeting
 import com.alaka_ala.flora.ui.common.movieMetaLine
 import com.alaka_ala.flora.ui.common.resumeLabel
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.phone.screens.player.PlayerActivity
-import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.common.theme.LocalExtendedColors
 
 // Чуть крупнее прежних — постеры стали главным визуальным акцентом главной.
 private val CardWidth = 128.dp

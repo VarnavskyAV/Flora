@@ -1,6 +1,6 @@
 package com.alaka_ala.flora.ui.common
 
-import com.alaka_ala.flora.domain.playback.PlaybackProgress
+import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
 import java.util.Locale
 
 /** Подпись точки просмотра для компактных кнопок «Продолжить». */

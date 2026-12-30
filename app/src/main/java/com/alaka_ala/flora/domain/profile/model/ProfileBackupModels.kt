@@ -43,6 +43,11 @@ data class ImportPreview(
     val historyToUpdate: Int,
     val sessionsToAdd: Int,
     val eventsToAdd: Int,
+    val searchQueriesCount: Int = 0,
+    val searchQueriesToAdd: Int = 0,
+    val appearanceIncluded: Boolean = false,
+    val onboardingIncluded: Boolean = false,
+    val updatePreferencesIncluded: Boolean = false,
 )
 
 data class ImportSummary(
@@ -52,7 +57,10 @@ data class ImportSummary(
     val sessionsApplied: Int,
     val eventsApplied: Int,
     val resumePointsApplied: Int,
+    val searchQueriesApplied: Int = 0,
+    val preferencesApplied: Int = 0,
 ) {
     val totalApplied: Int
-        get() = favoritesApplied + historyApplied + sessionsApplied + eventsApplied + resumePointsApplied
+        get() = favoritesApplied + historyApplied + sessionsApplied + eventsApplied +
+            resumePointsApplied + searchQueriesApplied + preferencesApplied
 }

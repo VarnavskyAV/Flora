@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.tv.screens.main
+package com.alaka_ala.flora.ui.tv.screens.details
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -68,10 +68,10 @@ import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
-import com.alaka_ala.flora.domain.playback.PlaybackProgress
-import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
-import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
-import com.alaka_ala.flora.domain.viewmodels.details.SectionState
+import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
+import com.alaka_ala.flora.ui.viewmodel.details.DetailsUiState
+import com.alaka_ala.flora.ui.viewmodel.details.MovieDetailsViewModel
+import com.alaka_ala.flora.ui.viewmodel.details.SectionState
 import com.alaka_ala.flora.ui.common.StripMovie
 import com.alaka_ala.flora.ui.common.ResumeProgress
 import com.alaka_ala.flora.ui.common.TvFactsSection
@@ -79,7 +79,7 @@ import com.alaka_ala.flora.ui.common.TvMovieStrip
 import com.alaka_ala.flora.ui.common.movieMetaLine
 import com.alaka_ala.flora.ui.common.resumeLabel
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.common.theme.LocalExtendedColors
 import com.alaka_ala.flora.ui.tv.screens.player.TvPlayerActivity
 import kotlinx.coroutines.delay
 

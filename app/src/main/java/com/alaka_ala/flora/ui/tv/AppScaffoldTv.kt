@@ -48,11 +48,11 @@ import androidx.tv.material3.Surface
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.di.ProfileEnvironment
-import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
-import com.alaka_ala.flora.domain.update.UpdateViewModel
+import com.alaka_ala.flora.ui.viewmodel.main.MainViewModel
+import com.alaka_ala.flora.ui.viewmodel.update.UpdateViewModel
 import com.alaka_ala.flora.ui.navigation.AppNavGraph
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.ThemeViewModel
+import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 

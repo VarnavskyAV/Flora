@@ -1,4 +1,4 @@
-package com.alaka_ala.flora.ui.phone.screens.theme
+package com.alaka_ala.flora.ui.phone.screens.profile.menu
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -76,13 +76,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.ColorPickerDialog
-import com.alaka_ala.flora.ui.theme.ThemeConfig
-import com.alaka_ala.flora.ui.theme.ThemeMode
-import com.alaka_ala.flora.ui.theme.ThemePrimaryPresets
-import com.alaka_ala.flora.ui.theme.ThemeSecondaryPresets
-import com.alaka_ala.flora.ui.theme.ThemeViewModel
-import com.alaka_ala.flora.ui.theme.backgroundPresetsFor
+import com.alaka_ala.flora.ui.common.theme.ColorPickerDialog
+import com.alaka_ala.flora.ui.common.theme.ThemeConfig
+import com.alaka_ala.flora.ui.common.theme.ThemeMode
+import com.alaka_ala.flora.ui.common.theme.ThemePrimaryPresets
+import com.alaka_ala.flora.ui.common.theme.ThemeSecondaryPresets
+import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
+import com.alaka_ala.flora.ui.common.theme.backgroundPresetsFor
 import java.util.Locale
 
 /**

@@ -72,13 +72,13 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
-import com.alaka_ala.flora.ui.theme.ThemeConfig
-import com.alaka_ala.flora.ui.theme.ThemeMode
-import com.alaka_ala.flora.ui.theme.ThemePrimaryPresets
-import com.alaka_ala.flora.ui.theme.ThemeSecondaryPresets
-import com.alaka_ala.flora.ui.theme.ThemeViewModel
-import com.alaka_ala.flora.ui.theme.TvColorPickerDialog
-import com.alaka_ala.flora.ui.theme.backgroundPresetsFor
+import com.alaka_ala.flora.ui.common.theme.ThemeConfig
+import com.alaka_ala.flora.ui.common.theme.ThemeMode
+import com.alaka_ala.flora.ui.common.theme.ThemePrimaryPresets
+import com.alaka_ala.flora.ui.common.theme.ThemeSecondaryPresets
+import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
+import com.alaka_ala.flora.ui.common.theme.TvColorPickerDialog
+import com.alaka_ala.flora.ui.common.theme.backgroundPresetsFor
 import java.util.Locale
 
 /**

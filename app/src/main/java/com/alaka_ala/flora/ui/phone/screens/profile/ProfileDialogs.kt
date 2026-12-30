@@ -132,6 +132,20 @@ fun ImportPreviewDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
+                Text(
+                    text = if (preview.appearanceIncluded) {
+                        resources.getString(
+                            R.string.profile_import_preview_personalization,
+                            preview.searchQueriesCount,
+                        )
+                    } else {
+                        resources.getString(
+                            R.string.profile_import_preview_personalization_missing
+                        )
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
                 Spacer(Modifier.height(10.dp))
                 ImportStrategyOption(
                     selected = strategy == ImportStrategy.MERGE,
@@ -154,6 +168,17 @@ fun ImportPreviewDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
+                    if (preview.appearanceIncluded) {
+                        Text(
+                            text = resources.getString(
+                                R.string.profile_import_preview_merge_search_stats,
+                                preview.searchQueriesToAdd,
+                            ),
+                            modifier = Modifier.padding(start = 40.dp, bottom = 4.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
                 }
                 ImportStrategyOption(
                     selected = strategy == ImportStrategy.REPLACE,

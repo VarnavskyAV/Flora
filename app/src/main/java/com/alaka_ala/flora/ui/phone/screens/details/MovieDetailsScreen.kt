@@ -57,10 +57,10 @@ import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
-import com.alaka_ala.flora.domain.playback.PlaybackProgress
-import com.alaka_ala.flora.domain.viewmodels.details.DetailsUiState
-import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
-import com.alaka_ala.flora.domain.viewmodels.details.SectionState
+import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
+import com.alaka_ala.flora.ui.viewmodel.details.DetailsUiState
+import com.alaka_ala.flora.ui.viewmodel.details.MovieDetailsViewModel
+import com.alaka_ala.flora.ui.viewmodel.details.SectionState
 import com.alaka_ala.flora.ui.common.FactsSection
 import com.alaka_ala.flora.ui.common.MovieStrip
 import com.alaka_ala.flora.ui.common.ResumeProgress
@@ -69,7 +69,7 @@ import com.alaka_ala.flora.ui.common.movieMetaLine
 import com.alaka_ala.flora.ui.common.resumeLabel
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.phone.screens.player.PlayerActivity
-import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.common.theme.LocalExtendedColors
 
 @Composable
 fun MovieDetailsScreen(

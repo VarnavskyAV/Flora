@@ -55,14 +55,14 @@ import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.enums.OrderParam
 import com.alaka_ala.flora.data.network.kinopoisk.enums.TypeParam
 import com.alaka_ala.flora.data.network.kinopoisk.models.FilteredFilmItem
-import com.alaka_ala.flora.domain.viewmodels.search.FilterState
-import com.alaka_ala.flora.domain.viewmodels.search.MAX_YEAR
-import com.alaka_ala.flora.domain.viewmodels.search.MIN_YEAR
-import com.alaka_ala.flora.domain.viewmodels.search.SearchUiState
-import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModel
+import com.alaka_ala.flora.ui.viewmodel.search.FilterState
+import com.alaka_ala.flora.ui.viewmodel.search.MAX_YEAR
+import com.alaka_ala.flora.ui.viewmodel.search.MIN_YEAR
+import com.alaka_ala.flora.ui.viewmodel.search.SearchUiState
+import com.alaka_ala.flora.ui.viewmodel.search.SearchViewModel
 import com.alaka_ala.flora.ui.common.NumberInput
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.common.theme.LocalExtendedColors
 
 @Composable
 fun TvSearchScreen(

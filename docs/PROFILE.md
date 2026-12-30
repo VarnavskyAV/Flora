@@ -11,9 +11,13 @@ Compose UI
   -> ProfileViewModel (StateFlow<ProfileUiState> + Channel<ProfileEvent>)
       -> ProfileRepository / FavoritesRepository / HistoryRepository
          ActivityRepository / SettingsRepository   (интерфейсы в domain/profile)
-          -> ProfileStore (абстракция источника)
+          SearchHistoryRepository / AppearanceRepository
+          OnboardingRepository / UpdatePreferencesRepository
+          -> ProfileStore + ProfilePreferencesStore (абстракция источника)
              -> Room DAO (user_profiles, favorite_items, watch_history,
-                          app_sessions, activity_events, profile_settings)
+                          app_sessions, activity_events, profile_settings,
+                          search_history, profile_appearance, profile_onboarding,
+                          profile_update_preferences)
 ```
 
 `ProfileEnvironment` (`app/src/main/java/com/alaka_ala/flora/di/`) — ручной
@@ -21,13 +25,15 @@ DI-контейнер. UI и ViewModel не создают Room-объекты. 
 sync, достаточно реализовать те же интерфейсы поверх remote-источника и
 подменить реализации в `ProfileEnvironment`; экран и его ViewModel не меняются.
 
-`FloraApplication` создаёт окружение и подписывает `AppSessionTracker` на
+`ThemeViewModel`, `UpdateViewModel`, поиск и экран разрешений получают эти же
+репозитории из `ProfileEnvironment`, поэтому не читают DataStore в обход
+профиля. `FloraApplication` создаёт окружение и подписывает `AppSessionTracker` на
 `ProcessLifecycleOwner`. Трекер считает только foreground-время процесса:
 переход между Activity внутри приложения сессию не разрывает, уход в фон —
 завершает. Каждые 10 секунд длительность активной сессии фиксируется в БД,
 поэтому поток статистики обновляет UI.
 
-## Схема БД (Room, версия 4)
+## Схема БД (Room, версия 5)
 
 Все пользовательские строки содержат `userId`; сейчас используется
 `local-default`. Это позволяет позже добавить несколько аккаунтов и
@@ -41,6 +47,10 @@ sync, достаточно реализовать те же интерфейсы
 | `app_sessions` | `(userId, sessionId)` | `startedAt`, `endedAt`, `durationSeconds` |
 | `activity_events` | `eventId` | `userId`, `type`, `timestamp`, `metadataJson` |
 | `profile_settings` | `userId` | `theme`, `language`, `autoDeleteHistoryDays`, `updatedAt` |
+| `search_history` | `(userId, normalizedQuery)` | `query`, `lastUsedAt` |
+| `profile_appearance` | `userId` | `themeMode`, `primaryArgb`, `secondaryArgb`, `backgroundArgb`, `navSameAsBackground`, `playerControlStyle`, три необязательных цвета плеера, `updatedAt` |
+| `profile_onboarding` | `userId` | `permissionsOnboardingShown`, `updatedAt` |
+| `profile_update_preferences` | `userId` | `dismissedVersionCode`, `updatedAt` |
 
 Индексы есть по `userId`, а у сессий и событий — по времени. `type` хранится
 как `movie`/`series`, `status` — как `started`/`completed`. Удаление из
@@ -58,6 +68,14 @@ merge не воскрешает удалённые записи. Полный wi
 поэтому «Продолжить» для них больше не показывается. Сериалы не затрагиваются:
 они закрываются только после последней серии.
 
+Миграция `4 -> 5` переносит в Room прежние DataStore-файлы: историю поиска,
+тему и стиль плеера, факт показа онбординга и отложенную версию обновления.
+Старые ключи читаются один раз, после чего приложение пользуется только
+таблицами профиля. Время изменения берётся из времени файла DataStore, а
+порядок поисковых запросов сохраняется. После успешного открытия базы версии 5
+`LegacyProfileDataCleanup` удаляет прежние DataStore-файлы, чтобы после wipe
+на диске не оставалось старых запросов и настроек.
+
 ## Репозитории
 
 Интерфейсы: `app/src/main/java/com/alaka_ala/flora/domain/profile/repository/ProfileRepositories.kt`.
@@ -74,6 +92,16 @@ merge не воскрешает удалённые записи. Полный wi
   `startSession`, `endSession`, `touchSession`, `recordEvent`.
 * `SettingsRepository`: `observeSettings`, `getSettings`, `setTheme`,
   `setLanguage`, `setAutoDeleteHistoryDays`, `pruneExpiredHistory`.
+* `SearchHistoryRepository`: `observeHistory`, `add`, `remove`, `clear`.
+  Нормализует запрос, хранит до 10 последних и объединяет их по нормализованному
+  тексту.
+* `AppearanceRepository`: `observeAppearance`, `getAppearance`,
+  `updateAppearance`. Тема, цвета, фон навигации и стиль плеера хранятся как
+  беззнаковый ARGB и enum-имена.
+* `OnboardingRepository`: `shouldShowPermissionsOnboarding`,
+  `markPermissionsOnboardingShown`.
+* `UpdatePreferencesRepository`: `dismissedVersionCode`,
+  `setDismissedVersionCode`.
 
 Критические операции возвращают `ProfileOutcome<T>` с причиной
 `ProfileFailure` (невалидный JSON, неподдерживаемая версия, неверная
@@ -84,6 +112,12 @@ merge не воскрешает удалённые записи. Полный wi
 `HistoryRepository.recordPlayback`, поэтому главная, экран фильма, плеер и
 профиль используют одни и те же избранное/историю. `MovieDetailsViewModel`
 теперь пишет избранное в `FavoritesRepository`.
+
+Правило для новых пользовательских данных: хранить их в таблицах профиля
+(`ProfileStore` или `ProfilePreferencesStore`), отдавать в UI через репозиторий
+из `ProfileEnvironment` и добавлять в `ProfileBackupSnapshot`/`ProfileBackupData`.
+Отдельные DataStore/SharedPreferences для функций приложения больше не
+используются: иначе данные снова выпадут из экспорта, LAN и полного wipe.
 
 ## Экран
 
@@ -110,9 +144,9 @@ merge не воскрешает удалённые записи. Полный wi
    обновления. Блоки будущих функций и «Скоро» в профиле отсутствуют.
 
 Отдельный экран `PrivacyScreen` объясняет, что хранится локально. Тема,
-акцентные цвета и стиль плеера остаются в существующих `ThemePrefs` и явно
-обозначены как не входящие в экспорт профиля. История поиска хранится в
-`SearchHistoryPrefs`, не экспортируется и очищается при полном wipe.
+акцентные цвета, стиль плеера, история поиска, онбординг и отложенные
+обновления входят в профиль: экспортируются, передаются по LAN, импортируются
+и очищаются при полном wipe.
 
 Все новые строки находятся в `res/values/strings.xml`; для графиков и
 иконок заданы `contentDescription`, переключатели имеют семантику
@@ -148,10 +182,11 @@ merge не воскрешает удалённые записи. Полный wi
 
 ## Экспорт и импорт
 
-Формат: `format = "flora.profile"`, `schemaVersion = 1`, `appVersion`,
+Формат: `format = "flora.profile"`, `schemaVersion = 2`, `appVersion`,
 `exportedAt`, `checksum = "sha256:..."` и `data`. В `data` входят профиль,
 избранное (включая мягко удалённые записи), история, сессии, события,
-настройки и технические точки продолжения плеера.
+настройки, технические точки продолжения плеера, история поиска, оформление
+и стиль плеера, состояние онбординга и настройки обновлений.
 
 Контрольная сумма считается по каноническому JSON: ключи объектов
 отсортированы, числа нормализованы, пробелы не влияют. При импорте сначала
@@ -161,10 +196,16 @@ merge не воскрешает удалённые записи. Полный wi
 * `MERGE` объединяет избранное по `addedAt`, историю по `lastWatchedAt`,
   сессии по времени последней активности, точки продолжения по `updatedAt`.
   Более свежие локальные записи не затираются. События объединяются по
-  стабильному `eventId`.
+  стабильному `eventId`. Поиск объединяется по нормализованному запросу и
+  более свежему `lastUsedAt`; оформление — по `updatedAt`; онбординг — по
+  логическому ИЛИ; отложенная версия обновления — по максимуму.
 * `REPLACE` удаляет данные профиля и восстанавливает снимок. Открытая
   foreground-сессия в файл попадает уже завершённой на момент экспорта, чтобы
   после импорта она не «шла» бесконечно.
+* Файлы `schemaVersion = 1` по-прежнему импортируются. В них нет персональных
+  разделов, поэтому `REPLACE` не трогает локальные поиск, оформление,
+  онбординг и настройки обновлений; `MERGE` их также не меняет. Для файлов
+  версии 2 персональные разделы обязательны и проходят такую же проверку.
 * Неверное слово подтверждения, повреждённый JSON, неподдерживаемая версия и
   несовпадение чексуммы возвращают типизированную ошибку и не меняют БД.
 
@@ -174,7 +215,9 @@ merge не воскрешает удалённые записи. Полный wi
 два действия: «Передать по локальной сети» и «Принять по локальной сети».
 Отдельный экран и второй ViewModel не понадобились: обмен встроен в
 `ProfileViewModel` и использует тот же `ProfileExport`, что и сохранение в
-файл.
+файл. Поскольку полный профиль теперь находится в одной Room-БД, снимок
+включает и поиск, и оформление, и служебные настройки без отдельных
+DataStore-обходов.
 
 ```text
 ProfileViewModel.requestLanSend()
@@ -257,7 +300,7 @@ Config не умеет разрешать диапазоны вроде `192.168
 
 ### Куда встраивать удалённый сервер
 
-LAN-транспорт изолирован в `data/network/backup/lan` и не меняет репозитории
+LAN-транспорт изолирован в `data/profile/network/lan` и не меняет репозитории
 профиля. Для удалённого копирования/синхронизации нужно добавить отдельную
 реализацию транспорта (например, `BackupRemoteManager`) и вызывать её из
 ViewModel/нового sync-use-case: снимок по-прежнему создаёт
@@ -268,7 +311,7 @@ ViewModel/нового sync-use-case: снимок по-прежнему соз�
 mDNS для удалённого сервера не предназначены.
 
 Основные файлы: `domain/profile/transfer/BackupLanModels.kt`,
-`data/network/backup/lan/*`, `ui/phone/screens/profile/LanBackupDialogs.kt`
+`data/profile/network/lan/*`, `ui/phone/screens/profile/LanBackupDialogs.kt`
 (диалоги общие для телефона и ТВ), `ProfileViewModel.kt`,
 `ProfileEnvironment.kt`.
 
@@ -286,28 +329,27 @@ mDNS для удалённого сервера не предназначены.
    экраном приватности и запасным файловым сценарием.
 9. ✅ Добавить передачу и приём резервной копии по локальной сети с одноразовым
    кодом, mDNS-поиском, ручным адресом и штатным предпросмотром импорта.
+10. ✅ Перенести историю поиска, оформление, стиль плеера, онбординг и
+    отложенные обновления в Room-профиль; включить их в общий снимок,
+    LAN-передачу, импорт и полный wipe (схема БД 5, формат экспорта 2).
 
 ## Проверка
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+.\gradlew.bat :app:assembleDebug :app:assembleRelease
 .\gradlew.bat :app:lintDebug
 ```
 
-Тесты: 22 JVM-теста, 0 падений. Lint: 0 ошибок. Проверены round-trip
-экспорт → replace-импорт → экспорт, merge, wipe, чексумма/версия/JSON,
-полуночное разбиение сессии, стрик, пауза в фоне, миграция реальной БД
-(3 закладки и 10 позиций прогресса), inline-редактирование, экспорт через
-файловый picker, предпросмотр импорта, long-press и «Продолжить» с
-восстановлением позиции. На Android TV 9 (720p) отдельно проверены пять
-пунктов бокового меню, фокус вкладок и карточек пультом, переключение периода
-графика, удаление из избранного и очистка прогресса кнопками, запуск
-«Продолжить» в ТВ-плеере, диалоги, экран приватности и экспорт/импорт через
-запасную папку Documents при отсутствии DocumentsUI.
+После рефакторинга проверены компиляция и сборка debug/release, установка
+debug APK на ТВ-эмулятор Android TV 9 и запуск без падений. На существующей
+базе версии 4 прошла миграция на версию 5: сохранились избранное, история,
+сессии, события, точки продолжения, тема и онбординг. Экспорт с ТВ-устройства
+содержит `schemaVersion = 2` и все разделы профиля.
 
-LAN-обмен автотестами не дополнялся: по договорённости тесты остаются за
-заказчиком. После интеграции LAN проверяется компиляцией и ручным сценарием
-на двух устройствах в одной сети (включая Android 17+ и отказ в разрешении).
+JVM- и инструментальные тесты по договорённости с заказчиком не добавлялись и
+не запускались; их написание и прогон остаются за заказчиком. LAN-обмен
+проверяется вручную на двух устройствах в одной сети (включая Android 17+ и
+отказ в разрешении).
 
 ## Куда расширять
 

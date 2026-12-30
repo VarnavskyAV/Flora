@@ -1,6 +1,6 @@
 package com.alaka_ala.flora.domain.profile.repository
 
-import com.alaka_ala.flora.domain.playback.PlaybackProgress
+import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
 import com.alaka_ala.flora.domain.profile.model.ActivityChart
 import com.alaka_ala.flora.domain.profile.model.ActivityStatistics
 import com.alaka_ala.flora.domain.profile.model.ChartPeriod
@@ -8,6 +8,7 @@ import com.alaka_ala.flora.domain.profile.model.FavoriteItem
 import com.alaka_ala.flora.domain.profile.model.ImportPreview
 import com.alaka_ala.flora.domain.profile.model.ImportStrategy
 import com.alaka_ala.flora.domain.profile.model.ImportSummary
+import com.alaka_ala.flora.domain.profile.model.ProfileAppearance
 import com.alaka_ala.flora.domain.profile.model.ProfileExport
 import com.alaka_ala.flora.domain.profile.model.ProfileOutcome
 import com.alaka_ala.flora.domain.profile.model.ProfileStorageInfo
@@ -109,4 +110,38 @@ interface SettingsRepository {
 
     /** Удаляет устаревшую историю и её технические точки возобновления. */
     suspend fun pruneExpiredHistory(): Int
+}
+
+interface SearchHistoryRepository {
+    fun observeHistory(): Flow<List<String>>
+
+    suspend fun add(query: String)
+
+    suspend fun remove(query: String)
+
+    suspend fun clear()
+}
+
+/**
+ * Оформление и стиль плеера теперь часть профиля. UI подписывается на
+ * [observeAppearance], а не читает отдельный DataStore.
+ */
+interface AppearanceRepository {
+    fun observeAppearance(): Flow<ProfileAppearance>
+
+    suspend fun getAppearance(): ProfileAppearance
+
+    suspend fun updateAppearance(appearance: ProfileAppearance): ProfileOutcome<ProfileAppearance>
+}
+
+interface OnboardingRepository {
+    val shouldShowPermissionsOnboarding: Flow<Boolean>
+
+    suspend fun markPermissionsOnboardingShown()
+}
+
+interface UpdatePreferencesRepository {
+    val dismissedVersionCode: Flow<Long>
+
+    suspend fun setDismissedVersionCode(versionCode: Long)
 }

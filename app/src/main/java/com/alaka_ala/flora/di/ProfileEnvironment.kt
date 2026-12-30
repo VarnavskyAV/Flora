@@ -2,22 +2,30 @@ package com.alaka_ala.flora.di
 
 import android.content.Context
 import com.alaka_ala.flora.BuildConfig
-import com.alaka_ala.flora.data.local.LocalDatabase
-import com.alaka_ala.flora.data.local.profile.ActivityRepositoryImpl
-import com.alaka_ala.flora.data.local.profile.AndroidProfileLog
-import com.alaka_ala.flora.data.local.profile.FavoritesRepositoryImpl
-import com.alaka_ala.flora.data.local.profile.HistoryRepositoryImpl
-import com.alaka_ala.flora.data.local.profile.ProfileRepositoryImpl
-import com.alaka_ala.flora.data.local.profile.RoomProfileStore
-import com.alaka_ala.flora.data.local.profile.SettingsRepositoryImpl
-import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
-import com.alaka_ala.flora.data.local.preferences.SearchHistoryPrefs
-import com.alaka_ala.flora.data.network.backup.lan.AndroidBackupLanManager
+import com.alaka_ala.flora.data.profile.local.LocalDatabase
+import com.alaka_ala.flora.data.profile.local.ActivityRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.AppearanceRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.AndroidProfileLog
+import com.alaka_ala.flora.data.profile.local.FavoritesRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.HistoryRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.OnboardingRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.ProfileRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.RoomProfilePreferencesStore
+import com.alaka_ala.flora.data.profile.local.RoomProfileStore
+import com.alaka_ala.flora.data.profile.local.SearchHistoryRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.SettingsRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.UpdatePreferencesRepositoryImpl
+import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
+import com.alaka_ala.flora.data.profile.network.lan.AndroidBackupLanManager
 import com.alaka_ala.flora.domain.profile.repository.ActivityRepository
+import com.alaka_ala.flora.domain.profile.repository.AppearanceRepository
 import com.alaka_ala.flora.domain.profile.repository.FavoritesRepository
 import com.alaka_ala.flora.domain.profile.repository.HistoryRepository
+import com.alaka_ala.flora.domain.profile.repository.OnboardingRepository
 import com.alaka_ala.flora.domain.profile.repository.ProfileRepository
+import com.alaka_ala.flora.domain.profile.repository.SearchHistoryRepository
 import com.alaka_ala.flora.domain.profile.repository.SettingsRepository
+import com.alaka_ala.flora.domain.profile.repository.UpdatePreferencesRepository
 import com.alaka_ala.flora.domain.profile.transfer.BackupLanManager
 import java.io.File
 
@@ -32,6 +40,10 @@ class ProfileEnvironment(
     val activityRepository: ActivityRepository,
     val settingsRepository: SettingsRepository,
     val playbackProgressRepository: PlaybackProgressRepository,
+    val searchHistoryRepository: SearchHistoryRepository,
+    val appearanceRepository: AppearanceRepository,
+    val onboardingRepository: OnboardingRepository,
+    val updatePreferencesRepository: UpdatePreferencesRepository,
     val backupLanManager: BackupLanManager,
 ) {
     companion object {
@@ -44,13 +56,12 @@ class ProfileEnvironment(
                 File(dbFile.path + "-shm"),
             )
             val store = RoomProfileStore(database) { files }
+            val preferencesStore = RoomProfilePreferencesStore(database)
             val profileRepository = ProfileRepositoryImpl(
                 store = store,
                 appVersion = BuildConfig.VERSION_NAME,
                 log = log,
-                wipeAdditionalUserData = {
-                    SearchHistoryPrefs(context.applicationContext).clear()
-                },
+                preferencesStore = preferencesStore,
             )
             val historyRepository = HistoryRepositoryImpl(store = store, log = log)
             val favoritesRepository = FavoritesRepositoryImpl(store = store, log = log)
@@ -60,6 +71,18 @@ class ProfileEnvironment(
                 dao = database.playbackProgressDao(),
                 onSaved = { progress -> historyRepository.recordPlayback(progress) },
             )
+            val searchHistoryRepository = SearchHistoryRepositoryImpl(
+                store = preferencesStore,
+                log = log,
+            )
+            val appearanceRepository = AppearanceRepositoryImpl(
+                store = preferencesStore,
+                log = log,
+            )
+            val onboardingRepository = OnboardingRepositoryImpl(store = preferencesStore)
+            val updatePreferencesRepository = UpdatePreferencesRepositoryImpl(
+                store = preferencesStore,
+            )
             val backupLanManager = AndroidBackupLanManager(context.applicationContext)
             return ProfileEnvironment(
                 profileRepository = profileRepository,
@@ -68,6 +91,10 @@ class ProfileEnvironment(
                 activityRepository = activityRepository,
                 settingsRepository = settingsRepository,
                 playbackProgressRepository = playbackProgressRepository,
+                searchHistoryRepository = searchHistoryRepository,
+                appearanceRepository = appearanceRepository,
+                onboardingRepository = onboardingRepository,
+                updatePreferencesRepository = updatePreferencesRepository,
                 backupLanManager = backupLanManager,
             )
         }

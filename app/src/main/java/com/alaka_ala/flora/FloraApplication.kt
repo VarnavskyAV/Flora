@@ -2,9 +2,9 @@ package com.alaka_ala.flora
 
 import android.app.Application
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.alaka_ala.flora.data.activity.AppSessionTracker
-import com.alaka_ala.flora.data.local.LocalDatabase
-import com.alaka_ala.flora.data.local.profile.AndroidProfileLog
+import com.alaka_ala.flora.data.profile.activity.AppSessionTracker
+import com.alaka_ala.flora.data.profile.local.LocalDatabase
+import com.alaka_ala.flora.data.profile.local.AndroidProfileLog
 import com.alaka_ala.flora.di.ProfileEnvironment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

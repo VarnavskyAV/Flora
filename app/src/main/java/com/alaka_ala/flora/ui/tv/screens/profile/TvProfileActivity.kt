@@ -53,7 +53,7 @@ import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.profile.model.ActivityBucket
 import com.alaka_ala.flora.domain.profile.model.ActivityChart
 import com.alaka_ala.flora.domain.profile.model.ChartPeriod
-import com.alaka_ala.flora.domain.viewmodels.profile.ProfileUiState
+import com.alaka_ala.flora.ui.viewmodel.profile.ProfileUiState
 import com.alaka_ala.flora.ui.phone.screens.profile.formatChartDate
 import com.alaka_ala.flora.ui.phone.screens.profile.formatChartMonth
 import com.alaka_ala.flora.ui.phone.screens.profile.formatDuration

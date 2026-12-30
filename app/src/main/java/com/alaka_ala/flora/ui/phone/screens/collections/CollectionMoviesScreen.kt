@@ -48,7 +48,7 @@ import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
-import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewModel
+import com.alaka_ala.flora.ui.viewmodel.collections.CollectionMoviesViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
 import kotlinx.coroutines.flow.distinctUntilChanged
 

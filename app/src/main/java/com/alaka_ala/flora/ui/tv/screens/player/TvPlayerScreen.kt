@@ -94,16 +94,16 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.alaka_ala.flora.domain.player.util.normalizeSubtitleName
-import com.alaka_ala.flora.ui.player.PlayerViewModel
-import com.alaka_ala.flora.ui.player.formatTime
-import com.alaka_ala.flora.ui.player.model.PlayerPanel
-import com.alaka_ala.flora.ui.player.model.PlayerSourceOption
-import com.alaka_ala.flora.ui.player.model.PlayerUiState
-import com.alaka_ala.flora.ui.player.model.SeasonInfo
-import com.alaka_ala.flora.ui.player.model.TypeContent
-import com.alaka_ala.flora.ui.theme.PlayerPalette
-import com.alaka_ala.flora.ui.theme.PlayerStyleConfig
-import com.alaka_ala.flora.ui.theme.resolvePlayerPalette
+import com.alaka_ala.flora.ui.viewmodel.player.PlayerViewModel
+import com.alaka_ala.flora.ui.common.player.formatTime
+import com.alaka_ala.flora.ui.common.player.model.PlayerPanel
+import com.alaka_ala.flora.ui.common.player.model.PlayerSourceOption
+import com.alaka_ala.flora.ui.common.player.model.PlayerUiState
+import com.alaka_ala.flora.ui.common.player.model.SeasonInfo
+import com.alaka_ala.flora.ui.common.player.model.TypeContent
+import com.alaka_ala.flora.ui.common.theme.PlayerPalette
+import com.alaka_ala.flora.ui.common.theme.PlayerStyleConfig
+import com.alaka_ala.flora.ui.common.theme.resolvePlayerPalette
 import kotlinx.coroutines.delay
 
 private const val CONTROLS_AUTO_HIDE_DELAY_MS = 4_000L

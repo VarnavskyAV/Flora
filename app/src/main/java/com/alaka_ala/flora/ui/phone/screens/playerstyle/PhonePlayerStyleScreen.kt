@@ -62,14 +62,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alaka_ala.flora.ui.theme.ColorPickerDialog
-import com.alaka_ala.flora.ui.theme.PlayerColorPresets
-import com.alaka_ala.flora.ui.theme.PlayerControlStyle
-import com.alaka_ala.flora.ui.theme.PlayerPalette
-import com.alaka_ala.flora.ui.theme.PlayerStyleConfig
-import com.alaka_ala.flora.ui.theme.ThemeConfig
-import com.alaka_ala.flora.ui.theme.ThemeViewModel
-import com.alaka_ala.flora.ui.theme.resolvePlayerPalette
+import com.alaka_ala.flora.ui.common.theme.ColorPickerDialog
+import com.alaka_ala.flora.ui.common.theme.PlayerColorPresets
+import com.alaka_ala.flora.ui.common.theme.PlayerControlStyle
+import com.alaka_ala.flora.ui.common.theme.PlayerPalette
+import com.alaka_ala.flora.ui.common.theme.PlayerStyleConfig
+import com.alaka_ala.flora.ui.common.theme.ThemeConfig
+import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
+import com.alaka_ala.flora.ui.common.theme.resolvePlayerPalette
 import java.util.Locale
 
 /**

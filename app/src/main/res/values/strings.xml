@@ -3,7 +3,7 @@
 
     <!-- Профиль: шапка и общие действия -->
     <string name="profile_title">Профиль</string>
-    <string name="profile_subtitle">Ваша активность, избранное и данные</string>
+    <string name="profile_subtitle">Ваша активность, избранное, поиск, оформление и данные</string>
     <string name="profile_edit_button">Редактировать профиль</string>
     <string name="profile_nickname_label">Никнейм</string>
     <string name="profile_nickname_hint">Как вас называть?</string>
@@ -103,7 +103,7 @@
     <string name="profile_privacy_row">Что хранится локально</string>
     <string name="profile_privacy_row_desc">Какие данные остаются на устройстве и почему</string>
     <string name="profile_export">Экспортировать профиль</string>
-    <string name="profile_export_desc">JSON-файл с версией схемы и контрольной суммой</string>
+    <string name="profile_export_desc">Полный профиль: история, поиск, оформление и контрольная сумма</string>
     <string name="profile_import">Импортировать профиль</string>
     <string name="profile_import_desc">Выбрать файл, проверить и объединить данные</string>
     <string name="profile_lan_send">Передать по локальной сети</string>
@@ -116,7 +116,7 @@
     <string name="profile_clear_history">Очистить историю просмотров</string>
     <string name="profile_clear_history_desc">Удалить прогресс и отметки о просмотре</string>
     <string name="profile_wipe">Удалить все данные профиля</string>
-    <string name="profile_wipe_desc">Безвозвратно очистить профиль, избранное, историю, поиск и статистику</string>
+    <string name="profile_wipe_desc">Удалить профиль, историю, поиск, оформление, стиль плеера и статистику</string>
     <string name="profile_storage_used">Локальные данные занимают ≈ %1$s</string>
     <string name="profile_storage_value">%1$s %2$s</string>
     <string name="profile_storage_bytes">Б</string>
@@ -159,7 +159,7 @@
     <string name="profile_clear_history_confirm">Очистить</string>
 
     <string name="profile_wipe_dialog_title">Удалить все данные профиля?</string>
-    <string name="profile_wipe_dialog_message">Будут безвозвратно удалены профиль, избранное, история просмотров, история поиска, сессии, события и настройки профиля. Это действие нельзя отменить.</string>
+    <string name="profile_wipe_dialog_message">Будут безвозвратно удалены профиль, избранное, история просмотров, история поиска, сессии, события, настройки, оформление и стиль плеера. Это действие нельзя отменить.</string>
     <string name="profile_wipe_dialog_continue">Продолжить</string>
     <string name="profile_wipe_second_title">Подтвердите удаление</string>
     <string name="profile_wipe_second_message">Введите слово УДАЛИТЬ заглавными буквами, чтобы окончательно удалить все локальные данные профиля.</string>
@@ -178,9 +178,12 @@
     <string name="profile_import_preview_schema">Версия формата: %1$d</string>
     <string name="profile_import_preview_favorites">Избранное: %1$d · История: %2$d · Сессии: %3$d</string>
     <string name="profile_import_preview_extra">События: %1$d · Точки продолжения: %2$d</string>
+    <string name="profile_import_preview_personalization">Поиск: %1$d запросов · Оформление, стиль плеера, первый запуск и настройки обновлений включены</string>
+    <string name="profile_import_preview_personalization_missing">Файл старого формата: поиск, оформление и служебные настройки не входят в него и останутся локальными при любом варианте импорта.</string>
     <string name="profile_import_preview_merge_title">Объединить</string>
     <string name="profile_import_preview_merge_desc">Добавит недостающее и не затрёт более свежие локальные данные.</string>
     <string name="profile_import_preview_merge_stats">Новых: избранное +%1$d, история +%2$d, сессии +%3$d, события +%4$d. Обновлений: избранное %5$d, история %6$d.</string>
+    <string name="profile_import_preview_merge_search_stats">Новых поисковых запросов: +%1$d. Более свежие оформление, стиль плеера и служебные настройки также обновятся.</string>
     <string name="profile_import_preview_replace_title">Заменить</string>
     <string name="profile_import_preview_replace_desc">Удалит текущие данные профиля и восстановит состояние из файла.</string>
     <string name="profile_import_confirm">Импортировать</string>
@@ -249,13 +252,13 @@
     <string name="privacy_events_title">События активности</string>
     <string name="privacy_events_body">Тип события, время и технические метаданные. Никнейм и поисковые запросы в события не записываются.</string>
     <string name="privacy_settings_title">Настройки</string>
-    <string name="privacy_settings_body">Тема, язык и срок автоудаления истории.</string>
+    <string name="privacy_settings_body">Срок автоудаления истории, язык и служебные настройки профиля. Входят в экспорт и импорт.</string>
     <string name="privacy_search_title">История поиска</string>
-    <string name="privacy_search_body">До десяти последних поисковых запросов. Она хранится отдельно от профиля, не попадает в экспорт и очищается в разделе «Поиск» или при удалении всех данных профиля.</string>
+    <string name="privacy_search_body">До десяти последних поисковых запросов. История поиска — часть профиля: входит в экспорт и LAN-передачу, импортируется и удаляется вместе с профилем.</string>
     <string name="privacy_theme_title">Оформление приложения</string>
-    <string name="privacy_theme_body">Тема, акцентные цвета и стиль плеера хранятся отдельно как настройки устройства. Они не входят в экспорт профиля и не удаляются при очистке профиля.</string>
+    <string name="privacy_theme_body">Тема, акцентные цвета, фоновый цвет и стиль плеера. Это часть профиля: настройки переносятся экспортом и по локальной сети, а при удалении профиля сбрасываются.</string>
     <string name="privacy_export_title">Экспорт</string>
-    <string name="privacy_export_body">JSON-файл создаётся только по вашей команде и сохраняется туда, куда вы его отправите, либо передаётся по локальной сети после ввода одноразового кода. В файле есть версия схемы и контрольная сумма.</string>
+    <string name="privacy_export_body">JSON-файл создаётся только по вашей команде и содержит весь профиль: избранное, историю и прогресс, поиск, сессии, события, настройки, оформление и стиль плеера. Его можно сохранить или передать по локальной сети. В файле есть версия схемы и контрольная сумма.</string>
     <string name="privacy_control_title">Ваш контроль</string>
     <string name="privacy_control_body">Очистить историю или удалить все данные можно в разделе «Профиль». Удаление необратимо.</string>
     <string name="privacy_footer">Данные не уходят на сервер.</string>

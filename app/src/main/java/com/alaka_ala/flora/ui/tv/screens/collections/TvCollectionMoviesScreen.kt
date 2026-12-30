@@ -35,9 +35,9 @@ import androidx.navigation.NavHostController
 import androidx.tv.material3.Button
 import coil.compose.AsyncImage
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
-import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewModel
+import com.alaka_ala.flora.ui.viewmodel.collections.CollectionMoviesViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
-import com.alaka_ala.flora.ui.theme.LocalExtendedColors
+import com.alaka_ala.flora.ui.common.theme.LocalExtendedColors
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable

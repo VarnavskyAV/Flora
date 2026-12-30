@@ -16,16 +16,16 @@ import androidx.navigation.compose.rememberNavController
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.utils.KinopoiskDatabase
 import com.alaka_ala.flora.di.ProfileEnvironment
-import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
-import com.alaka_ala.flora.domain.viewmodels.main.ViewModelFactory
-import com.alaka_ala.flora.domain.update.UpdateViewModel
+import com.alaka_ala.flora.ui.viewmodel.main.MainViewModel
+import com.alaka_ala.flora.ui.viewmodel.main.ViewModelFactory
+import com.alaka_ala.flora.ui.viewmodel.update.UpdateViewModel
 import com.alaka_ala.flora.ui.phone.AppScaffoldPhone
-import com.alaka_ala.flora.ui.permissions.PermissionOnboarding
-import com.alaka_ala.flora.ui.theme.FloraTheme
-import com.alaka_ala.flora.ui.theme.ThemeViewModel
+import com.alaka_ala.flora.ui.common.permissions.PermissionOnboarding
+import com.alaka_ala.flora.ui.common.theme.FloraTheme
+import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
 import com.alaka_ala.flora.ui.tv.AppScaffoldTv
-import com.alaka_ala.flora.ui.update.UpdateDialogHost
-import com.alaka_ala.flora.ui.utils.isAndroidTv
+import com.alaka_ala.flora.ui.common.update.UpdateDialogHost
+import com.alaka_ala.flora.ui.common.utils.isAndroidTv
 
 class MainActivity : ComponentActivity() {
     private val themeViewModel: ThemeViewModel by viewModels()
@@ -94,7 +94,10 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                PermissionOnboarding(isTv = isTv)
+                PermissionOnboarding(
+                    isTv = isTv,
+                    onboardingRepository = environment.onboardingRepository,
+                )
             }
         }
     }
