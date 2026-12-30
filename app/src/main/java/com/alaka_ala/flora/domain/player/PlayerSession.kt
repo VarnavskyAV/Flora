@@ -6,6 +6,8 @@ import com.alaka_ala.flora.domain.player.models.PlayerContent
 import com.alaka_ala.flora.domain.player.models.PlayerSnapshot
 import com.alaka_ala.flora.domain.player.models.Rendition
 import com.alaka_ala.flora.domain.player.models.SeasonEntry
+import kotlin.collections.getOrNull
+import kotlin.collections.indexOfFirst
 
 /**
  * Каталог плеера без UI и без ExoPlayer.

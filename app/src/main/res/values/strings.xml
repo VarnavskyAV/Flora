@@ -318,5 +318,5 @@
     <string name="about_tech_media3">Media3 ExoPlayer</string>
     <string name="about_privacy_note">Профиль и история хранятся локально на устройстве.</string>
     <string name="about_check_updates">Проверить обновления</string>
-    <string name="about_copyright">© %1$d Flora</string>
+    <string name="about_copyright" translatable="false">© %1$d Flora</string>
 </resources>
