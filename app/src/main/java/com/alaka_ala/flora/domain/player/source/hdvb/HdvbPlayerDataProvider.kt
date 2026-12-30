@@ -1,5 +1,7 @@
 package com.alaka_ala.flora.domain.player.source.hdvb
 
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import com.alaka_ala.flora.data.network.cdn.hdvb.RetrofitClientHdvb
 import com.alaka_ala.flora.data.network.cdn.hdvb.parser.models.HdvbResult
 import com.alaka_ala.flora.domain.player.PlayerDataProvider
@@ -12,6 +14,7 @@ import com.alaka_ala.flora.domain.player.models.StreamKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+@OptIn(UnstableApi::class)
 class HdvbPlayerDataProvider : PlayerDataProvider {
 
     override suspend fun fetch(movieId: String): PlayerContent = withContext(Dispatchers.IO) {

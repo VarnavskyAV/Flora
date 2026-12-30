@@ -18,8 +18,8 @@ android {
         applicationId = "com.alaka_ala.flora"
         minSdk = 28
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.3"
+        versionCode = 4
+        versionName = "1.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -95,6 +95,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8") // В дальнейшем удалить и заменить на свои иконки (библа весит 40+ Мб)
     // ViewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    // Process lifecycle: время в приложении считается только на переднем плане
+    implementation("androidx.lifecycle:lifecycle-process:2.11.1")
     // Navigation
     implementation("androidx.navigation:navigation-compose:2.8.5")
     // Room

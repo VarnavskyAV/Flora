@@ -11,6 +11,11 @@ import kotlinx.coroutines.flow.map
 class PlaybackProgressRepository(
     private val dao: PlaybackProgressDao,
     private val now: () -> Long = System::currentTimeMillis,
+    /**
+     * Необязательный приёмник сохранённой точки. Приложение передаёт сюда
+     * HistoryRepository, чтобы история просмотров и плеер обновлялись вместе.
+     */
+    private val onSaved: suspend (PlaybackProgress) -> Unit = {},
 ) {
     fun observeRecent(limit: Int = 10): Flow<List<PlaybackProgress>> =
         dao.observeRecent(limit).map { items -> items.map { it.toDomain() } }
@@ -24,12 +29,12 @@ class PlaybackProgressRepository(
     suspend fun save(progress: PlaybackProgress) {
         val timestamp = now()
         val current = dao.getById(progress.movieId)
-        dao.upsert(
-            progress.copy(
-                createdAt = current?.createdAt ?: timestamp,
-                updatedAt = timestamp,
-            ).toEntity()
+        val saved = progress.copy(
+            createdAt = current?.createdAt ?: timestamp,
+            updatedAt = timestamp,
         )
+        dao.upsert(saved.toEntity())
+        onSaved(saved)
     }
 
     suspend fun delete(movieId: String) = dao.delete(movieId)

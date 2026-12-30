@@ -10,10 +10,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.alaka_ala.flora.data.local.LocalDatabase
 import com.alaka_ala.flora.data.local.preferences.SearchHistoryPrefs
-import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
+import com.alaka_ala.flora.di.ProfileEnvironment
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModel
 import com.alaka_ala.flora.domain.viewmodels.bookmark.BookmarksViewModelFactory
 import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewModel
@@ -21,6 +20,8 @@ import com.alaka_ala.flora.domain.viewmodels.collections.CollectionMoviesViewMod
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModel
 import com.alaka_ala.flora.domain.viewmodels.details.MovieDetailsViewModelFactory
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
+import com.alaka_ala.flora.domain.viewmodels.profile.ProfileViewModel
+import com.alaka_ala.flora.domain.viewmodels.profile.ProfileViewModelFactory
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModel
 import com.alaka_ala.flora.domain.viewmodels.search.SearchViewModelFactory
 import com.alaka_ala.flora.domain.update.UpdateViewModel
@@ -30,6 +31,7 @@ import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
 import com.alaka_ala.flora.ui.phone.screens.details.MovieDetailsScreen
 import com.alaka_ala.flora.ui.phone.screens.playerstyle.PhonePlayerStyleScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.ProfileScreen
+import com.alaka_ala.flora.ui.phone.screens.profile.PrivacyScreen
 import com.alaka_ala.flora.ui.phone.screens.search.SearchScreen
 import com.alaka_ala.flora.ui.phone.screens.theme.ThemeSettingsScreen
 import com.alaka_ala.flora.ui.phone.screens.update.UpdateScreen
@@ -40,6 +42,8 @@ import com.alaka_ala.flora.ui.tv.screens.collections.TvCollectionMoviesScreen
 import com.alaka_ala.flora.ui.tv.screens.main.TvMovieDetailsScreen
 import com.alaka_ala.flora.ui.tv.screens.search.TvSearchScreen
 import com.alaka_ala.flora.ui.tv.screens.playerstyle.TvPlayerStyleScreen
+import com.alaka_ala.flora.ui.tv.screens.profile.TvPrivacyScreen
+import com.alaka_ala.flora.ui.tv.screens.profile.TvProfileScreen
 import com.alaka_ala.flora.ui.tv.screens.settings.TvSettingsScreen
 import com.alaka_ala.flora.ui.tv.screens.update.TvUpdateScreen
 
@@ -50,7 +54,8 @@ fun AppNavGraph(
     themeViewModel: ThemeViewModel,
     repository: KinopoiskRepository,
     updateViewModel: UpdateViewModel,
-    isTv: Boolean
+    isTv: Boolean,
+    profileEnvironment: ProfileEnvironment,
 ){
     NavHost(navController = navController, startDestination = Screen.Main.route) {
 
@@ -82,9 +87,8 @@ fun AppNavGraph(
         // ===== ЗАКЛАДКИ =====
         composable(Screen.Bookmark.route) {
             val context = LocalContext.current
-            val dao = remember { LocalDatabase.getInstance(context).bookmarkDao() }
             val bookmarksViewModel: BookmarksViewModel = viewModel(
-                factory = BookmarksViewModelFactory(dao)
+                factory = BookmarksViewModelFactory(profileEnvironment.favoritesRepository)
             )
             if (isTv) {
                 TvMovieBookmarkScreen(
@@ -107,15 +111,13 @@ fun AppNavGraph(
             val kinopoiskId = backStackEntry.arguments?.getInt("kinopoiskId") ?: 0
 
             val context = LocalContext.current
-            val dao = remember { LocalDatabase.getInstance(context).bookmarkDao() }
-            val progressRepository = remember {
-                PlaybackProgressRepository(
-                    LocalDatabase.getInstance(context).playbackProgressDao()
-                )
-            }
             val viewModel: MovieDetailsViewModel = viewModel(
                 factory = MovieDetailsViewModelFactory(
-                    repository, dao, progressRepository, movieId = kinopoiskId
+                    repository = repository,
+                    favoritesRepository = profileEnvironment.favoritesRepository,
+                    progressRepository = profileEnvironment.playbackProgressRepository,
+                    activityRepository = profileEnvironment.activityRepository,
+                    movieId = kinopoiskId,
                 )
             )
             if (isTv) {
@@ -144,7 +146,31 @@ fun AppNavGraph(
 
         // ===== ПРОФИЛЬ И СОПУТСТВУЮЩИЕ РАЗДЕЛЫ =====
 
-        composable(Screen.Profile.route) { ProfileScreen(navController) }
+        composable(Screen.Profile.route) {
+            val profileViewModel: ProfileViewModel = viewModel(
+                factory = ProfileViewModelFactory(
+                    profileRepository = profileEnvironment.profileRepository,
+                    favoritesRepository = profileEnvironment.favoritesRepository,
+                    historyRepository = profileEnvironment.historyRepository,
+                    activityRepository = profileEnvironment.activityRepository,
+                    settingsRepository = profileEnvironment.settingsRepository,
+                    playbackProgressRepository = profileEnvironment.playbackProgressRepository,
+                )
+            )
+            if (isTv) {
+                TvProfileScreen(navController = navController, viewModel = profileViewModel)
+            } else {
+                ProfileScreen(navController = navController, viewModel = profileViewModel)
+            }
+        }
+
+        composable(Screen.Privacy.route) {
+            if (isTv) {
+                TvPrivacyScreen(onBack = { navController.popBackStack() })
+            } else {
+                PrivacyScreen(onBack = { navController.popBackStack() })
+            }
+        }
 
         composable(Screen.ThemeSettings.route) {
             ThemeSettingsScreen(

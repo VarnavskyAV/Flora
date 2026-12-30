@@ -12,6 +12,9 @@ interface PlaybackProgressDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(progress: PlaybackProgressEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(progress: List<PlaybackProgressEntity>)
+
     @Query("SELECT * FROM playback_progress WHERE movieId = :movieId LIMIT 1")
     suspend fun getById(movieId: String): PlaybackProgressEntity?
 
@@ -27,4 +30,10 @@ interface PlaybackProgressDao {
 
     @Query("DELETE FROM playback_progress WHERE movieId = :movieId")
     suspend fun delete(movieId: String)
+
+    @Query("SELECT * FROM playback_progress ORDER BY updatedAt DESC")
+    suspend fun getAll(): List<PlaybackProgressEntity>
+
+    @Query("DELETE FROM playback_progress")
+    suspend fun clearAll()
 }

@@ -13,3 +13,7 @@
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
 
 -keep class com.alaka_ala.flora.data.network.cdn.** { *; }
+
+# Gson-модели резервной копии профиля читаются рефлексией.
+# @Keep уже стоит на DTO; правило страхует имена полей от переименования R8.
+-keep class com.alaka_ala.flora.data.local.profile.backup.** { *; }

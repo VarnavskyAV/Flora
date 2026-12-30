@@ -58,6 +58,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
+import com.alaka_ala.flora.di.ProfileEnvironment
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.navigation.AppNavGraph
@@ -73,7 +74,8 @@ fun AppScaffoldPhone(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     repository: KinopoiskRepository,
-    updateViewModel: UpdateViewModel
+    updateViewModel: UpdateViewModel,
+    profileEnvironment: ProfileEnvironment,
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
@@ -89,7 +91,8 @@ fun AppScaffoldPhone(
                 themeViewModel = themeViewModel,
                 repository = repository,
                 updateViewModel = updateViewModel,
-                isTv = false
+                isTv = false,
+                profileEnvironment = profileEnvironment,
             )
 
             BottomBarHost(
@@ -138,6 +141,7 @@ private fun BottomBarHost(
             && currentRoute != Screen.About.route
             && currentRoute != Screen.Settings.route
             && currentRoute != Screen.ProfileMore.route
+            && currentRoute != Screen.Privacy.route
             && currentRoute != Screen.Update.route
 
     val density = LocalDensity.current

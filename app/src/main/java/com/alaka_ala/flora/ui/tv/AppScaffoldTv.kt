@@ -47,6 +47,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
+import com.alaka_ala.flora.di.ProfileEnvironment
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.update.UpdateViewModel
 import com.alaka_ala.flora.ui.navigation.AppNavGraph
@@ -61,7 +62,8 @@ fun AppScaffoldTv(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     repository: KinopoiskRepository,
-    updateViewModel: UpdateViewModel
+    updateViewModel: UpdateViewModel,
+    profileEnvironment: ProfileEnvironment,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -85,19 +87,23 @@ fun AppScaffoldTv(
             && currentRoute != Screen.Settings.route
             && currentRoute != Screen.PlayerStyle.route
             && currentRoute != Screen.Update.route
+            && currentRoute != Screen.Privacy.route
 
     val navItems = listOf(
         Triple(Screen.Main, "Главная", ImageVector.vectorResource(R.drawable.home_menu)),
         Triple(Screen.Search, "Поиск", ImageVector.vectorResource(R.drawable.search_menu)),
         Triple(Screen.Bookmark, "Закладки", ImageVector.vectorResource(R.drawable.favorite_menu)),
+        Triple(Screen.Profile, "Профиль", ImageVector.vectorResource(R.drawable.account_menu)),
         Triple(Screen.Settings, "Настройки", ImageVector.vectorResource(R.drawable.settings_menu))
     )
 
-    val focusRequesters = remember { List(4) { FocusRequester() } }
+    val focusRequesters = remember { List(navItems.size) { FocusRequester() } }
     val railShape = RoundedCornerShape(28.dp)
 
     LaunchedEffect(currentRoute, showNavigation) {
-        if (showNavigation) {
+        // На профиле начальный фокус ставит сам экран (на первую вкладку),
+        // чтобы с пульта сразу можно было перейти к содержимому.
+        if (showNavigation && currentRoute != Screen.Profile.route) {
             delay(50.milliseconds)
             val index = navItems.indexOfFirst { it.first.route == currentRoute }
             if (index != -1) {
@@ -173,7 +179,7 @@ fun AppScaffoldTv(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         navItems.forEachIndexed { index, (screen, label, icon) ->
-                            // «Настройки» уходят вниз панели, образуя отдельную утилитарную зону.
+                            // «Настройки» остаются внизу панели, образуя утилитарную зону.
                             if (index == navItems.lastIndex) {
                                 Spacer(Modifier.weight(1f))
                             }
@@ -209,7 +215,8 @@ fun AppScaffoldTv(
                 themeViewModel = themeViewModel,
                 repository = repository,
                 updateViewModel = updateViewModel,
-                isTv = true
+                isTv = true,
+                profileEnvironment = profileEnvironment,
             )
         }
     }

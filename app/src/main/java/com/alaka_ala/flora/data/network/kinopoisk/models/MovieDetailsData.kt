@@ -90,5 +90,7 @@ data class MovieDetailsData(
     @SerializedName("has3D")
     var has3D: Boolean? = null,
     @SerializedName("lastSync")
-    var lastSync: Boolean? = null
+    var lastSync: Boolean? = null,
+    @SerializedName("genres")
+    var genres: List<Genre>? = null
 )

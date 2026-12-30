@@ -13,10 +13,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.alaka_ala.flora.data.local.LocalDatabase
-import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.utils.KinopoiskDatabase
+import com.alaka_ala.flora.di.ProfileEnvironment
 import com.alaka_ala.flora.domain.viewmodels.main.MainViewModel
 import com.alaka_ala.flora.domain.viewmodels.main.ViewModelFactory
 import com.alaka_ala.flora.domain.update.UpdateViewModel
@@ -31,16 +30,17 @@ import com.alaka_ala.flora.ui.utils.isAndroidTv
 class MainActivity : ComponentActivity() {
     private val themeViewModel: ThemeViewModel by viewModels()
     private val updateViewModel: UpdateViewModel by viewModels()
+    private val profileEnvironment: ProfileEnvironment
+        get() = (application as FloraApplication).profileEnvironment
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Инициализация БД и Репозитория (делаем это один раз)
         val db = KinopoiskDatabase.getInstance(applicationContext)
-        val localDb = LocalDatabase.getInstance(applicationContext)
         val repository = KinopoiskRepository(db.kinopoiskDao())
-        val progressRepository = PlaybackProgressRepository(localDb.playbackProgressDao())
-
+        val environment = profileEnvironment
+        val progressRepository = environment.playbackProgressRepository
 
         val isTv = applicationContext.isAndroidTv()
 
@@ -74,7 +74,8 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                             mainViewModel = mainViewModel,
                             repository,
-                            updateViewModel = updateViewModel
+                            updateViewModel = updateViewModel,
+                            profileEnvironment = environment,
                         )
                     } else {
                         AppScaffoldPhone(
@@ -82,7 +83,8 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                             mainViewModel = mainViewModel,
                             repository,
-                            updateViewModel = updateViewModel
+                            updateViewModel = updateViewModel,
+                            profileEnvironment = environment,
                         )
                     }
 

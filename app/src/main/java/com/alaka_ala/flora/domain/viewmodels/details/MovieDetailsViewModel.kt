@@ -2,8 +2,6 @@ package com.alaka_ala.flora.domain.viewmodels.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alaka_ala.flora.data.local.bookmark.BookmarkDao
-import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
 import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.CollapseRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.common.CollapseApi
@@ -14,6 +12,11 @@ import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
 import com.alaka_ala.flora.domain.playback.PlaybackProgress
+import com.alaka_ala.flora.domain.profile.model.FavoriteItem
+import com.alaka_ala.flora.domain.profile.model.MediaTypes
+import com.alaka_ala.flora.domain.profile.repository.ActivityRepository
+import com.alaka_ala.flora.domain.profile.repository.FavoritesRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,8 +34,9 @@ sealed interface DetailsUiState {
 
 class MovieDetailsViewModel(
     private val repository: KinopoiskRepository,
-    private val bookmarkDao: BookmarkDao,
+    private val favoritesRepository: FavoritesRepository,
     progressRepository: PlaybackProgressRepository,
+    private val activityRepository: ActivityRepository,
     private val kinopoiskId: Int
 ) : ViewModel() {
 
@@ -65,6 +69,11 @@ class MovieDetailsViewModel(
             )
 
     init {
+        viewModelScope.launch {
+            favoritesRepository.observeIsFavorite(kinopoiskId).collect { isFavorite ->
+                _isBookmarked.value = isFavorite
+            }
+        }
         loadAll()
     }
 
@@ -81,6 +90,10 @@ class MovieDetailsViewModel(
             try {
                 val movie = repository.getMovieDetails(kinopoiskId, forceRefresh)
                 _detailsState.value = if (movie != null) {
+                    if (!viewEventRecorded) {
+                        viewEventRecorded = true
+                        recordEvent("view_film", mapOf("filmId" to kinopoiskId.toString()))
+                    }
                     DetailsUiState.Success(movie)
                 } else {
                     DetailsUiState.Error("Не удалось загрузить фильм")
@@ -139,32 +152,69 @@ class MovieDetailsViewModel(
 
 
     // Работа с закладками
+    private var viewEventRecorded = false
     private val _isBookmarked = MutableStateFlow(false)
     val isBookmarked: StateFlow<Boolean> = _isBookmarked.asStateFlow()
 
     fun checkBookmark(kinopoiskId: Int) {
         viewModelScope.launch {
-            _isBookmarked.value = bookmarkDao.isBookmarked(kinopoiskId)
+            _isBookmarked.value = runCatching {
+                favoritesRepository.isFavorite(kinopoiskId)
+            }.getOrDefault(false)
         }
     }
 
     fun toggleBookmark(movie: MovieDetailsData) {
         viewModelScope.launch {
             val id = movie.kinopoiskId ?: return@launch
-            if (_isBookmarked.value) {
-                bookmarkDao.deleteBookmark(id)
-                _isBookmarked.value = false
-            } else {
-                bookmarkDao.insertBookmark(
-                    BookmarkEntity(
-                        kinopoiskId = id,
-                        title = movie.nameRu ?: movie.nameEn ?: movie.nameOriginal ?: "",
-                        posterUrl = movie.posterUrl ?: movie.posterUrlPreview ?: "",
-                        isBookmarked = true,
-                        isHistory = false
+            try {
+                if (favoritesRepository.isFavorite(id)) {
+                    favoritesRepository.removeFavorite(id)
+                    _isBookmarked.value = false
+                    recordEvent("remove_favorite", mapOf("filmId" to id.toString()))
+                } else {
+                    favoritesRepository.addFavorite(
+                        FavoriteItem(
+                            filmId = id,
+                            type = mediaTypeOf(movie),
+                            title = movie.nameRu ?: movie.nameEn ?: movie.nameOriginal ?: "",
+                            posterUrl = movie.posterUrl ?: movie.posterUrlPreview
+                                ?: movie.coverUrl,
+                            addedAt = System.currentTimeMillis(),
+                            isFavorite = true,
+                            genres = movie.genres?.mapNotNull { it.name }
+                                .orEmpty()
+                                .filter { it.isNotBlank() },
+                        )
                     )
-                )
-                _isBookmarked.value = true
+                    _isBookmarked.value = true
+                    recordEvent("add_favorite", mapOf("filmId" to id.toString()))
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
+                // Состояние останется прежним: UI получит его из реактивного потока.
+            }
+        }
+    }
+
+    private fun mediaTypeOf(movie: MovieDetailsData): String {
+        val apiType = movie.type.orEmpty().uppercase()
+        return if (movie.serial == true || apiType.contains("SERIES")) {
+            MediaTypes.SERIES
+        } else {
+            MediaTypes.MOVIE
+        }
+    }
+
+    private fun recordEvent(type: String, metadata: Map<String, String>) {
+        viewModelScope.launch {
+            try {
+                activityRepository.recordEvent(type, metadata)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
+                // Аналитика не должна ломать просмотр фильма.
             }
         }
     }

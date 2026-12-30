@@ -22,7 +22,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
-import com.alaka_ala.flora.data.local.LocalDatabase
+import com.alaka_ala.flora.FloraApplication
 import com.alaka_ala.flora.data.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.playback.PlaybackResume
@@ -45,7 +45,7 @@ class TvPlayerActivity : ComponentActivity() {
     private var playerViewModel: PlayerViewModel? = null
 
     private val progressRepository by lazy {
-        PlaybackProgressRepository(LocalDatabase.getInstance(applicationContext).playbackProgressDao())
+        (application as FloraApplication).profileEnvironment.playbackProgressRepository
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

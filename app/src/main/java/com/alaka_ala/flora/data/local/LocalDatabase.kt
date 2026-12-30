@@ -8,18 +8,45 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.alaka_ala.flora.data.local.bookmark.BookmarkDao
 import com.alaka_ala.flora.data.local.bookmark.BookmarkEntity
+import com.alaka_ala.flora.data.local.profile.dao.ActivityEventDao
+import com.alaka_ala.flora.data.local.profile.dao.AppSessionDao
+import com.alaka_ala.flora.data.local.profile.dao.FavoriteItemDao
+import com.alaka_ala.flora.data.local.profile.dao.SettingsDao
+import com.alaka_ala.flora.data.local.profile.dao.UserProfileDao
+import com.alaka_ala.flora.data.local.profile.dao.WatchHistoryDao
+import com.alaka_ala.flora.data.local.profile.entity.ActivityEventEntity
+import com.alaka_ala.flora.data.local.profile.entity.AppSessionEntity
+import com.alaka_ala.flora.data.local.profile.entity.FavoriteItemEntity
+import com.alaka_ala.flora.data.local.profile.entity.SettingsEntity
+import com.alaka_ala.flora.data.local.profile.entity.UserProfileEntity
+import com.alaka_ala.flora.data.local.profile.entity.WatchHistoryEntity
 import com.alaka_ala.flora.data.local.progress.PlaybackProgressDao
 import com.alaka_ala.flora.data.local.progress.PlaybackProgressEntity
 
 @Database(
-    entities = [BookmarkEntity::class, PlaybackProgressEntity::class],
-    version = 2,
+    entities = [
+        BookmarkEntity::class,
+        PlaybackProgressEntity::class,
+        UserProfileEntity::class,
+        FavoriteItemEntity::class,
+        WatchHistoryEntity::class,
+        AppSessionEntity::class,
+        ActivityEventEntity::class,
+        SettingsEntity::class,
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class LocalDatabase : RoomDatabase() {
 
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun playbackProgressDao(): PlaybackProgressDao
+    abstract fun userProfileDao(): UserProfileDao
+    abstract fun favoriteItemDao(): FavoriteItemDao
+    abstract fun watchHistoryDao(): WatchHistoryDao
+    abstract fun appSessionDao(): AppSessionDao
+    abstract fun activityEventDao(): ActivityEventDao
+    abstract fun settingsDao(): SettingsDao
 
     companion object {
         @Volatile
@@ -32,8 +59,7 @@ abstract class LocalDatabase : RoomDatabase() {
                     LocalDatabase::class.java,
                     "flora.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
-                    .fallbackToDestructiveMigration()
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }
@@ -67,6 +93,144 @@ abstract class LocalDatabase : RoomDatabase() {
                         `updatedAt` INTEGER NOT NULL,
                         PRIMARY KEY(`movieId`)
                     )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        /**
+         * Добавляет профиль, избранное, историю, сессии, события и настройки.
+         * Существующие закладки и точки просмотра переносятся в новые таблицы,
+         * поэтому обновление приложения не обнуляет данные пользователя.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `user_profiles` (
+                        `id` TEXT NOT NULL,
+                        `nickname` TEXT NOT NULL,
+                        `avatarUri` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        `lastLoginAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `schemaVersion` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `favorite_items` (
+                        `userId` TEXT NOT NULL,
+                        `filmId` INTEGER NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `posterUrl` TEXT,
+                        `addedAt` INTEGER NOT NULL,
+                        `isFavorite` INTEGER NOT NULL,
+                        `genresJson` TEXT,
+                        PRIMARY KEY(`userId`, `filmId`, `type`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_favorite_items_userId` ON `favorite_items` (`userId`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `watch_history` (
+                        `userId` TEXT NOT NULL,
+                        `filmId` INTEGER NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `posterUrl` TEXT,
+                        `progressSeconds` INTEGER NOT NULL,
+                        `totalDurationSeconds` INTEGER NOT NULL,
+                        `lastWatchedAt` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `genresJson` TEXT,
+                        PRIMARY KEY(`userId`, `filmId`, `type`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_watch_history_userId` ON `watch_history` (`userId`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `app_sessions` (
+                        `userId` TEXT NOT NULL,
+                        `sessionId` TEXT NOT NULL,
+                        `startedAt` INTEGER NOT NULL,
+                        `endedAt` INTEGER,
+                        `durationSeconds` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`, `sessionId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_app_sessions_userId` ON `app_sessions` (`userId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_app_sessions_startedAt` ON `app_sessions` (`startedAt`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `activity_events` (
+                        `eventId` TEXT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `timestamp` INTEGER NOT NULL,
+                        `metadataJson` TEXT NOT NULL,
+                        PRIMARY KEY(`eventId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_activity_events_userId` ON `activity_events` (`userId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_activity_events_timestamp` ON `activity_events` (`timestamp`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `profile_settings` (
+                        `userId` TEXT NOT NULL,
+                        `theme` TEXT NOT NULL,
+                        `language` TEXT NOT NULL,
+                        `autoDeleteHistoryDays` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`)
+                    )
+                    """.trimIndent()
+                )
+
+                val now = System.currentTimeMillis()
+                db.execSQL(
+                    "INSERT OR IGNORE INTO `user_profiles` " +
+                        "(`id`, `nickname`, `avatarUri`, `createdAt`, `lastLoginAt`, `updatedAt`, `schemaVersion`) " +
+                        "VALUES ('local-default', 'Зритель', NULL, $now, $now, $now, 1)"
+                )
+                db.execSQL(
+                    "INSERT OR IGNORE INTO `profile_settings` " +
+                        "(`userId`, `theme`, `language`, `autoDeleteHistoryDays`, `updatedAt`) " +
+                        "VALUES ('local-default', 'system', 'ru', 0, $now)"
+                )
+                db.execSQL(
+                    """
+                    INSERT OR REPLACE INTO `favorite_items`
+                        (`userId`, `filmId`, `type`, `title`, `posterUrl`, `addedAt`, `isFavorite`, `genresJson`)
+                    SELECT 'local-default', `kinopoiskId`, 'movie', `title`, NULLIF(`posterUrl`, ''), $now, 1, NULL
+                    FROM `bookmarks`
+                    WHERE `isBookmarked` = 1
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT OR REPLACE INTO `watch_history`
+                        (`userId`, `filmId`, `type`, `title`, `posterUrl`, `progressSeconds`,
+                         `totalDurationSeconds`, `lastWatchedAt`, `status`, `genresJson`)
+                    SELECT 'local-default',
+                           CAST(`movieId` AS INTEGER),
+                           CASE WHEN LOWER(`type`) LIKE '%series%' THEN 'series' ELSE 'movie' END,
+                           `title`,
+                           NULLIF(`posterUrl`, ''),
+                           CAST(`positionMs` / 1000 AS INTEGER),
+                           CAST(`durationMs` / 1000 AS INTEGER),
+                           `updatedAt`,
+                           CASE WHEN `isFinished` = 1 THEN 'completed' ELSE 'started' END,
+                           NULL
+                    FROM `playback_progress`
+                    WHERE CAST(`movieId` AS INTEGER) > 0
                     """.trimIndent()
                 )
             }

@@ -1,3 +1,255 @@
 <resources>
     <string name="app_name">Flora</string>
+
+    <!-- Профиль: шапка и общие действия -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_subtitle">Ваша активность, избранное и данные</string>
+    <string name="profile_edit_button">Редактировать профиль</string>
+    <string name="profile_nickname_label">Никнейм</string>
+    <string name="profile_nickname_hint">Как вас называть?</string>
+    <string name="profile_nickname_save">Сохранить</string>
+    <string name="profile_nickname_cancel">Отмена</string>
+    <string name="profile_nickname_error">Никнейм — от 2 до 24 символов, без управляющих символов</string>
+    <string name="profile_nickname_saved">Никнейм обновлён</string>
+    <string name="profile_registered">С нами с %1$s</string>
+    <string name="profile_avatar_description">Аватар профиля. Выбор фото появится позже</string>
+    <string name="profile_avatar_edit_description">Изменить аватар. Скоро</string>
+    <string name="profile_avatar_soon">Выбор фото из галереи появится в одном из следующих обновлений</string>
+    <string name="profile_edit_nickname_description">Редактировать никнейм</string>
+    <string name="profile_loading">Загружаем профиль…</string>
+    <string name="profile_unknown">Гость</string>
+    <string name="profile_action_failed">Не удалось сохранить изменение. Попробуйте ещё раз.</string>
+    <string name="profile_undo">Вернуть</string>
+    <string name="profile_cancel">Отмена</string>
+    <string name="profile_confirm">Подтвердить</string>
+    <string name="profile_close">Закрыть</string>
+    <string name="profile_back">Назад</string>
+
+    <!-- Время в приложении -->
+    <string name="profile_time_title">Время в приложении</string>
+    <string name="profile_time_hours">Вы провели в приложении %1$d ч %2$d мин</string>
+    <string name="profile_time_minutes">Вы провели в приложении %1$d мин</string>
+    <string name="profile_period_all_time">за всё время</string>
+    <string name="profile_period_week">за эту неделю</string>
+    <string name="profile_period_month">за этот месяц</string>
+    <string name="profile_period_short_all">Всё время</string>
+    <string name="profile_period_short_week">Неделя</string>
+    <string name="profile_period_short_month">Месяц</string>
+    <string name="profile_avg_session">Средняя сессия</string>
+    <string name="profile_sessions_label">Сессий</string>
+    <string name="profile_favorite_day">Любимый день</string>
+    <string name="profile_value_empty">—</string>
+    <string name="profile_duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="profile_duration_hours">%1$d ч</string>
+    <string name="profile_duration_minutes">%1$d мин</string>
+    <string name="profile_duration_less_minute">меньше минуты</string>
+    <string name="profile_time_less_minute">Вы провели в приложении меньше минуты</string>
+    <string name="profile_activity_period_total">%1$s: %2$s</string>
+
+    <!-- График активности -->
+    <string name="profile_activity_title">Активность</string>
+    <string name="profile_chart_empty_title">Пока мало данных</string>
+    <string name="profile_chart_empty_body">Проведите немного времени в приложении — здесь появится график активности по дням.</string>
+    <string name="profile_peak_day">Самый активный день — %1$s</string>
+    <string name="profile_chart_selected">%1$s · %2$s</string>
+    <string name="profile_chart_description">График активности: %1$s. Самый активный день — %2$s, %3$s.</string>
+    <string name="profile_chart_bar_description">%1$s: %2$s</string>
+    <string name="profile_chart_bar_peak_description">%1$s: %2$s, пик активности</string>
+    <string name="profile_weekday_monday">понедельник</string>
+    <string name="profile_weekday_tuesday">вторник</string>
+    <string name="profile_weekday_wednesday">среда</string>
+    <string name="profile_weekday_thursday">четверг</string>
+    <string name="profile_weekday_friday">пятница</string>
+    <string name="profile_weekday_saturday">суббота</string>
+    <string name="profile_weekday_sunday">воскресенье</string>
+
+    <!-- Карусели -->
+    <string name="profile_favorites_title">Любимые фильмы и сериалы</string>
+    <string name="profile_favorites_section">Избранное</string>
+    <string name="profile_started_section">Начатое к просмотру</string>
+    <string name="profile_completed_section">Просмотрено</string>
+    <string name="profile_favorites_empty">Отмечайте любимые фильмы сердечком — они появятся здесь.</string>
+    <string name="profile_started_empty">Начните смотреть фильм или сериал, и он появится здесь с прогрессом.</string>
+    <string name="profile_completed_empty">Досмотренные до конца фильмы и сериалы появятся здесь.</string>
+    <string name="profile_continue">Продолжить</string>
+    <string name="profile_continue_description">Продолжить просмотр «%1$s»</string>
+    <string name="profile_favorite_remove_hint">Удалить из избранного</string>
+    <string name="profile_history_clear_hint">Очистить прогресс</string>
+    <string name="profile_progress_percent">%1$d%%</string>
+    <string name="profile_progress_description">Просмотрено %1$d%%</string>
+    <string name="profile_poster_description">Постер «%1$s»</string>
+    <string name="profile_film_untitled">Без названия</string>
+    <string name="profile_favorite_removed">«%1$s» больше не в избранном</string>
+    <string name="profile_favorite_restored">«%1$s» снова в избранном</string>
+    <string name="profile_history_item_cleared">Прогресс «%1$s» очищен</string>
+    <string name="profile_history_cleared">История просмотров очищена</string>
+
+    <!-- Статистика просмотров -->
+    <string name="profile_watch_title">Статистика просмотров</string>
+    <string name="profile_watched_movies">Просмотрено</string>
+    <string name="profile_watch_time">Время просмотра</string>
+    <string name="profile_streak">Серия дней</string>
+    <string name="profile_top_genres">Любимые жанры</string>
+    <string name="profile_genres_empty">Добавьте фильмы в избранное — жанры появятся здесь.</string>
+    <string name="profile_watched_value">%1$d</string>
+    <string name="profile_streak_zero">0 дней</string>
+    <string name="profile_watch_time_note">По сохранённым точкам просмотра</string>
+
+    <plurals name="profile_streak_days">
+        <item quantity="one">%d день подряд</item>
+        <item quantity="few">%d дня подряд</item>
+        <item quantity="many">%d дней подряд</item>
+        <item quantity="other">%d дня подряд</item>
+    </plurals>
+
+    <!-- Управление данными -->
+    <string name="profile_data_title">Управление данными</string>
+    <string name="profile_privacy_row">Что хранится локально</string>
+    <string name="profile_privacy_row_desc">Какие данные остаются на устройстве и почему</string>
+    <string name="profile_export">Экспортировать профиль</string>
+    <string name="profile_export_desc">JSON-файл с версией схемы и контрольной суммой</string>
+    <string name="profile_import">Импортировать профиль</string>
+    <string name="profile_import_desc">Выбрать файл, проверить и объединить данные</string>
+    <string name="profile_autodelete">Автоудаление истории</string>
+    <string name="profile_autodelete_off">Выключено</string>
+    <string name="profile_autodelete_days_short">%1$d дн.</string>
+    <string name="profile_clear_history">Очистить историю просмотров</string>
+    <string name="profile_clear_history_desc">Удалить прогресс и отметки о просмотре</string>
+    <string name="profile_wipe">Удалить все данные профиля</string>
+    <string name="profile_wipe_desc">Безвозвратно очистить профиль, избранное, историю, поиск и статистику</string>
+    <string name="profile_storage_used">Локальные данные занимают ≈ %1$s</string>
+    <string name="profile_storage_value">%1$s %2$s</string>
+    <string name="profile_storage_bytes">Б</string>
+    <string name="profile_storage_kb">КБ</string>
+    <string name="profile_storage_mb">МБ</string>
+    <string name="profile_storage_gb">ГБ</string>
+    <string name="profile_app_section_title">Приложение</string>
+    <string name="profile_app_appearance">Оформление</string>
+    <string name="profile_app_appearance_desc">Внешний вид и оформление приложения</string>
+    <string name="profile_app_settings">Настройки</string>
+    <string name="profile_app_settings_desc">Основные параметры приложения</string>
+    <string name="profile_app_update">Проверить обновление</string>
+    <string name="profile_app_update_desc">Проверить наличие новой версии</string>
+    <string name="profile_app_about">О приложении</string>
+    <string name="profile_app_about_desc">Информация о Flora и её версии</string>
+    <string name="profile_export_file_title">Сохранить профиль Flora</string>
+    <string name="profile_export_saved">Профиль сохранён в файл</string>
+    <string name="profile_export_failed">Не удалось экспортировать профиль. Попробуйте ещё раз.</string>
+    <string name="profile_import_pick_title">Выберите JSON-файл профиля</string>
+    <string name="profile_import_too_large">Файл слишком большой для импорта: максимум 5 МБ.</string>
+    <string name="profile_import_error_json">Файл повреждён или не является JSON.</string>
+    <string name="profile_import_error_format">Это не резервная копия профиля Flora.</string>
+    <string name="profile_import_error_schema">Версия файла новее и пока не поддерживается этим приложением. Обновите Flora.</string>
+    <string name="profile_import_error_checksum">Контрольная сумма не совпадает: файл был изменён или повреждён.</string>
+    <string name="profile_import_error_validation">Данные профиля не прошли проверку.</string>
+    <string name="profile_import_error_io">Не удалось прочитать или записать данные. Проверьте свободное место и попробуйте снова.</string>
+    <string name="profile_import_error_generic">Не удалось импортировать профиль.</string>
+    <string name="profile_import_success">Импорт завершён: применено записей — %1$d</string>
+
+    <string name="profile_autodelete_dialog_title">Автоудаление истории</string>
+    <string name="profile_autodelete_dialog_message">История и прогресс старше выбранного срока будут удаляться при запуске приложения. Избранное останется.</string>
+    <string name="profile_autodelete_never">Никогда</string>
+    <string name="profile_autodelete_days_option">Через %1$d дн.</string>
+    <string name="profile_autodelete_apply">Применить</string>
+    <string name="profile_autodelete_saved_off">Автоудаление истории выключено</string>
+    <string name="profile_autodelete_saved_days">История старше %1$d дн. будет удаляться автоматически</string>
+
+    <string name="profile_clear_history_dialog_title">Очистить историю просмотров?</string>
+    <string name="profile_clear_history_dialog_message">Будут удалены все начатые и завершённые просмотры, а также позиции для кнопки «Продолжить». Избранное сохранится. Это действие нельзя отменить.</string>
+    <string name="profile_clear_history_confirm">Очистить</string>
+
+    <string name="profile_wipe_dialog_title">Удалить все данные профиля?</string>
+    <string name="profile_wipe_dialog_message">Будут безвозвратно удалены профиль, избранное, история просмотров, история поиска, сессии, события и настройки профиля. Это действие нельзя отменить.</string>
+    <string name="profile_wipe_dialog_continue">Продолжить</string>
+    <string name="profile_wipe_second_title">Подтвердите удаление</string>
+    <string name="profile_wipe_second_message">Введите слово УДАЛИТЬ заглавными буквами, чтобы окончательно удалить все локальные данные профиля.</string>
+    <string name="profile_wipe_input_label">Слово для подтверждения</string>
+    <string name="profile_wipe_input_error">Слово введено неверно. Введите УДАЛИТЬ.</string>
+    <string name="profile_wipe_confirm">Удалить навсегда</string>
+    <string name="profile_wipe_success">Все данные профиля удалены. Создан новый локальный профиль.</string>
+    <string name="profile_wipe_failed">Не удалось удалить данные. Попробуйте ещё раз.</string>
+
+    <!-- Импорт: предпросмотр -->
+    <string name="profile_import_dialog_title">Импорт профиля</string>
+    <string name="profile_import_preview_verified">Файл проверен: формат и контрольная сумма корректны.</string>
+    <string name="profile_import_preview_profile">Профиль: %1$s</string>
+    <string name="profile_import_preview_created">Создан: %1$s</string>
+    <string name="profile_import_preview_exported">Экспорт: %1$s · Flora %2$s</string>
+    <string name="profile_import_preview_schema">Версия формата: %1$d</string>
+    <string name="profile_import_preview_favorites">Избранное: %1$d · История: %2$d · Сессии: %3$d</string>
+    <string name="profile_import_preview_extra">События: %1$d · Точки продолжения: %2$d</string>
+    <string name="profile_import_preview_merge_title">Объединить</string>
+    <string name="profile_import_preview_merge_desc">Добавит недостающее и не затрёт более свежие локальные данные.</string>
+    <string name="profile_import_preview_merge_stats">Новых: избранное +%1$d, история +%2$d, сессии +%3$d, события +%4$d. Обновлений: избранное %5$d, история %6$d.</string>
+    <string name="profile_import_preview_replace_title">Заменить</string>
+    <string name="profile_import_preview_replace_desc">Удалит текущие данные профиля и восстановит состояние из файла.</string>
+    <string name="profile_import_confirm">Импортировать</string>
+
+    <!-- Скоро -->
+    <string name="profile_soon">Скоро</string>
+    <string name="profile_upcoming_title">Аккаунт и синхронизация</string>
+    <string name="profile_upcoming_account">Аккаунт</string>
+    <string name="profile_upcoming_account_desc">Вход и перенос профиля между устройствами</string>
+    <string name="profile_upcoming_subscription">Подписка</string>
+    <string name="profile_upcoming_subscription_desc">Тарифы и дополнительные возможности Flora</string>
+    <string name="profile_upcoming_sync">Синхронизация</string>
+    <string name="profile_upcoming_sync_desc">Резервное копирование и обновление данных</string>
+
+    <!-- Приватность -->
+    <string name="privacy_title">Что хранится локально</string>
+    <string name="privacy_intro">Flora хранит данные профиля только на этом устройстве. Они не отправляются на сервер и не синхронизируются с другими устройствами.</string>
+    <string name="privacy_profile_title">Профиль</string>
+    <string name="privacy_profile_body">Никнейм, аватар, дата регистрации, последний вход и версия схемы.</string>
+    <string name="privacy_favorites_title">Избранное</string>
+    <string name="privacy_favorites_body">Фильмы и сериалы, которые вы отметили, вместе с постерами и жанрами.</string>
+    <string name="privacy_history_title">История и прогресс</string>
+    <string name="privacy_history_body">Позиция просмотра, длительность, статус и время последнего просмотра. Технические данные нужны, чтобы плеер продолжил с того же места.</string>
+    <string name="privacy_sessions_title">Время в приложении</string>
+    <string name="privacy_sessions_body">Сессии на переднем плане; время в фоне и на паузе не учитывается. На их основе строятся график, серия дней и любимый день недели.</string>
+    <string name="privacy_events_title">События активности</string>
+    <string name="privacy_events_body">Тип события, время и технические метаданные. Никнейм и поисковые запросы в события не записываются.</string>
+    <string name="privacy_settings_title">Настройки</string>
+    <string name="privacy_settings_body">Тема, язык и срок автоудаления истории.</string>
+    <string name="privacy_search_title">История поиска</string>
+    <string name="privacy_search_body">До десяти последних поисковых запросов. Она хранится отдельно от профиля, не попадает в экспорт и очищается в разделе «Поиск» или при удалении всех данных профиля.</string>
+    <string name="privacy_theme_title">Оформление приложения</string>
+    <string name="privacy_theme_body">Тема, акцентные цвета и стиль плеера хранятся отдельно как настройки устройства. Они не входят в экспорт профиля и не удаляются при очистке профиля.</string>
+    <string name="privacy_export_title">Экспорт</string>
+    <string name="privacy_export_body">JSON-файл создаётся только по вашей команде и сохраняется туда, куда вы его отправите. В файле есть версия схемы и контрольная сумма.</string>
+    <string name="privacy_control_title">Ваш контроль</string>
+    <string name="privacy_control_body">Очистить историю или удалить все данные можно в разделе «Профиль». Удаление необратимо.</string>
+    <string name="privacy_future_title">Что дальше</string>
+    <string name="privacy_future_body">Аккаунт, подписка и синхронизация пока недоступны. Когда они появятся, синхронизация будет явной: вы сами решите, включать ли её.</string>
+    <string name="privacy_footer">Данные не уходят на сервер.</string>
+
+    <!-- Профиль на ТВ -->
+    <string name="tv_profile_eyebrow">ПРОФИЛЬ</string>
+    <string name="tv_profile_tab_overview">Обзор</string>
+    <string name="tv_profile_tab_activity">Активность</string>
+    <string name="tv_profile_tab_favorites">Любимое</string>
+    <string name="tv_profile_tab_data">Данные</string>
+    <string name="tv_profile_local_badge">ЛОКАЛЬНЫЙ ПРОФИЛЬ</string>
+    <string name="tv_profile_last_login">Последний вход: %1$s</string>
+    <string name="tv_profile_edit_dialog_title">Редактировать профиль</string>
+    <string name="tv_profile_edit_dialog_message">Никнейм хранится только на этом устройстве. Введите новое имя и подтвердите изменение.</string>
+    <string name="tv_profile_edit_field">Никнейм</string>
+    <string name="tv_profile_hint_favorite">OK — открыть фильм. Кнопка «Убрать» — удалить из избранного.</string>
+    <string name="tv_profile_hint_history">OK — открыть фильм. Кнопка «Очистить» — удалить прогресс.</string>
+    <string name="tv_profile_collection_title">%1$s · %2$d</string>
+    <string name="tv_profile_empty_favorites">В избранном пока пусто</string>
+    <string name="tv_profile_empty_started">Нет начатых фильмов и сериалов</string>
+    <string name="tv_profile_empty_completed">Пока нет досмотренных фильмов</string>
+    <string name="tv_profile_updates_title">Обновления</string>
+    <string name="tv_profile_updates_desc">Проверить новую версию Flora</string>
+    <string name="tv_profile_about_desc">Информация о приложении и версии</string>
+    <string name="tv_profile_storage_title">Занято на устройстве</string>
+    <string name="tv_profile_peak_value">Пик: %1$s</string>
+    <string name="tv_profile_activity_total">Всего за период: %1$s</string>
+    <string name="tv_profile_activity_subtitle">Активность по дням за выбранный период</string>
+    <string name="tv_profile_action_remove">Убрать</string>
+    <string name="tv_profile_action_clear">Очистить</string>
+    <string name="tv_profile_export_fallback_saved">Копия сохранена: %1$s</string>
+    <string name="tv_profile_export_fallback_failed">Не удалось сохранить копию в память устройства.</string>
+    <string name="tv_profile_import_no_file">Копия не найдена. Скопируйте flora-profile-*.json в папку Documents приложения и повторите импорт.</string>
+    <string name="tv_profile_import_desc">Выбрать файл или последнюю копию из памяти приложения</string>
 </resources>

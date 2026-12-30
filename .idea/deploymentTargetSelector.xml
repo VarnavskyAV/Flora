@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-29T22:12:04.550523600Z">
+        <DropdownSelection timestamp="2026-12-29T23:44:53.576710900Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=143302558E000174" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\NaTo\.android\avd\Television_720p.avd" />
             </handle>
           </Target>
         </DropdownSelection>
