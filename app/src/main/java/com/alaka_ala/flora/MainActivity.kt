@@ -45,7 +45,6 @@ class MainActivity : ComponentActivity() {
         val isTv = applicationContext.isAndroidTv()
 
 
-
         setContent {
             val config by themeViewModel.config.collectAsStateWithLifecycle()
             FloraTheme(config = config) {

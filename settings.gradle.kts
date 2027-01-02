@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Flora"
 include(":app")
+include(":FloraLib")
 
 
 

@@ -123,7 +123,7 @@ dependencies {
     implementation("androidx.tv:tv-material:1.1.0")
 
     // FloraLib
-    //implementation("com.github.VarnavskyAV:FloraLib:v1.0")
+    implementation(project(":FloraLib"))
 
 
 }
