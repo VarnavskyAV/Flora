@@ -24,6 +24,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,15 +36,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.alaka_ala.flora.FloraApplication
 import com.alaka_ala.flora.R
+import com.alaka_ala.flora.domain.account.AccountSyncFrequency
 import com.alaka_ala.flora.domain.player.source.collapse.CollapsePlaybackPreferences
 import com.alaka_ala.flora.domain.player.source.collapse.CollapseStreamPreference
+import com.alaka_ala.flora.ui.common.account.descriptionRes
+import com.alaka_ala.flora.ui.common.account.titleRes
 
 /**
  * Настройки приложения на телефоне.
  *
- * Сейчас здесь собраны только параметры источника Collapse; оформление
- * и стиль плеера открываются отдельными карточками в профиле.
+ * Здесь собраны параметры источника Collapse и частота синхронизации аккаунта;
+ * оформление и стиль плеера открываются отдельными карточками в профиле.
  */
 @Composable
 fun PhoneSettingsScreen(
@@ -52,6 +57,10 @@ fun PhoneSettingsScreen(
     val context = LocalContext.current
     val preferences = remember { CollapsePlaybackPreferences(context) }
     var selected by remember { mutableStateOf(preferences.getPreferredStream()) }
+    val accountController = remember {
+        (context.applicationContext as FloraApplication).profileEnvironment.accountController
+    }
+    val accountState by accountController.state.collectAsState()
 
     Box(
         modifier = Modifier
@@ -162,6 +171,45 @@ fun PhoneSettingsScreen(
                 )
 
                 Spacer(Modifier.size(28.dp))
+
+                Text(
+                    text = "FLORA",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 1.6.sp
+                )
+                Text(
+                    text = stringResource(R.string.settings_sync_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.settings_sync_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+
+                Spacer(Modifier.size(16.dp))
+
+                AccountSyncFrequency.entries.forEach { frequency ->
+                    SyncFrequencyCard(
+                        frequency = frequency,
+                        selected = frequency == accountState.syncFrequency,
+                        onClick = { accountController.setSyncFrequency(frequency) },
+                    )
+                    Spacer(Modifier.size(10.dp))
+                }
+
+                Text(
+                    text = stringResource(R.string.settings_sync_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
+                Spacer(Modifier.size(28.dp))
             }
         }
     }
@@ -170,6 +218,35 @@ fun PhoneSettingsScreen(
 @Composable
 private fun CollapseStreamCard(
     preference: CollapseStreamPreference,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    SettingsRadioCard(
+        title = stringResource(preference.titleRes),
+        description = stringResource(preference.descriptionRes),
+        selected = selected,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun SyncFrequencyCard(
+    frequency: AccountSyncFrequency,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    SettingsRadioCard(
+        title = stringResource(frequency.titleRes()),
+        description = stringResource(frequency.descriptionRes()),
+        selected = selected,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun SettingsRadioCard(
+    title: String,
+    description: String,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -210,12 +287,12 @@ private fun CollapseStreamCard(
                     .padding(start = 4.dp, top = 8.dp)
             ) {
                 Text(
-                    text = stringResource(preference.titleRes),
+                    text = title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = stringResource(preference.descriptionRes),
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (selected) {
                         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)

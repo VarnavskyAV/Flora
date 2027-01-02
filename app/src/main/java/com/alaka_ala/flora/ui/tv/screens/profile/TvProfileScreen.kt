@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -35,6 +36,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Edit
@@ -90,6 +93,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.alaka_ala.flora.R
+import com.alaka_ala.flora.domain.account.FloraAccountState
+import com.alaka_ala.flora.domain.account.FloraAccountStatus
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
 import com.alaka_ala.flora.domain.profile.ProfileRules
@@ -101,6 +106,8 @@ import com.alaka_ala.flora.domain.profile.model.StatsPeriod
 import com.alaka_ala.flora.domain.profile.model.UserProfile
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
 import com.alaka_ala.flora.domain.profile.transfer.BackupLanSendState
+import com.alaka_ala.flora.ui.common.account.FloraAccountActions
+import com.alaka_ala.flora.ui.common.account.FloraAccountDialog
 import com.alaka_ala.flora.ui.viewmodel.profile.ProfileEvent
 import com.alaka_ala.flora.ui.viewmodel.profile.ProfileUiState
 import com.alaka_ala.flora.ui.viewmodel.profile.ProfileViewModel
@@ -143,6 +150,21 @@ fun TvProfileScreen(
     viewModel: ProfileViewModel,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accountState by viewModel.accountState.collectAsStateWithLifecycle()
+    val accountActions = remember(viewModel) {
+        FloraAccountActions(
+            login = viewModel::accountLogin,
+            register = viewModel::accountRegister,
+            logout = viewModel::accountLogout,
+            syncNow = viewModel::accountSyncNow,
+            restore = viewModel::accountRestore,
+            requestTvLink = viewModel::requestTvLink,
+            pollTvLink = viewModel::pollTvLink,
+            confirmTvLink = viewModel::confirmTvLink,
+            loadSubmissions = viewModel::loadFilmSubmissions,
+            submitFilm = viewModel::submitFilm,
+        )
+    }
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -152,6 +174,7 @@ fun TvProfileScreen(
     var showClearHistory by remember { mutableStateOf(false) }
     var showWipe by remember { mutableStateOf(false) }
     var showEditNickname by remember { mutableStateOf(false) }
+    var showAccountDialog by remember { mutableStateOf(false) }
     var pendingLanAction by rememberSaveable { mutableStateOf<TvLanAction?>(null) }
     val lanSendState by viewModel.lanSendState.collectAsStateWithLifecycle()
     val lanReceiveState by viewModel.lanReceiveState.collectAsStateWithLifecycle()
@@ -280,7 +303,9 @@ fun TvProfileScreen(
 
     TvProfileContent(
         state = state,
+        accountState = accountState,
         snackbarHostState = snackbarHostState,
+        onOpenAccount = { showAccountDialog = true },
         onEditNickname = { showEditNickname = true },
         onSelectStatsPeriod = viewModel::selectStatsPeriod,
         onSelectChartPeriod = viewModel::selectChartPeriod,
@@ -417,12 +442,23 @@ fun TvProfileScreen(
             },
         )
     }
+
+    if (showAccountDialog) {
+        FloraAccountDialog(
+            state = accountState,
+            actions = accountActions,
+            isTv = true,
+            onDismiss = { showAccountDialog = false },
+        )
+    }
 }
 
 @Composable
 private fun TvProfileContent(
     state: ProfileUiState,
+    accountState: FloraAccountState,
     snackbarHostState: SnackbarHostState,
+    onOpenAccount: () -> Unit,
     onEditNickname: () -> Unit,
     onSelectStatsPeriod: (StatsPeriod) -> Unit,
     onSelectChartPeriod: (ChartPeriod) -> Unit,
@@ -500,7 +536,10 @@ private fun TvProfileContent(
                         )
                     }
                     Spacer(Modifier.width(16.dp))
-                    TvLocalProfileBadge()
+                    TvProfileAccountBadge(
+                        state = accountState,
+                        onClick = onOpenAccount,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -581,9 +620,23 @@ private fun TvProfileContent(
 }
 
 @Composable
-private fun TvLocalProfileBadge() {
+private fun TvProfileAccountBadge(
+    state: FloraAccountState,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
+    val resources = LocalResources.current
+    val signedIn = state.status == FloraAccountStatus.SIGNED_IN
+    val hasError = state.syncError != null
+    val label = if (signedIn) {
+        state.email ?: state.nickname ?: resources.getString(R.string.flora_account_title)
+    } else {
+        resources.getString(R.string.tv_profile_local_badge)
+    }
+    val tint = if (hasError) colors.error else colors.primary
     Surface(
+        onClick = onClick,
+        modifier = Modifier.widthIn(max = 260.dp),
         shape = RoundedCornerShape(50),
         color = colors.surface.copy(alpha = 0.62f),
         border = BorderStroke(
@@ -597,18 +650,23 @@ private fun TvLocalProfileBadge() {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                imageVector = Icons.Outlined.Shield,
+                imageVector = when {
+                    !signedIn -> Icons.Outlined.Shield
+                    hasError -> Icons.Outlined.CloudOff
+                    else -> Icons.Outlined.CloudDone
+                },
                 contentDescription = null,
-                tint = colors.primary,
+                tint = tint,
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = LocalResources.current.getString(R.string.tv_profile_local_badge),
-                color = colors.primary,
+                text = label,
+                color = tint,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

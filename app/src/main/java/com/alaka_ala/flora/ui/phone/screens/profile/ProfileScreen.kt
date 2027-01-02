@@ -93,6 +93,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.alaka_ala.flora.R
+import com.alaka_ala.flora.domain.account.FloraAccountState
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
 import com.alaka_ala.flora.domain.profile.ProfileRules
@@ -103,6 +104,7 @@ import com.alaka_ala.flora.domain.profile.model.StatsPeriod
 import com.alaka_ala.flora.domain.profile.model.UserProfile
 import com.alaka_ala.flora.domain.profile.model.WatchHistory
 import com.alaka_ala.flora.domain.profile.transfer.BackupLanSendState
+import com.alaka_ala.flora.ui.common.account.FloraAccountActions
 import com.alaka_ala.flora.ui.viewmodel.profile.ProfileEvent
 import com.alaka_ala.flora.ui.viewmodel.profile.ProfileMessage
 import com.alaka_ala.flora.ui.viewmodel.profile.ProfileUiState
@@ -121,6 +123,21 @@ fun ProfileScreen(
     viewModel: ProfileViewModel,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accountState by viewModel.accountState.collectAsStateWithLifecycle()
+    val accountActions = remember(viewModel) {
+        FloraAccountActions(
+            login = viewModel::accountLogin,
+            register = viewModel::accountRegister,
+            logout = viewModel::accountLogout,
+            syncNow = viewModel::accountSyncNow,
+            restore = viewModel::accountRestore,
+            requestTvLink = viewModel::requestTvLink,
+            pollTvLink = viewModel::pollTvLink,
+            confirmTvLink = viewModel::confirmTvLink,
+            loadSubmissions = viewModel::loadFilmSubmissions,
+            submitFilm = viewModel::submitFilm,
+        )
+    }
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -249,6 +266,8 @@ fun ProfileScreen(
 
     ProfileContent(
         state = state,
+        accountState = accountState,
+        accountActions = accountActions,
         snackbarHostState = snackbarHostState,
         onSaveNickname = viewModel::updateNickname,
         onSelectStatsPeriod = viewModel::selectStatsPeriod,
@@ -360,6 +379,8 @@ fun ProfileScreen(
 @Composable
 private fun ProfileContent(
     state: ProfileUiState,
+    accountState: FloraAccountState,
+    accountActions: FloraAccountActions,
     snackbarHostState: SnackbarHostState,
     onSaveNickname: suspend (String) -> Boolean,
     onSelectStatsPeriod: (StatsPeriod) -> Unit,
@@ -452,6 +473,14 @@ private fun ProfileContent(
                     ProfileHeaderCard(
                         profile = profile,
                         onSaveNickname = onSaveNickname,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+
+                item(key = "profile_account") {
+                    FloraAccountCard(
+                        state = accountState,
+                        actions = accountActions,
                         modifier = Modifier.padding(horizontal = 20.dp),
                     )
                 }

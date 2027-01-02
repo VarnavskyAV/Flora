@@ -95,6 +95,7 @@ fun AppScaffoldTv(
 
     val navItems = listOf(
         Triple(Screen.Main, stringResource(R.string.nav_home), ImageVector.vectorResource(R.drawable.home_menu)),
+        Triple(Screen.Flora, stringResource(R.string.nav_flora), ImageVector.vectorResource(R.drawable.flora_menu)),
         Triple(Screen.Search, stringResource(R.string.nav_search), ImageVector.vectorResource(R.drawable.search_menu)),
         Triple(Screen.Bookmark, stringResource(R.string.nav_bookmarks), ImageVector.vectorResource(R.drawable.favorite_menu)),
         Triple(Screen.Profile, stringResource(R.string.nav_profile), ImageVector.vectorResource(R.drawable.account_menu)),
@@ -105,7 +106,9 @@ fun AppScaffoldTv(
     val railShape = RoundedCornerShape(28.dp)
 
     LaunchedEffect(currentRoute, showNavigation) {
-        if (showNavigation) {
+        // У Flora собственный стартовый фокус: витрина на обзоре или поиск
+        // в каталоге. Иначе рельс перебивал бы его через 50 мс после входа.
+        if (showNavigation && currentRoute != Screen.Flora.route) {
             delay(50.milliseconds)
             val index = navItems.indexOfFirst { it.first.route == currentRoute }
             if (index != -1) {

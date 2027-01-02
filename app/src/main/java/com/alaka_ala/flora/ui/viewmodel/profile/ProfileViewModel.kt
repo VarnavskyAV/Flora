@@ -4,6 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
+import com.alaka_ala.flora.domain.account.FloraAccountController
+import com.alaka_ala.flora.domain.account.FloraAccountResult
+import com.alaka_ala.flora.domain.account.FloraAccountState
+import com.alaka_ala.flora.domain.account.FilmSubmissionCreateResult
+import com.alaka_ala.flora.domain.account.FilmSubmissionsResult
+import com.alaka_ala.flora.domain.account.FloraLinkPollResult
+import com.alaka_ala.flora.domain.account.FloraRestoreResult
+import com.alaka_ala.flora.domain.account.FloraTvLinkRequestResult
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
 import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
 import com.alaka_ala.flora.domain.profile.ProfileRules
@@ -109,6 +117,7 @@ class ProfileViewModel(
     private val settingsRepository: SettingsRepository,
     private val playbackProgressRepository: PlaybackProgressRepository,
     private val backupLanManager: BackupLanManager,
+    private val accountController: FloraAccountController,
 ) : ViewModel() {
 
     private val statsPeriod = MutableStateFlow(StatsPeriod.ALL_TIME)
@@ -125,6 +134,13 @@ class ProfileViewModel(
 
     val lanSendState: StateFlow<BackupLanSendState> = backupLanManager.sendState
     val lanReceiveState: StateFlow<BackupLanReceiveState> = backupLanManager.receiveState
+
+    /**
+     * Состояние необязательного аккаунта Flora. Локальный профиль от него не
+     * зависит: при [com.alaka_ala.flora.domain.account.FloraAccountStatus.LOCAL_ONLY]
+     * или недоступном сервере экран работает с теми же Room-данными.
+     */
+    val accountState: StateFlow<FloraAccountState> = accountController.state
 
     private val statisticsFlow = statsPeriod.flatMapLatest(activityRepository::observeStatistics)
     private val chartFlow = chartPeriod.flatMapLatest(activityRepository::observeChart)
@@ -211,6 +227,35 @@ class ProfileViewModel(
     fun selectChartPeriod(period: ChartPeriod) {
         chartPeriod.value = period
     }
+
+    suspend fun accountLogin(email: String, password: String): FloraAccountResult =
+        accountController.login(email, password)
+
+    suspend fun accountRegister(
+        email: String,
+        password: String,
+        nickname: String?,
+    ): FloraAccountResult = accountController.register(email, password, nickname)
+
+    suspend fun accountLogout(): FloraAccountResult = accountController.logout()
+
+    fun accountSyncNow() {
+        accountController.syncNow()
+    }
+
+    suspend fun accountRestore(): FloraRestoreResult = accountController.restoreFromServer()
+
+    suspend fun requestTvLink(): FloraTvLinkRequestResult = accountController.requestTvLink()
+
+    suspend fun pollTvLink(code: String): FloraLinkPollResult = accountController.pollTvLink(code)
+
+    suspend fun confirmTvLink(code: String): FloraAccountResult = accountController.confirmTvLink(code)
+
+    suspend fun loadFilmSubmissions(page: Int, limit: Int): FilmSubmissionsResult =
+        accountController.loadMyFilmSubmissions(page, limit)
+
+    suspend fun submitFilm(kinopoiskId: Int, note: String?): FilmSubmissionCreateResult =
+        accountController.submitFilm(kinopoiskId, note)
 
     suspend fun updateNickname(raw: String): Boolean {
         return when (val outcome = profileRepository.updateNickname(raw)) {
@@ -473,6 +518,8 @@ class ProfileViewModel(
                         importPreview.value = null
                         pendingImportJson = null
                         importStrategy.value = ImportStrategy.MERGE
+                        // События из импортированной копии тоже должны попасть на сервер.
+                        accountController.onLocalProfileImported()
                         events.send(ProfileEvent.ImportFinished(outcome.value))
                     }
 
@@ -518,6 +565,9 @@ class ProfileViewModel(
                 is ProfileOutcome.Success -> {
                     importPreview.value = null
                     pendingImportJson = null
+                    // Локальный wipe не должен удалять серверную копию: аккаунт
+                    // отключается локально, а сохранённые на сервере данные остаются.
+                    accountController.onLocalProfileWiped()
                     send(ProfileEvent.Message(ProfileMessage.WIPE_SUCCEEDED))
                     refreshStorageInfo()
                     true
@@ -606,6 +656,7 @@ class ProfileViewModelFactory(
     private val settingsRepository: SettingsRepository,
     private val playbackProgressRepository: PlaybackProgressRepository,
     private val backupLanManager: BackupLanManager,
+    private val accountController: FloraAccountController,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -618,6 +669,7 @@ class ProfileViewModelFactory(
                 settingsRepository,
                 playbackProgressRepository,
                 backupLanManager,
+                accountController,
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

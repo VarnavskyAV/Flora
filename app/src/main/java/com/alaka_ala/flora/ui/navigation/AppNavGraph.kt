@@ -2,6 +2,8 @@ package com.alaka_ala.flora.ui.navigation
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -10,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.alaka_ala.flora.R
+import com.alaka_ala.flora.data.catalog.FloraCatalogRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.di.ProfileEnvironment
 import com.alaka_ala.flora.ui.viewmodel.profile.BookmarksViewModel
@@ -24,7 +27,10 @@ import com.alaka_ala.flora.ui.viewmodel.profile.ProfileViewModelFactory
 import com.alaka_ala.flora.ui.viewmodel.search.SearchViewModel
 import com.alaka_ala.flora.ui.viewmodel.search.SearchViewModelFactory
 import com.alaka_ala.flora.ui.viewmodel.update.UpdateViewModel
+import com.alaka_ala.flora.ui.viewmodel.flora.FloraCatalogViewModel
+import com.alaka_ala.flora.ui.viewmodel.flora.FloraCatalogViewModelFactory
 import com.alaka_ala.flora.ui.phone.screens.main.MainScreen
+import com.alaka_ala.flora.ui.common.flora.FloraCatalogScreen
 import com.alaka_ala.flora.ui.phone.screens.about.AboutScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.bookmark.MovieBookmarkScreen
 import com.alaka_ala.flora.ui.phone.screens.collections.CollectionMoviesScreen
@@ -49,6 +55,7 @@ import com.alaka_ala.flora.ui.tv.screens.profile.TvProfileScreen
 import com.alaka_ala.flora.ui.tv.screens.settings.TvAppearanceScreen
 import com.alaka_ala.flora.ui.tv.screens.settings.TvSettingsScreen
 import com.alaka_ala.flora.ui.tv.screens.settings.TvSourceSettingsScreen
+import com.alaka_ala.flora.ui.tv.screens.settings.TvSyncSettingsScreen
 import com.alaka_ala.flora.ui.tv.screens.update.TvUpdateScreen
 
 @Composable
@@ -61,6 +68,11 @@ fun AppNavGraph(
     isTv: Boolean,
     profileEnvironment: ProfileEnvironment,
 ){
+    val appContext = LocalContext.current.applicationContext
+    val floraCatalogRepository = remember(appContext) {
+        FloraCatalogRepository.create(appContext)
+    }
+    
     NavHost(navController = navController, startDestination = Screen.Main.route) {
 
         // ====== MAIN ======
@@ -70,6 +82,18 @@ fun AppNavGraph(
             } else {
                 MainScreen(navController, mainViewModel)
             }
+        }
+
+        // ===== ДОПОЛНИТЕЛЬНЫЙ КАТАЛОГ FLORA =====
+        composable(Screen.Flora.route) {
+            val floraViewModel: FloraCatalogViewModel = viewModel(
+                factory = FloraCatalogViewModelFactory(floraCatalogRepository)
+            )
+            FloraCatalogScreen(
+                navController = navController,
+                viewModel = floraViewModel,
+                isTv = isTv,
+            )
         }
 
         // ===== ПОИСК =====
@@ -157,6 +181,7 @@ fun AppNavGraph(
                     settingsRepository = profileEnvironment.settingsRepository,
                     playbackProgressRepository = profileEnvironment.playbackProgressRepository,
                     backupLanManager = profileEnvironment.backupLanManager,
+                    accountController = profileEnvironment.accountController,
                 )
             )
             if (isTv) {
@@ -197,6 +222,7 @@ fun AppNavGraph(
                     onOpenAppearance = { navController.navigate(Screen.ThemeSettings.route) },
                     onOpenPlayerStyle = { navController.navigate(Screen.PlayerStyle.route) },
                     onOpenSource = { navController.navigate(Screen.SourceSettings.route) },
+                    onOpenSync = { navController.navigate(Screen.SyncSettings.route) },
                     onOpenUpdates = { navController.navigate(Screen.Update.route) },
                     onOpenAbout = { navController.navigate(Screen.About.route) },
                     onBack = { navController.popBackStack() }
@@ -209,6 +235,14 @@ fun AppNavGraph(
         composable(Screen.SourceSettings.route) {
             if (isTv) {
                 TvSourceSettingsScreen(onBack = { navController.popBackStack() })
+            } else {
+                PhoneSettingsScreen(onBack = { navController.popBackStack() })
+            }
+        }
+
+        composable(Screen.SyncSettings.route) {
+            if (isTv) {
+                TvSyncSettingsScreen(onBack = { navController.popBackStack() })
             } else {
                 PhoneSettingsScreen(onBack = { navController.popBackStack() })
             }

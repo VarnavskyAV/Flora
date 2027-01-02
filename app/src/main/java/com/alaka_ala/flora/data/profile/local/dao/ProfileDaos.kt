@@ -178,6 +178,12 @@ interface ActivityEventDao {
     )
     suspend fun getAll(userId: String): List<ActivityEventEntity>
 
+    @Query(
+        "SELECT * FROM activity_events WHERE userId = :userId " +
+            "ORDER BY timestamp ASC, eventId ASC"
+    )
+    fun observeAll(userId: String): Flow<List<ActivityEventEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(event: ActivityEventEntity)
 

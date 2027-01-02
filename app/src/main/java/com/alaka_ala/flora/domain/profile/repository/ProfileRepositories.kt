@@ -2,6 +2,8 @@ package com.alaka_ala.flora.domain.profile.repository
 
 import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
 import com.alaka_ala.flora.domain.profile.model.ActivityChart
+import com.alaka_ala.flora.domain.profile.model.ActivityEvent
+import com.alaka_ala.flora.domain.profile.model.AppSession
 import com.alaka_ala.flora.domain.profile.model.ActivityStatistics
 import com.alaka_ala.flora.domain.profile.model.ChartPeriod
 import com.alaka_ala.flora.domain.profile.model.FavoriteItem
@@ -86,6 +88,12 @@ interface ActivityRepository {
     fun observeStatistics(period: StatsPeriod): Flow<ActivityStatistics>
 
     fun observeChart(period: ChartPeriod): Flow<ActivityChart>
+
+    /** Журнал событий активности в порядке (timestamp, eventId). Нужен синхронизации. */
+    fun observeEvents(): Flow<List<ActivityEvent>>
+
+    /** Сессии активности (время на переднем плане), включая текущую. */
+    fun observeSessions(): Flow<List<AppSession>>
 
     suspend fun startSession(): String
 

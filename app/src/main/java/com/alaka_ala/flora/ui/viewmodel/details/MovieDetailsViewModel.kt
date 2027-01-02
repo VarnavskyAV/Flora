@@ -57,6 +57,12 @@ class MovieDetailsViewModel(
     private val _facts = MutableStateFlow<SectionState<FactItem>>(SectionState.Loading)
     val facts: StateFlow<SectionState<FactItem>> = _facts.asStateFlow()
 
+    // Закладки объявлены до init: collect ниже может прийти синхронно,
+    // и тогда обращение к _isBookmarked не должно встречать null.
+    private var viewEventRecorded = false
+    private val _isBookmarked = MutableStateFlow(false)
+    val isBookmarked: StateFlow<Boolean> = _isBookmarked.asStateFlow()
+
     /**
      * Сохранённая точка именно этого фильма/сериала. Поток читает отдельную
      * запись по id, поэтому история других фильмов и последний просмотр на
@@ -151,12 +157,6 @@ class MovieDetailsViewModel(
             }
         }
     }
-
-
-    // Работа с закладками
-    private var viewEventRecorded = false
-    private val _isBookmarked = MutableStateFlow(false)
-    val isBookmarked: StateFlow<Boolean> = _isBookmarked.asStateFlow()
 
     fun checkBookmark(kinopoiskId: Int) {
         viewModelScope.launch {

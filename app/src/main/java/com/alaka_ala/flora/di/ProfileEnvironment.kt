@@ -18,6 +18,8 @@ import com.alaka_ala.flora.data.profile.local.SettingsRepositoryImpl
 import com.alaka_ala.flora.data.profile.local.UpdatePreferencesRepositoryImpl
 import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.profile.network.lan.AndroidBackupLanManager
+import com.alaka_ala.flora.data.account.flora.FloraAccountManager
+import com.alaka_ala.flora.domain.account.FloraAccountController
 import com.alaka_ala.flora.domain.profile.repository.ActivityRepository
 import com.alaka_ala.flora.domain.profile.repository.AppearanceRepository
 import com.alaka_ala.flora.domain.profile.repository.FavoritesRepository
@@ -46,6 +48,12 @@ class ProfileEnvironment(
     val onboardingRepository: OnboardingRepository,
     val updatePreferencesRepository: UpdatePreferencesRepository,
     val backupLanManager: BackupLanManager,
+    /**
+     * Необязательный аккаунт Flora. Контроллер создаёт соединение с сервером
+     * только для фоновой синхронизации; ни один локальный репозиторий от него
+     * не зависит, поэтому недоступность сервера не ломает приложение.
+     */
+    val accountController: FloraAccountController,
 ) {
     companion object {
         fun create(context: Context, database: LocalDatabase): ProfileEnvironment {
@@ -86,6 +94,17 @@ class ProfileEnvironment(
                 store = preferencesStore,
             )
             val backupLanManager = AndroidBackupLanManager(context.applicationContext)
+            val accountController = FloraAccountManager(
+                context = context.applicationContext,
+                favoritesRepository = favoritesRepository,
+                historyRepository = historyRepository,
+                activityRepository = activityRepository,
+                playbackProgressRepository = playbackProgressRepository,
+                settingsRepository = settingsRepository,
+                appearanceRepository = appearanceRepository,
+                profileRepository = profileRepository,
+                log = log,
+            )
             return ProfileEnvironment(
                 profileRepository = profileRepository,
                 favoritesRepository = favoritesRepository,
@@ -98,6 +117,7 @@ class ProfileEnvironment(
                 onboardingRepository = onboardingRepository,
                 updatePreferencesRepository = updatePreferencesRepository,
                 backupLanManager = backupLanManager,
+                accountController = accountController,
             )
         }
     }

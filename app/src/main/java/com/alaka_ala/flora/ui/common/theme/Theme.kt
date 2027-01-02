@@ -27,46 +27,58 @@ val LocalExtendedColors = staticCompositionLocalOf {
 // ===== Готовые схемы (SYSTEM / LIGHT / DARK) =====
 
 private val DarkAppColorScheme = darkColorScheme(
-    primary = AccentYellow,
-    onPrimary = OnAccent,
-    primaryContainer = AccentYellowDim,
+    primary            = AccentGreen,
+    onPrimary          = OnAccent,
+    primaryContainer   = AccentGreenDim,
     onPrimaryContainer = TextPrimary,
-    secondary = AccentYellow,
-    onSecondary = OnAccent,
-    secondaryContainer = AccentYellowDim,
+
+    secondary            = AccentGreen,
+    onSecondary          = OnAccent,
+    secondaryContainer   = AccentGreenDim,
     onSecondaryContainer = TextPrimary,
-    background = MatteBlack,
+
+    background   = MatteBlack,
     onBackground = TextPrimary,
-    surface = SurfaceDark,
-    onSurface = TextPrimary,
-    surfaceVariant = SurfaceElevated,
+
+    surface          = SurfaceDark,
+    onSurface        = TextPrimary,
+    surfaceVariant   = SurfaceElevated,
     onSurfaceVariant = TextSecondary,
-    outline = Divider,
+
+    outline        = Divider,
     outlineVariant = Divider,
-    error = ErrorRed,
-    onError = Color.White,
+
+    error   = ErrorRed,
+    onError = OnError,
+
     scrim = Color.Black,
 )
 
 private val LightAppColorScheme = lightColorScheme(
-    primary = AccentYellow,
-    onPrimary = OnAccent,
-    primaryContainer = AccentYellowDim,
-    onPrimaryContainer = TextPrimary,
-    secondary = AccentYellow,
-    onSecondary = OnAccent,
-    secondaryContainer = AccentYellowDim,
-    onSecondaryContainer = TextPrimary,
-    background = Color(0xFFFAFAFA),
-    onBackground = Color(0xFF1C1B1F),
-    surface = Color.White,
-    onSurface = Color(0xFF1C1B1F),
-    surfaceVariant = Color(0xFFF0F0F0),
-    onSurfaceVariant = Color(0xFF6B6B6B),
-    outline = Color(0xFFDDDDDD),
-    outlineVariant = Color(0xFFDDDDDD),
-    error = ErrorRed,
-    onError = Color.White,
+    primary            = LightAccent,
+    onPrimary          = OnLightAccent,
+    primaryContainer   = LightAccentContainer,
+    onPrimaryContainer = OnLightAccentContainer,
+
+    secondary            = LightAccent,
+    onSecondary          = OnLightAccent,
+    secondaryContainer   = LightAccentContainer,
+    onSecondaryContainer = OnLightAccentContainer,
+
+    background   = LightBackground,
+    onBackground = LightTextPrimary,
+
+    surface          = LightSurface,
+    onSurface        = LightTextPrimary,
+    surfaceVariant   = LightSurfaceElevated,
+    onSurfaceVariant = LightTextSecondary,
+
+    outline        = LightOutline,
+    outlineVariant = LightOutline,
+
+    error   = LightError,
+    onError = OnLightError,
+
     scrim = Color.Black,
 )
 

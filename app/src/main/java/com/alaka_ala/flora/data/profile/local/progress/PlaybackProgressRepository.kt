@@ -21,6 +21,15 @@ class PlaybackProgressRepository(
     fun observeRecent(limit: Int = 10): Flow<List<PlaybackProgress>> =
         dao.observeRecent(limit).map { items -> items.map { it.toDomain() } }
 
+    /**
+     * Все технические точки просмотра, включая завершённые. Нужны фоновой
+     * синхронизации профиля, чтобы сервер видел то же состояние, что и локальная БД.
+     */
+    fun observeAll(): Flow<List<PlaybackProgress>> =
+        dao.observeAll().map { items -> items.map { it.toDomain() } }
+
+    suspend fun getAll(): List<PlaybackProgress> = dao.getAll().map { it.toDomain() }
+
     suspend fun get(movieId: String): PlaybackProgress? = dao.getById(movieId)?.toDomain()
 
     /** Позиция конкретного фильма или сериала; не зависит от того, последний ли он. */

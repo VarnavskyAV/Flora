@@ -16,8 +16,8 @@ enum class ThemeMode(
 
 data class ThemeConfig(
     val mode: ThemeMode = ThemeMode.DARK,
-    val customPrimary: Color = AccentYellow,
-    val customSecondary: Color = AccentYellow,
+    val customPrimary: Color = AccentGreen,
+    val customSecondary: Color = AccentGreen,
     val customBackground: Color = MatteBlack,
     val navSameAsBackground: Boolean = false,
     val playerStyle: PlayerStyleConfig = PlayerStyleConfig(),

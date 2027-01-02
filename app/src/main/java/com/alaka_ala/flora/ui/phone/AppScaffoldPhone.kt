@@ -125,9 +125,11 @@ private fun BottomBarHost(
     val searchIcon = ImageVector.vectorResource(R.drawable.search_menu)
     val bookmarkIcon = ImageVector.vectorResource(R.drawable.favorite_menu)
     val profileIcon = ImageVector.vectorResource(R.drawable.account_menu)
+    val floraIcon = ImageVector.vectorResource(R.drawable.flora_menu)
 
     val bottomItems = listOf(
         Triple(Screen.Main, stringResource(R.string.nav_home), homeIcon),
+        Triple(Screen.Flora, stringResource(R.string.nav_flora), floraIcon),
         Triple(Screen.Search, stringResource(R.string.nav_search), searchIcon),
         Triple(Screen.Bookmark, stringResource(R.string.nav_bookmarks), bookmarkIcon),
         Triple(Screen.Profile, stringResource(R.string.nav_profile), profileIcon)

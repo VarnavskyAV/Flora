@@ -34,6 +34,9 @@ interface PlaybackProgressDao {
     @Query("SELECT * FROM playback_progress ORDER BY updatedAt DESC")
     suspend fun getAll(): List<PlaybackProgressEntity>
 
+    @Query("SELECT * FROM playback_progress ORDER BY updatedAt DESC")
+    fun observeAll(): Flow<List<PlaybackProgressEntity>>
+
     @Query("DELETE FROM playback_progress")
     suspend fun clearAll()
 }

@@ -3,6 +3,7 @@ package com.alaka_ala.flora.ui.navigation
 
 sealed class Screen(val route: String) {
     object Main : Screen("main")
+    object Flora : Screen("flora")
     object Search : Screen("search")
     object Bookmark : Screen("bookmark")
     object Profile : Screen("profile")
@@ -10,6 +11,7 @@ sealed class Screen(val route: String) {
     object Privacy : Screen("privacy")
     object Settings : Screen("settings")
     object SourceSettings : Screen("settings_source")
+    object SyncSettings : Screen("settings_sync")
     object MovieDetails : Screen("movie/{kinopoiskId}") {
         fun createRoute(id: Int) = "movie/$id"
     }

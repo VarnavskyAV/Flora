@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface as M3Surface
@@ -66,9 +67,12 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
 import com.alaka_ala.flora.BuildConfig
+import com.alaka_ala.flora.FloraApplication
 import com.alaka_ala.flora.R
+import com.alaka_ala.flora.domain.account.AccountSyncFrequency
 import com.alaka_ala.flora.domain.player.source.collapse.CollapsePlaybackPreferences
 import com.alaka_ala.flora.domain.player.source.collapse.CollapseStreamPreference
+import com.alaka_ala.flora.ui.common.account.titleRes
 import com.alaka_ala.flora.ui.common.theme.ThemeConfig
 import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
 
@@ -83,6 +87,7 @@ fun TvSettingsScreen(
     onOpenAppearance: () -> Unit,
     onOpenPlayerStyle: () -> Unit,
     onOpenSource: () -> Unit,
+    onOpenSync: () -> Unit,
     onOpenUpdates: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
@@ -90,6 +95,11 @@ fun TvSettingsScreen(
     val context = LocalContext.current
     val preferences = remember { CollapsePlaybackPreferences(context) }
     val selectedStream = preferences.getPreferredStream()
+    val accountController = remember {
+        (context.applicationContext as FloraApplication).profileEnvironment.accountController
+    }
+    val accountState by accountController.state.collectAsState()
+    val syncFrequency = accountState.syncFrequency
     val firstFocus = remember { FocusRequester() }
 
     BackHandler { onBack() }
@@ -120,6 +130,13 @@ fun TvSettingsScreen(
             badge = stringResource(selectedStream.titleRes),
             icon = Icons.Filled.Tune,
             onClick = onOpenSource,
+        ),
+        SettingsTileData(
+            title = stringResource(R.string.settings_sync_title),
+            description = stringResource(R.string.settings_sync_tv_tile_desc),
+            badge = stringResource(syncFrequency.titleRes()),
+            icon = Icons.Outlined.Sync,
+            onClick = onOpenSync,
         ),
         SettingsTileData(
             title = stringResource(R.string.updates_title),
@@ -175,6 +192,7 @@ fun TvSettingsScreen(
             SettingsOverviewPanel(
                 config = config,
                 stream = selectedStream,
+                syncFrequency = syncFrequency,
                 modifier = Modifier
                     .weight(0.44f)
                     .fillMaxHeight()
@@ -432,6 +450,7 @@ private fun TileBadge(text: String) {
 private fun SettingsOverviewPanel(
     config: ThemeConfig,
     stream: CollapseStreamPreference,
+    syncFrequency: AccountSyncFrequency,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -534,6 +553,11 @@ private fun SettingsOverviewPanel(
                     icon = Icons.Filled.Tune,
                     label = stringResource(R.string.settings_tv_overview_source),
                     value = stringResource(stream.titleRes),
+                )
+                OverviewRow(
+                    icon = Icons.Outlined.Sync,
+                    label = stringResource(R.string.settings_sync_overview_label),
+                    value = stringResource(syncFrequency.titleRes()),
                 )
 
                 Spacer(Modifier.height(14.dp))

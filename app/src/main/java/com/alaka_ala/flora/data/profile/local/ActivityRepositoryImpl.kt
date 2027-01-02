@@ -4,6 +4,8 @@ import com.alaka_ala.flora.data.profile.local.entity.ActivityEventEntity
 import com.alaka_ala.flora.data.profile.local.entity.AppSessionEntity
 import com.alaka_ala.flora.domain.profile.ActivityAggregator
 import com.alaka_ala.flora.domain.profile.model.ActivityChart
+import com.alaka_ala.flora.domain.profile.model.ActivityEvent
+import com.alaka_ala.flora.domain.profile.model.AppSession
 import com.alaka_ala.flora.domain.profile.model.ActivityStatistics
 import com.alaka_ala.flora.domain.profile.model.ChartPeriod
 import com.alaka_ala.flora.domain.profile.model.LOCAL_USER_ID
@@ -47,6 +49,12 @@ class ActivityRepositoryImpl(
                 zone = zone(),
             )
         }
+
+    override fun observeEvents(): Flow<List<ActivityEvent>> =
+        store.activityEventDao.observeAll(userId).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeSessions(): Flow<List<AppSession>> =
+        store.appSessionDao.observeAll(userId).map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun startSession(): String = mutex.withLock {
         val timestamp = now()
