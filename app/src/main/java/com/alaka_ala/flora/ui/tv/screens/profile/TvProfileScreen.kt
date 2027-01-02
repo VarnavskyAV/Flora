@@ -28,23 +28,27 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoDelete
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.WifiFind
 import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.AlertDialog
@@ -65,12 +69,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -81,7 +83,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -116,6 +117,7 @@ import com.alaka_ala.flora.ui.phone.screens.profile.formatDuration
 import com.alaka_ala.flora.ui.phone.screens.profile.formatProfileDate
 import com.alaka_ala.flora.ui.phone.screens.profile.formatSpentTime
 import com.alaka_ala.flora.ui.phone.screens.profile.formatStorageSize
+import com.alaka_ala.flora.ui.phone.screens.profile.localizedProfileNickname
 import com.alaka_ala.flora.ui.phone.screens.profile.profileMessageText
 import com.alaka_ala.flora.ui.phone.screens.profile.readImportFile
 import com.alaka_ala.flora.ui.phone.screens.profile.weekdayName
@@ -125,11 +127,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class TvProfileTab(@param:StringRes val titleRes: Int) {
-    OVERVIEW(R.string.tv_profile_tab_overview),
-    ACTIVITY(R.string.tv_profile_tab_activity),
-    FAVORITES(R.string.tv_profile_tab_favorites),
-    DATA(R.string.tv_profile_tab_data),
+private enum class TvProfileTab(
+    @param:StringRes val titleRes: Int,
+    val icon: ImageVector,
+) {
+    OVERVIEW(R.string.tv_profile_tab_overview, Icons.Outlined.Person),
+    ACTIVITY(R.string.tv_profile_tab_activity, Icons.Outlined.BarChart),
+    FAVORITES(R.string.tv_profile_tab_favorites, Icons.Outlined.FavoriteBorder),
+    DATA(R.string.tv_profile_tab_data, Icons.Outlined.Shield),
 }
 
 @Composable
@@ -334,7 +339,7 @@ fun TvProfileScreen(
         onOpenClearHistory = { showClearHistory = true },
         onOpenWipe = { showWipe = true },
         onOpenPrivacy = { navController.navigate(Screen.Privacy.route) },
-        onOpenAppearance = { navController.navigate(Screen.Settings.route) },
+        onOpenAppearance = { navController.navigate(Screen.ThemeSettings.route) },
         onOpenSettings = { navController.navigate(Screen.Settings.route) },
         onOpenUpdates = { navController.navigate(Screen.Update.route) },
         onOpenAbout = { navController.navigate(Screen.About.route) },
@@ -446,19 +451,6 @@ private fun TvProfileContent(
         mutableStateOf(TvCollectionSection.FAVORITES)
     }
     val profile = state.profile
-    val initialTabFocus = remember { FocusRequester() }
-    val overviewEntryFocus = remember { FocusRequester() }
-    val overviewPeriodFocus = remember { FocusRequester() }
-    val activityEntryFocus = remember { FocusRequester() }
-    val favoritesEntryFocus = remember { FocusRequester() }
-    val dataEntryFocus = remember { FocusRequester() }
-
-    LaunchedEffect(profile != null) {
-        if (profile != null) {
-            withFrameNanos { }
-            runCatching { initialTabFocus.requestFocus() }
-        }
-    }
 
     Box(
         modifier = Modifier
@@ -482,7 +474,7 @@ private fun TvProfileContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(start = 26.dp, top = 14.dp, end = 30.dp, bottom = 14.dp),
+                    .padding(start = 26.dp, top = 16.dp, end = 30.dp, bottom = 14.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -490,56 +482,40 @@ private fun TvProfileContent(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = resources.getString(R.string.tv_profile_eyebrow),
-                            color = colors.primary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 2.sp,
-                        )
-                        Text(
                             text = resources.getString(R.string.profile_title),
                             style = MaterialTheme.typography.headlineMedium.copy(
-                                fontSize = 29.sp,
+                                fontSize = 30.sp,
                                 fontWeight = FontWeight.Bold,
-                                lineHeight = 32.sp,
+                                lineHeight = 34.sp,
                             ),
                             color = colors.onBackground,
                         )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = resources.getString(R.string.profile_subtitle),
+                            fontSize = 13.sp,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
-                    Text(
-                        text = resources.getString(R.string.profile_subtitle),
-                        fontSize = 12.sp,
-                        color = colors.onSurfaceVariant,
-                        textAlign = TextAlign.End,
-                        maxLines = 2,
-                    )
+                    Spacer(Modifier.width(16.dp))
+                    TvLocalProfileBadge()
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     TvProfileTab.entries.forEach { item ->
-                        TvProfileChip(
+                        TvProfileNavTab(
                             text = resources.getString(item.titleRes),
+                            icon = item.icon,
                             selected = tab == item,
                             onClick = { tab = item },
-                            modifier = Modifier
-                                .then(
-                                    if (tab == item) Modifier.focusRequester(initialTabFocus)
-                                    else Modifier
-                                )
-                                .focusProperties {
-                                    down = if (tab == item) {
-                                        when (item) {
-                                            TvProfileTab.OVERVIEW -> overviewEntryFocus
-                                            TvProfileTab.ACTIVITY -> activityEntryFocus
-                                            TvProfileTab.FAVORITES -> favoritesEntryFocus
-                                            TvProfileTab.DATA -> dataEntryFocus
-                                        }
-                                    } else {
-                                        FocusRequester.Cancel
-                                    }
-                                },
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
@@ -557,13 +533,10 @@ private fun TvProfileContent(
                             profile = profile,
                             onEditNickname = onEditNickname,
                             onSelectStatsPeriod = onSelectStatsPeriod,
-                            entryFocus = overviewEntryFocus,
-                            periodFocus = overviewPeriodFocus,
                         )
 
                         TvProfileTab.ACTIVITY -> TvActivityTab(
                             state = state,
-                            entryFocus = activityEntryFocus,
                             onSelectPeriod = onSelectChartPeriod,
                         )
 
@@ -571,7 +544,6 @@ private fun TvProfileContent(
                             state = state,
                             section = collectionSection,
                             onSelectSection = { collectionSection = it },
-                            entryFocus = favoritesEntryFocus,
                             onOpenFavorite = onOpenFavorite,
                             onRemoveFavorite = onRemoveFavorite,
                             onOpenHistory = onOpenHistory,
@@ -581,7 +553,6 @@ private fun TvProfileContent(
 
                         TvProfileTab.DATA -> TvDataTab(
                             state = state,
-                            entryFocus = dataEntryFocus,
                             onExport = onExport,
                             onImport = onImport,
                             onLanSend = onLanSend,
@@ -610,13 +581,45 @@ private fun TvProfileContent(
 }
 
 @Composable
+private fun TvLocalProfileBadge() {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = colors.surface.copy(alpha = 0.62f),
+        border = BorderStroke(
+            1.dp,
+            colors.outlineVariant.copy(alpha = 0.4f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Shield,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = LocalResources.current.getString(R.string.tv_profile_local_badge),
+                color = colors.primary,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 private fun TvOverviewTab(
     state: ProfileUiState,
     profile: UserProfile,
     onEditNickname: () -> Unit,
     onSelectStatsPeriod: (StatsPeriod) -> Unit,
-    entryFocus: FocusRequester,
-    periodFocus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -626,8 +629,6 @@ private fun TvOverviewTab(
         TvIdentityCard(
             profile = profile,
             onEditNickname = onEditNickname,
-            entryFocus = entryFocus,
-            periodFocus = periodFocus,
             modifier = Modifier
                 .width(284.dp)
                 .fillMaxHeight(),
@@ -641,8 +642,6 @@ private fun TvOverviewTab(
             TvTimeCard(
                 state = state,
                 onSelectPeriod = onSelectStatsPeriod,
-                entryFocus = entryFocus,
-                periodFocus = periodFocus,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1.08f),
@@ -661,101 +660,147 @@ private fun TvOverviewTab(
 private fun TvIdentityCard(
     profile: UserProfile,
     onEditNickname: () -> Unit,
-    entryFocus: FocusRequester,
-    periodFocus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
     val colors = MaterialTheme.colorScheme
-    TvProfilePanel(modifier = modifier) {
-        Column(
+    val nickname = localizedProfileNickname(resources, profile.nickname)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.38f)),
+    ) {
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(18.dp),
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colors.primary.copy(alpha = 0.2f),
+                            colors.surface.copy(alpha = 0.84f),
+                            colors.surface.copy(alpha = 0.58f),
+                        )
+                    )
+                ),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(13.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(190.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                colors.primary.copy(alpha = 0.24f),
+                                Color.Transparent,
+                            )
+                        )
+                    ),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(84.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    colors.primary,
-                                    colors.secondary.copy(alpha = 0.82f),
-                                    colors.primary.copy(alpha = 0.68f),
-                                )
-                            )
-                        ),
+                    modifier = Modifier.size(98.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = tvAvatarInitials(profile.nickname),
-                        color = colors.onPrimary,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                            .background(colors.onSurface.copy(alpha = 0.07f)),
                     )
+                    Box(
+                        modifier = Modifier
+                            .size(84.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        colors.primary,
+                                        colors.secondary.copy(alpha = 0.82f),
+                                        colors.primary.copy(alpha = 0.68f),
+                                    )
+                                )
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = tvAvatarInitials(nickname),
+                            color = colors.onPrimary,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = resources.getString(R.string.tv_profile_local_badge),
-                        color = colors.primary,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp,
+
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    text = nickname,
+                    color = colors.onSurface,
+                    fontSize = 25.sp,
+                    lineHeight = 29.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Spacer(Modifier.height(16.dp))
+                TvProfileInfoLine(
+                    text = resources.getString(
+                        R.string.profile_registered,
+                        formatProfileDate(profile.createdAt),
                     )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = profile.nickname,
-                        color = colors.onSurface,
-                        fontSize = 24.sp,
-                        lineHeight = 27.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(8.dp))
+                TvProfileInfoLine(
+                    text = resources.getString(
+                        R.string.tv_profile_last_login,
+                        formatProfileDate(profile.lastLoginAt),
                     )
-                }
+                )
+
+                Spacer(Modifier.weight(1f))
+                TvProfileButton(
+                    text = resources.getString(R.string.profile_edit_button),
+                    onClick = onEditNickname,
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = Icons.Outlined.Edit,
+                )
             }
-
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = resources.getString(
-                    R.string.profile_registered,
-                    formatProfileDate(profile.createdAt),
-                ),
-                color = colors.onSurfaceVariant,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = resources.getString(
-                    R.string.tv_profile_last_login,
-                    formatProfileDate(profile.lastLoginAt),
-                ),
-                color = colors.onSurfaceVariant,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-            )
-
-            Spacer(Modifier.weight(1f))
-            TvProfileButton(
-                text = resources.getString(R.string.profile_edit_button),
-                onClick = onEditNickname,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(entryFocus)
-                    .focusProperties {
-                        up = periodFocus
-                        down = FocusRequester.Cancel
-                    },
-                icon = Icons.Outlined.Edit,
-            )
         }
+    }
+}
+
+@Composable
+private fun TvProfileInfoLine(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(colors.primary.copy(alpha = 0.78f)),
+        )
+        Text(
+            text = text,
+            color = colors.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -763,104 +808,130 @@ private fun TvIdentityCard(
 private fun TvTimeCard(
     state: ProfileUiState,
     onSelectPeriod: (StatsPeriod) -> Unit,
-    entryFocus: FocusRequester,
-    periodFocus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
     val colors = MaterialTheme.colorScheme
     val activity = state.activity
     val totalSeconds = activity?.totalSeconds ?: 0L
+    val caption = when (state.statsPeriod) {
+        StatsPeriod.ALL_TIME -> resources.getString(R.string.profile_period_all_time)
+        StatsPeriod.WEEK -> resources.getString(R.string.profile_period_week)
+        StatsPeriod.MONTH -> resources.getString(R.string.profile_period_month)
+    }
+    val labels = mapOf(
+        StatsPeriod.ALL_TIME to resources.getString(R.string.profile_period_short_all),
+        StatsPeriod.WEEK to resources.getString(R.string.profile_period_short_week),
+        StatsPeriod.MONTH to resources.getString(R.string.profile_period_short_month),
+    )
     TvProfilePanel(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 12.dp),
+                .padding(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
                 Text(
                     text = resources.getString(R.string.profile_time_title),
                     modifier = Modifier.weight(1f),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatsPeriod.entries.forEach { period ->
-                        TvProfileChip(
-                            text = resources.getString(
-                                when (period) {
-                                    StatsPeriod.ALL_TIME -> R.string.profile_period_short_all
-                                    StatsPeriod.WEEK -> R.string.profile_period_short_week
-                                    StatsPeriod.MONTH -> R.string.profile_period_short_month
-                                }
-                            ),
-                            selected = state.statsPeriod == period,
-                            onClick = { onSelectPeriod(period) },
-                            modifier = Modifier
-                                .then(
-                                    if (state.statsPeriod == period) {
-                                        Modifier.focusRequester(periodFocus)
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .focusProperties { down = entryFocus },
-                        )
-                    }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                StatsPeriod.entries.forEach { period ->
+                    TvProfileChip(
+                        text = labels.getValue(period),
+                        selected = state.statsPeriod == period,
+                        onClick = { onSelectPeriod(period) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = formatSpentTime(resources, totalSeconds),
-                fontSize = 25.sp,
-                lineHeight = 30.sp,
+                fontSize = 30.sp,
+                lineHeight = 34.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(2.dp))
             Text(
-                text = resources.getString(
-                    when (state.statsPeriod) {
-                        StatsPeriod.ALL_TIME -> R.string.profile_period_all_time
-                        StatsPeriod.WEEK -> R.string.profile_period_week
-                        StatsPeriod.MONTH -> R.string.profile_period_month
-                    }
-                ),
+                text = caption,
                 fontSize = 11.sp,
                 color = colors.onSurfaceVariant,
             )
 
             Spacer(Modifier.weight(1f))
             HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.36f))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 TvMetric(
                     label = resources.getString(R.string.profile_avg_session),
                     value = formatDuration(resources, activity?.averageSessionSeconds ?: 0L),
                     modifier = Modifier.weight(1f),
                 )
+                TvMetricDivider()
                 TvMetric(
                     label = resources.getString(R.string.profile_sessions_label),
                     value = (activity?.sessionCount ?: 0).toString(),
-                    modifier = Modifier.weight(0.7f),
+                    modifier = Modifier.weight(0.72f),
                 )
+                TvMetricDivider()
                 TvMetric(
                     label = resources.getString(R.string.profile_favorite_day),
                     value = activity?.favoriteWeekday?.let {
                         capitalized(weekdayName(resources, it))
                     } ?: resources.getString(R.string.profile_value_empty),
-                    modifier = Modifier.weight(1.3f),
+                    modifier = Modifier.weight(1.2f),
                 )
             }
         }
     }
+}
+
+@Composable
+private fun TvMetricDivider() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(32.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f)),
+    )
 }
 
 @Composable
@@ -875,30 +946,52 @@ private fun TvWatchStatsCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 10.dp),
+                .padding(16.dp),
         ) {
-            Text(
-                text = resources.getString(R.string.profile_watch_title),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.onSurface,
-            )
-            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TvMetric(
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.secondary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Visibility,
+                        contentDescription = null,
+                        tint = colors.secondary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Text(
+                    text = resources.getString(R.string.profile_watch_title),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TvWatchMetric(
                     label = resources.getString(R.string.profile_watched_movies),
                     value = stats.completedCount.toString(),
-                    modifier = Modifier.weight(0.8f),
+                    modifier = Modifier.weight(1f),
                 )
-                TvMetric(
+                TvWatchMetric(
                     label = resources.getString(R.string.profile_watch_time),
                     value = formatDuration(resources, stats.totalWatchSeconds),
                     modifier = Modifier.weight(1f),
                 )
-                TvMetric(
+                TvWatchMetric(
                     label = resources.getString(R.string.profile_streak),
                     value = if (state.streakDays <= 0) {
                         resources.getString(R.string.profile_streak_zero)
@@ -909,7 +1002,7 @@ private fun TvWatchStatsCard(
                             state.streakDays,
                         )
                     },
-                    modifier = Modifier.weight(1.25f),
+                    modifier = Modifier.weight(1.2f),
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -934,11 +1027,45 @@ private fun TvMetric(
             text = value,
             color = colors.onSurface,
             fontSize = 17.sp,
-            lineHeight = 19.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = label,
+            color = colors.onSurfaceVariant,
+            fontSize = 10.sp,
+            lineHeight = 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun TvWatchMetric(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.surfaceVariant.copy(alpha = 0.28f))
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+    ) {
+        Text(
+            text = value,
+            color = colors.onSurface,
+            fontSize = 18.sp,
+            lineHeight = 22.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        Spacer(Modifier.height(2.dp))
         Text(
             text = label,
             color = colors.onSurfaceVariant,
@@ -953,7 +1080,6 @@ private fun TvMetric(
 @Composable
 private fun TvDataTab(
     state: ProfileUiState,
-    entryFocus: FocusRequester,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onLanSend: () -> Unit,
@@ -1072,17 +1198,30 @@ private fun TvDataTab(
                     fontWeight = FontWeight.Bold,
                 ),
                 color = colors.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = resources.getString(
-                    R.string.profile_storage_used,
-                    formatStorageSize(resources, state.storageBytes),
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.surfaceVariant.copy(alpha = 0.42f),
+                border = BorderStroke(
+                    1.dp,
+                    colors.outlineVariant.copy(alpha = 0.32f),
                 ),
-                fontSize = 12.sp,
-                color = colors.onSurfaceVariant,
-            )
+            ) {
+                Text(
+                    text = resources.getString(
+                        R.string.profile_storage_used,
+                        formatStorageSize(resources, state.storageBytes),
+                    ),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    fontSize = 11.sp,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
             modifier = Modifier
@@ -1092,28 +1231,38 @@ private fun TvDataTab(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            itemsIndexed(dataTiles, key = { _, tile -> tile.title }) { index, tile ->
+            items(dataTiles, key = { tile -> tile.title }) { tile ->
                 TvProfileActionTile(
                     icon = tile.icon,
                     title = tile.title,
                     description = tile.description,
                     onClick = tile.onClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (index == 0) Modifier.focusRequester(entryFocus) else Modifier
-                        ),
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = tile.enabled,
                 )
             }
             item(key = "app_title", span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = resources.getString(R.string.profile_app_section_title),
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onSurfaceVariant,
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 2.dp, top = 6.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(4.dp)
+                            .height(16.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(colors.primary),
+                    )
+                    Text(
+                        text = resources.getString(R.string.profile_app_section_title),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
             }
             items(appTiles, key = { it.title }) { tile ->
                 TvProfileActionTile(
@@ -1151,7 +1300,9 @@ private fun TvNicknameDialog(
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
-    var draft by remember(profile.nickname) { mutableStateOf(profile.nickname) }
+    var draft by remember(profile.nickname) {
+        mutableStateOf(localizedProfileNickname(resources, profile.nickname))
+    }
     var saving by remember { mutableStateOf(false) }
     val normalized = ProfileRules.normalizeNickname(draft)
 

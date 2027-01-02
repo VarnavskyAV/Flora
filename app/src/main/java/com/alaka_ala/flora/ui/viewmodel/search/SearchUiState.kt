@@ -1,5 +1,7 @@
 package com.alaka_ala.flora.ui.viewmodel.search
 
+import androidx.annotation.StringRes
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.enums.OrderParam
 import com.alaka_ala.flora.data.network.kinopoisk.enums.TypeParam
 import com.alaka_ala.flora.data.network.kinopoisk.models.FilteredFilmItem
@@ -8,7 +10,7 @@ import java.time.Year
 sealed interface SearchUiState {
     data object Idle : SearchUiState
     data object Loading : SearchUiState
-    data class Error(val message: String) : SearchUiState
+    data class Error(@StringRes val messageRes: Int) : SearchUiState
     data class Success(
         val items: List<FilteredFilmItem>,
         val totalPages: Int,

@@ -1,5 +1,6 @@
 package com.alaka_ala.flora.data.network.cdn.hdvb.parser.models
 
+import androidx.annotation.StringRes
 import com.google.gson.annotations.SerializedName
 
 data class HDVBVideoInfo(
@@ -37,5 +38,5 @@ data class TranslationData(
 sealed class HdvbResult {
     data class Film(val url: String, val info: HDVBVideoInfo) : HdvbResult()
     data class Serial(val seasons: List<SeasonData>, val info: HDVBVideoInfo) : HdvbResult()
-    data class Error(val message: String) : HdvbResult()
+    data class Error(@StringRes val messageRes: Int) : HdvbResult()
 }

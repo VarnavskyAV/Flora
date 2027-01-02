@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -76,7 +75,6 @@ fun TvFavoritesTab(
     state: ProfileUiState,
     section: TvCollectionSection,
     onSelectSection: (TvCollectionSection) -> Unit,
-    entryFocus: androidx.compose.ui.focus.FocusRequester,
     onOpenFavorite: (FavoriteItem) -> Unit,
     onRemoveFavorite: (FavoriteItem) -> Unit,
     onOpenHistory: (WatchHistory) -> Unit,
@@ -87,63 +85,51 @@ fun TvFavoritesTab(
     val resources = LocalResources.current
     val colors = MaterialTheme.colorScheme
     Column(modifier = modifier.fillMaxSize()) {
+        Text(
+            text = resources.getString(R.string.profile_favorites_title),
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+            color = colors.onBackground,
+        )
+
+        Spacer(Modifier.height(10.dp))
+
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = resources.getString(R.string.profile_favorites_title),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
+            TvProfileChip(
+                text = resources.getString(
+                    R.string.tv_profile_collection_title,
+                    resources.getString(R.string.profile_favorites_section),
+                    state.favorites.size,
                 ),
-                color = colors.onBackground,
+                selected = section == TvCollectionSection.FAVORITES,
+                onClick = { onSelectSection(TvCollectionSection.FAVORITES) },
+                modifier = Modifier.weight(1f),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TvProfileChip(
-                    text = resources.getString(
-                        R.string.tv_profile_collection_title,
-                        resources.getString(R.string.profile_favorites_section),
-                        state.favorites.size,
-                    ),
-                    selected = section == TvCollectionSection.FAVORITES,
-                    onClick = { onSelectSection(TvCollectionSection.FAVORITES) },
-                    modifier = if (section == TvCollectionSection.FAVORITES) {
-                        Modifier.focusRequester(entryFocus)
-                    } else {
-                        Modifier
-                    },
-                )
-                TvProfileChip(
-                    text = resources.getString(
-                        R.string.tv_profile_collection_title,
-                        resources.getString(R.string.profile_started_section),
-                        state.started.size,
-                    ),
-                    selected = section == TvCollectionSection.STARTED,
-                    onClick = { onSelectSection(TvCollectionSection.STARTED) },
-                    modifier = if (section == TvCollectionSection.STARTED) {
-                        Modifier.focusRequester(entryFocus)
-                    } else {
-                        Modifier
-                    },
-                )
-                TvProfileChip(
-                    text = resources.getString(
-                        R.string.tv_profile_collection_title,
-                        resources.getString(R.string.profile_completed_section),
-                        state.completed.size,
-                    ),
-                    selected = section == TvCollectionSection.COMPLETED,
-                    onClick = { onSelectSection(TvCollectionSection.COMPLETED) },
-                    modifier = if (section == TvCollectionSection.COMPLETED) {
-                        Modifier.focusRequester(entryFocus)
-                    } else {
-                        Modifier
-                    },
-                )
-            }
+            TvProfileChip(
+                text = resources.getString(
+                    R.string.tv_profile_collection_title,
+                    resources.getString(R.string.profile_started_section),
+                    state.started.size,
+                ),
+                selected = section == TvCollectionSection.STARTED,
+                onClick = { onSelectSection(TvCollectionSection.STARTED) },
+                modifier = Modifier.weight(1f),
+            )
+            TvProfileChip(
+                text = resources.getString(
+                    R.string.tv_profile_collection_title,
+                    resources.getString(R.string.profile_completed_section),
+                    state.completed.size,
+                ),
+                selected = section == TvCollectionSection.COMPLETED,
+                onClick = { onSelectSection(TvCollectionSection.COMPLETED) },
+                modifier = Modifier.weight(1f),
+            )
         }
 
         Spacer(Modifier.height(12.dp))

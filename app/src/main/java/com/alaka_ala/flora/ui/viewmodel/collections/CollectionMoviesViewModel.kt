@@ -1,7 +1,9 @@
 package com.alaka_ala.flora.ui.viewmodel.collections
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +19,7 @@ data class CollectionUiState(
     val totalPages: Int = 1,
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
     val endReached: Boolean = false,
     /** Сохранённая позиция скролла (индекс первого видимого элемента). */
     val scrollIndex: Int = 0,
@@ -55,7 +57,7 @@ class CollectionMoviesViewModel(
 
     fun loadNextPage() {
         val s = _state.value
-        if (s.isLoading || s.isLoadingMore || s.endReached || s.error != null) return
+        if (s.isLoading || s.isLoadingMore || s.endReached || s.errorRes != null) return
         val key = currentKey ?: return
         fetchPage(key, page = s.page + 1, append = true)
     }
@@ -63,10 +65,10 @@ class CollectionMoviesViewModel(
     fun retry() {
         val key = currentKey ?: return
         if (_state.value.movies.isEmpty()) {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _state.update { it.copy(isLoading = true, errorRes = null) }
             fetchPage(key, page = 1, append = false)
         } else {
-            _state.update { it.copy(error = null) }
+            _state.update { it.copy(errorRes = null) }
             loadNextPage()
         }
     }
@@ -79,8 +81,8 @@ class CollectionMoviesViewModel(
     private fun fetchPage(key: String, page: Int, append: Boolean) {
         viewModelScope.launch {
             _state.update {
-                if (append) it.copy(isLoadingMore = true, error = null)
-                else it.copy(isLoading = true, error = null)
+                if (append) it.copy(isLoadingMore = true, errorRes = null)
+                else it.copy(isLoading = true, errorRes = null)
             }
             try {
                 val response = repository.getCollection(type = key, page = page)
@@ -89,7 +91,7 @@ class CollectionMoviesViewModel(
                         it.copy(
                             isLoading = false,
                             isLoadingMore = false,
-                            error = "Не удалось загрузить раздел"
+                            errorRes = R.string.collection_error
                         )
                     }
                     return@launch
@@ -105,7 +107,7 @@ class CollectionMoviesViewModel(
                         totalPages = totalPages,
                         isLoading = false,
                         isLoadingMore = false,
-                        error = null,
+                        errorRes = null,
                         endReached = page >= totalPages || items.isEmpty()
                     )
                 }
@@ -114,7 +116,7 @@ class CollectionMoviesViewModel(
                     it.copy(
                         isLoading = false,
                         isLoadingMore = false,
-                        error = e.message ?: "Ошибка загрузки"
+                        errorRes = R.string.collection_error
                     )
                 }
             }

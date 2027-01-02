@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
@@ -87,6 +90,7 @@ fun MainScreen(
     val recentProgress by viewModel.recentProgress.collectAsState()
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     Box(
         modifier = Modifier
@@ -128,7 +132,7 @@ fun MainScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = s.message, color = colors.error)
+                        Text(text = stringResource(s.messageRes), color = colors.error)
                         Spacer(Modifier.height(16.dp))
                         Button(
                             onClick = { viewModel.loadHomeData(true) },
@@ -137,7 +141,7 @@ fun MainScreen(
                                 contentColor = colors.onPrimary
                             )
                         ) {
-                            Text("Повторить")
+                            Text(stringResource(R.string.action_retry))
                         }
                     }
                 }
@@ -145,7 +149,7 @@ fun MainScreen(
 
             is UiState.Success -> {
                 val featured = s.data.firstOrNull()?.movies?.firstOrNull()
-                val greeting = remember { homeGreeting() }
+                val greeting = homeGreeting()
                 val continueProgress = recentProgress.firstOrNull()
 
                 LazyColumn(
@@ -215,7 +219,10 @@ fun MainScreen(
                             },
                             onMoreClick = {
                                 navController.navigate(
-                                    Screen.CollectionMovies.createRoute(section.id, section.title)
+                                    Screen.CollectionMovies.createRoute(
+                                        section.id,
+                                        resources.getString(section.titleRes),
+                                    )
                                 )
                             }
                         )
@@ -234,6 +241,7 @@ private fun ContinueWatchingPhone(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(18.dp)
+    val resources = LocalResources.current
 
     Surface(
         onClick = onClick,
@@ -263,14 +271,14 @@ private fun ContinueWatchingPhone(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Продолжить",
+                        text = stringResource(R.string.profile_continue),
                         color = colors.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = progress.title.ifBlank { "Без названия" },
+                        text = progress.title.ifBlank { stringResource(R.string.profile_film_untitled) },
                         color = colors.onBackground,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -278,7 +286,7 @@ private fun ContinueWatchingPhone(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = progress.resumeLabel(),
+                        text = progress.resumeLabel(resources),
                         color = colors.onSurfaceVariant,
                         fontSize = 11.sp,
                         maxLines = 1,
@@ -297,7 +305,7 @@ private fun ContinueWatchingPhone(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Продолжить просмотр",
+                        contentDescription = stringResource(R.string.home_continue_watching),
                         tint = colors.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -343,7 +351,7 @@ private fun HomeHeader(greeting: String) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Что посмотрим?",
+                text = stringResource(R.string.home_title_phone),
                 color = colors.onBackground,
                 fontSize = 26.sp,
                 lineHeight = 30.sp,
@@ -351,7 +359,7 @@ private fun HomeHeader(greeting: String) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Кино и сериалы для вашего вечера",
+                text = stringResource(R.string.home_subtitle_phone),
                 color = colors.onSurfaceVariant,
                 fontSize = 13.sp
             )
@@ -387,7 +395,8 @@ private fun HomeHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(24.dp)
-    val metaLine = movieMetaLine(movie)
+    val resources = LocalResources.current
+    val metaLine = movieMetaLine(movie, resources)
 
     Surface(
         onClick = onClick,
@@ -445,7 +454,7 @@ private fun HomeHeroCard(
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
-                    text = "ВЫБОР FLORA",
+                    text = stringResource(R.string.home_choice_eyebrow),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
@@ -460,7 +469,8 @@ private fun HomeHeroCard(
                     .padding(start = 18.dp, end = 18.dp, bottom = 16.dp)
             ) {
                 Text(
-                    text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
+                    text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
+                        ?: stringResource(R.string.profile_value_empty),
                     color = Color.White,
                     fontSize = 24.sp,
                     lineHeight = 28.sp,
@@ -513,7 +523,7 @@ private fun HomeHeroCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Подробнее",
+                        text = stringResource(R.string.action_more),
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
@@ -556,7 +566,7 @@ fun SectionPhone(
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                text = section.title,
+                text = stringResource(section.titleRes),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -581,7 +591,7 @@ fun SectionPhone(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Все",
+                        text = stringResource(R.string.action_all),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -661,7 +671,7 @@ fun MoreCardPhone(onClick: () -> Unit) {
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Смотреть все",
+                    text = stringResource(R.string.action_watch_all),
                     color = colors.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -673,7 +683,7 @@ fun MoreCardPhone(onClick: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Больше",
+            text = stringResource(R.string.home_more),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -684,7 +694,7 @@ fun MoreCardPhone(onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = "в подборке",
+            text = stringResource(R.string.home_in_collection),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
             color = colors.onSurfaceVariant,
             maxLines = 1
@@ -738,7 +748,8 @@ fun MovieCardPhone(movie: MovieDetailsData, onClick: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
+            text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
+                ?: stringResource(R.string.profile_value_empty),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 17.sp,

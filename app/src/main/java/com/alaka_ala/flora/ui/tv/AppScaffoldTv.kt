@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,26 +86,26 @@ fun AppScaffoldTv(
     val showNavigation = currentRoute != Screen.MovieDetails.route
             && currentRoute?.startsWith("collection") != true
             && currentRoute != Screen.Settings.route
+            && currentRoute != Screen.ThemeSettings.route
+            && currentRoute != Screen.SourceSettings.route
             && currentRoute != Screen.PlayerStyle.route
             && currentRoute != Screen.Update.route
             && currentRoute != Screen.Privacy.route
             && currentRoute != Screen.About.route
 
     val navItems = listOf(
-        Triple(Screen.Main, "Главная", ImageVector.vectorResource(R.drawable.home_menu)),
-        Triple(Screen.Search, "Поиск", ImageVector.vectorResource(R.drawable.search_menu)),
-        Triple(Screen.Bookmark, "Закладки", ImageVector.vectorResource(R.drawable.favorite_menu)),
-        Triple(Screen.Profile, "Профиль", ImageVector.vectorResource(R.drawable.account_menu)),
-        Triple(Screen.Settings, "Настройки", ImageVector.vectorResource(R.drawable.settings_menu))
+        Triple(Screen.Main, stringResource(R.string.nav_home), ImageVector.vectorResource(R.drawable.home_menu)),
+        Triple(Screen.Search, stringResource(R.string.nav_search), ImageVector.vectorResource(R.drawable.search_menu)),
+        Triple(Screen.Bookmark, stringResource(R.string.nav_bookmarks), ImageVector.vectorResource(R.drawable.favorite_menu)),
+        Triple(Screen.Profile, stringResource(R.string.nav_profile), ImageVector.vectorResource(R.drawable.account_menu)),
+        Triple(Screen.Settings, stringResource(R.string.nav_settings), ImageVector.vectorResource(R.drawable.settings_menu))
     )
 
     val focusRequesters = remember { List(navItems.size) { FocusRequester() } }
     val railShape = RoundedCornerShape(28.dp)
 
     LaunchedEffect(currentRoute, showNavigation) {
-        // На профиле начальный фокус ставит сам экран (на первую вкладку),
-        // чтобы с пульта сразу можно было перейти к содержимому.
-        if (showNavigation && currentRoute != Screen.Profile.route) {
+        if (showNavigation) {
             delay(50.milliseconds)
             val index = navItems.indexOfFirst { it.first.route == currentRoute }
             if (index != -1) {

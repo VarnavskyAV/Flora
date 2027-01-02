@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
@@ -77,6 +80,7 @@ fun MovieDetailsScreen(
     navController: NavHostController
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val details by viewModel.detailsState.collectAsState()
     val similar by viewModel.similar.collectAsState()
     val sequels by viewModel.sequels.collectAsState()
@@ -102,7 +106,7 @@ fun MovieDetailsScreen(
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
-                Text(s.message, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(s.messageRes), color = MaterialTheme.colorScheme.error)
             }
         }
 
@@ -156,7 +160,7 @@ fun MovieDetailsScreen(
             val background = MaterialTheme.colorScheme.background
             val description = movie.description?.takeIf { it.isNotBlank() }
                 ?: movie.shortDescription?.takeIf { it.isNotBlank() }
-            val metaLine = movieMetaLine(movie)
+            val metaLine = movieMetaLine(movie, resources)
 
             Box(
                 modifier = Modifier
@@ -297,7 +301,11 @@ fun MovieDetailsScreen(
                                         )
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            text = if (resumePoint != null) "Продолжить" else "Смотреть",
+                                            text = if (resumePoint != null) {
+                                                stringResource(R.string.action_continue)
+                                            } else {
+                                                stringResource(R.string.action_watch)
+                                            },
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1
@@ -323,7 +331,7 @@ fun MovieDetailsScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Filled.Replay,
-                                                contentDescription = "Смотреть сначала",
+                                                contentDescription = stringResource(R.string.action_watch_from_start),
                                                 modifier = Modifier.size(23.dp)
                                             )
                                         }
@@ -369,9 +377,9 @@ fun MovieDetailsScreen(
                                                 Icons.Outlined.FavoriteBorder
                                             },
                                             contentDescription = if (isBookmarked) {
-                                                "Убрать из избранного"
+                                                stringResource(R.string.action_remove_favorite)
                                             } else {
-                                                "Добавить в избранное"
+                                                stringResource(R.string.action_add_favorite)
                                             },
                                             modifier = Modifier.size(24.dp)
                                         )
@@ -381,7 +389,7 @@ fun MovieDetailsScreen(
 
                             if (resumePoint != null) {
                                 ResumeProgress(
-                                    label = resumePoint.resumeLabel(),
+                                    label = resumePoint.resumeLabel(resources),
                                     progress = resumePoint.progressFraction,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -400,7 +408,7 @@ fun MovieDetailsScreen(
                                     .padding(horizontal = 16.dp)
                             ) {
                                 Text(
-                                    text = "О фильме",
+                                    text = stringResource(R.string.details_about),
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.SemiBold
@@ -424,7 +432,7 @@ fun MovieDetailsScreen(
                     if (similarMovies.isNotEmpty()) {
                         item {
                             MovieStrip(
-                                title = "Похожие",
+                                title = stringResource(R.string.details_similar),
                                 movies = similarMovies,
                                 onMovieClick = { id ->
                                     navController.navigate(
@@ -438,7 +446,7 @@ fun MovieDetailsScreen(
                     if (sequelMovies.isNotEmpty()) {
                         item {
                             MovieStrip(
-                                title = "Сиквелы",
+                                title = stringResource(R.string.details_sequels),
                                 movies = sequelMovies,
                                 onMovieClick = { id ->
                                     navController.navigate(
@@ -452,7 +460,7 @@ fun MovieDetailsScreen(
                     if (prequelMovies.isNotEmpty()) {
                         item {
                             MovieStrip(
-                                title = "Приквелы",
+                                title = stringResource(R.string.details_prequels),
                                 movies = prequelMovies,
                                 onMovieClick = { id ->
                                     navController.navigate(
@@ -509,7 +517,7 @@ fun MovieDetailsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Назад",
+                                contentDescription = stringResource(R.string.action_back),
                                 modifier = Modifier.size(22.dp)
                             )
                         }

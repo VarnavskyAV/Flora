@@ -554,13 +554,14 @@ private fun ProfileHeaderCard(
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf(false) }
-    var draft by remember(profile.nickname) { mutableStateOf(profile.nickname) }
+    val visibleNickname = localizedProfileNickname(resources, profile.nickname)
+    var draft by remember(profile.nickname) { mutableStateOf(visibleNickname) }
     var saving by remember { mutableStateOf(false) }
     val normalized = ProfileRules.normalizeNickname(draft)
     val showError = editing && normalized == null
 
     fun startEditing() {
-        draft = profile.nickname
+        draft = visibleNickname
         editing = true
     }
 
@@ -603,7 +604,7 @@ private fun ProfileHeaderCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = avatarInitials(profile.nickname),
+                        text = avatarInitials(visibleNickname),
                         color = colors.onPrimary,
                         fontSize = 27.sp,
                         fontWeight = FontWeight.Bold,
@@ -613,7 +614,7 @@ private fun ProfileHeaderCard(
                 Column(modifier = Modifier.weight(1f)) {
                     if (!editing) {
                         Text(
-                            text = profile.nickname,
+                            text = visibleNickname,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable(role = Role.Button, onClick = { startEditing() }),
@@ -667,7 +668,7 @@ private fun ProfileHeaderCard(
                         ) {
                             TextButton(
                                 onClick = {
-                                    draft = profile.nickname
+                                    draft = visibleNickname
                                     editing = false
                                 },
                                 enabled = !saving,

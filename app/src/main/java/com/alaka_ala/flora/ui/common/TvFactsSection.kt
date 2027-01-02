@@ -22,12 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -101,7 +103,11 @@ fun TvFactsSection(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (expanded) "Свернуть" else "Показать факты",
+                        text = if (expanded) {
+                            stringResource(R.string.facts_collapse)
+                        } else {
+                            stringResource(R.string.facts_show)
+                        },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

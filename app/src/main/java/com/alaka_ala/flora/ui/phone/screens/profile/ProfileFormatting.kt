@@ -4,6 +4,7 @@ import android.content.res.Resources
 import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.profile.model.ProfileFailure
 import com.alaka_ala.flora.domain.profile.transfer.BackupTransferFailure
+import com.alaka_ala.flora.domain.profile.ProfileRules
 import java.text.DateFormat as JavaDateFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -14,12 +15,18 @@ import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
-/**
- * Интерфейс пока полностью русскоязычный (ресурсы по умолчанию — русские),
- * поэтому даты и единицы измерения не должны внезапно переключаться на
- * системный английский. При добавлении других локалей сюда придёт выбранный язык.
- */
-val PROFILE_LOCALE: Locale = Locale.forLanguageTag("ru")
+/** Даты и числа следуют языку устройства вместе с ресурсами интерфейса. */
+val PROFILE_LOCALE: Locale get() = Locale.getDefault()
+
+/** Показывает стандартный никнейм на языке интерфейса, даже если он сохранён по-русски. */
+fun localizedProfileNickname(resources: Resources, nickname: String): String {
+    val localizedDefault = resources.getString(R.string.profile_default_nickname)
+    return if (nickname == ProfileRules.DEFAULT_NICKNAME || nickname == localizedDefault) {
+        localizedDefault
+    } else {
+        nickname
+    }
+}
 
 fun formatDuration(resources: Resources, seconds: Long): String {
     val safeSeconds = seconds.coerceAtLeast(0L)

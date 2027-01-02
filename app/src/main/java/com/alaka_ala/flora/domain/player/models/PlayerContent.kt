@@ -1,5 +1,7 @@
 package com.alaka_ala.flora.domain.player.models
 
+import androidx.annotation.StringRes
+
 /**
  * Поставщик отдаёт только это. Телефон и ТВ не знают про HTML, токены и DTO CDN.
  *
@@ -19,7 +21,7 @@ sealed interface PlayerContent {
         val seasons: List<Season>,
     ) : PlayerContent
 
-    data class Error(val message: String) : PlayerContent
+    data class Error(@StringRes val messageRes: Int) : PlayerContent
 }
 
 enum class StreamKind { Hls, Dash }

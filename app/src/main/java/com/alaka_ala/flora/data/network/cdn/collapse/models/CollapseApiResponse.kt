@@ -3,28 +3,37 @@ package com.alaka_ala.flora.data.network.cdn.collapse.models
 import com.google.gson.annotations.SerializedName
 
 data class CollapseApiResponse(
+    @SerializedName("total")
     val total : Int,
     @SerializedName("prev_page")
     val prevPage : Int?,
     @SerializedName("next_page")
     val nextPage : Int?,
+    @SerializedName("results")
     val results : List<ResponseItem>
 )
 
 data class ResponseItem(
+    @SerializedName("id")
     val id : Int,
+    @SerializedName("name")
     val name : String,
+    @SerializedName("type")
     val type : String, // film, series и другие (надо выяснять какие есть)
+    @SerializedName("age")
     val age : String, // 18+
     val quality : String, // FHD (1080p)
     @SerializedName("origin_name")
     val originName : String,
+    @SerializedName("year")
     val year : Int,
     @SerializedName("activate_time")
     val activateTime : String,
+    @SerializedName("imdb")
     val imdb : String,
     @SerializedName("imdb_id")
     val imdbId : String,
+    @SerializedName("kinopoisk")
     val kinopoisk : String,
     @SerializedName("kinopoisk_id")
     val kinopoiskId : String,
@@ -34,15 +43,21 @@ data class ResponseItem(
     val worldArtId : String,
     @SerializedName("iframe_url")
     val iframeUrl : String,
+    @SerializedName("trailer")
     val trailer : String,
+    @SerializedName("poster")
     val poster : String,
+    @SerializedName("genre")
     val genre : Map<String, String>,
+    @SerializedName("country")
     val country : Map<String, String>,
+    @SerializedName("collection")
     val collection : Map<String, String>,
 
     // Поля актуальные для сериалов
     @SerializedName("serial_status")
     val serialStatus : String?,
+    @SerializedName("seasons")
     val seasons : List<SeasonItem>?
 )
 

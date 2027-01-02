@@ -36,11 +36,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.profile.repository.OnboardingRepository
 import kotlinx.coroutines.launch
 
@@ -139,7 +141,7 @@ private fun PermissionsExplanationDialog(
         textContentColor = colors.onSurfaceVariant,
         title = {
             Text(
-                text = "Разрешения для Flora",
+                text = stringResource(R.string.permissions_title),
                 fontSize = titleSize,
                 fontWeight = FontWeight.Bold
             )
@@ -147,8 +149,7 @@ private fun PermissionsExplanationDialog(
         text = {
             Column {
                 Text(
-                    text = "Чтобы Flora сообщала о новых озвучках любимых фильмов и " +
-                        "сериалов и могла обновляться вне магазина, нужны два разрешения.",
+                    text = stringResource(R.string.permissions_intro),
                     color = colors.onSurfaceVariant,
                     fontSize = bodySize,
                     lineHeight = bodySize * 1.35f
@@ -157,23 +158,23 @@ private fun PermissionsExplanationDialog(
                 Spacer(Modifier.height(if (isTv) 20.dp else 16.dp))
 
                 PermissionReason(
-                    title = "Уведомления",
-                    description = "Сообщим, когда появится новая озвучка.",
+                    title = stringResource(R.string.permissions_notifications_title),
+                    description = stringResource(R.string.permissions_notifications_desc),
                     isTv = isTv
                 )
 
                 Spacer(Modifier.height(if (isTv) 14.dp else 12.dp))
 
                 PermissionReason(
-                    title = "Установка обновлений",
-                    description = "Разрешим установку из неизвестных источников.",
+                    title = stringResource(R.string.permissions_install_title),
+                    description = stringResource(R.string.permissions_install_desc),
                     isTv = isTv
                 )
 
                 Spacer(Modifier.height(if (isTv) 20.dp else 16.dp))
 
                 Text(
-                    text = "Разрешения можно изменить позже в настройках Android.",
+                    text = stringResource(R.string.permissions_note),
                     color = colors.onSurfaceVariant.copy(alpha = 0.75f),
                     fontSize = if (isTv) 14.sp else 12.sp,
                     lineHeight = if (isTv) 19.sp else 16.sp
@@ -185,12 +186,12 @@ private fun PermissionsExplanationDialog(
             // порядок только там: центру пульта соответствует «Разрешить».
             if (isTv) {
                 TextButton(onClick = onLater) {
-                    Text(text = "Не сейчас", fontSize = 17.sp)
+                    Text(text = stringResource(R.string.permissions_not_now), fontSize = 17.sp)
                 }
             } else {
                 Button(onClick = onAllow) {
                     Text(
-                        text = "Разрешить",
+                        text = stringResource(R.string.permissions_allow),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -201,14 +202,14 @@ private fun PermissionsExplanationDialog(
             if (isTv) {
                 Button(onClick = onAllow) {
                     Text(
-                        text = "Разрешить",
+                        text = stringResource(R.string.permissions_allow),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
             } else {
                 TextButton(onClick = onLater) {
-                    Text(text = "Не сейчас", fontSize = 15.sp)
+                    Text(text = stringResource(R.string.permissions_not_now), fontSize = 15.sp)
                 }
             }
         }

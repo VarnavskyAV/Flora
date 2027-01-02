@@ -1,12 +1,14 @@
 package com.alaka_ala.flora.ui.common
 
+import android.content.res.Resources
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.profile.playback.PlaybackProgress
 import java.util.Locale
 
 /** Подпись точки просмотра для компактных кнопок «Продолжить». */
-fun PlaybackProgress.episodeLabel(): String = buildList {
-    seasonNumber?.let { add("Сезон $it") }
-    episodeNumber?.let { add("серия $it") }
+fun PlaybackProgress.episodeLabel(resources: Resources): String = buildList {
+    seasonNumber?.let { add(resources.getString(R.string.common_season_number, it)) }
+    episodeNumber?.let { add(resources.getString(R.string.common_episode_number_lower, it)) }
 }.joinToString(" · ")
 
 /** Время просмотра: «12:34» или «1:02:34» для длинных фильмов. */
@@ -23,8 +25,8 @@ fun formatPlaybackTime(positionMs: Long): String {
 }
 
 /** Общая строка «сезон/серия · время» для карточек на главной. */
-fun PlaybackProgress.resumeLabel(): String {
-    val episode = episodeLabel()
+fun PlaybackProgress.resumeLabel(resources: Resources): String {
+    val episode = episodeLabel(resources)
     val time = formatPlaybackTime(positionMs)
     return if (episode.isBlank()) time else "$episode · $time"
 }

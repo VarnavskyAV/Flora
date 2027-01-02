@@ -41,11 +41,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.update.InstalledVersionInfo
 import com.alaka_ala.flora.data.network.update.UpdateInfo
 import com.alaka_ala.flora.ui.viewmodel.update.RetryAction
@@ -177,7 +179,7 @@ private fun UpdateTopBar(onBack: () -> Unit) {
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
+                    contentDescription = stringResource(R.string.action_back),
                     modifier = Modifier.size(22.dp),
                 )
             }
@@ -189,7 +191,7 @@ private fun UpdateTopBar(onBack: () -> Unit) {
                 .padding(start = 14.dp)
         ) {
             Text(
-                text = "Обновление",
+                text = stringResource(R.string.update_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
@@ -200,7 +202,7 @@ private fun UpdateTopBar(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "Версия приложения и доступные обновления",
+                text = stringResource(R.string.update_subtitle),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -247,7 +249,7 @@ private fun InstalledVersionCard(installed: InstalledVersionInfo) {
             Spacer(Modifier.size(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Текущая версия",
+                    text = stringResource(R.string.update_current_version),
                     fontSize = 12.sp,
                     color = colors.onSurfaceVariant,
                 )
@@ -336,12 +338,12 @@ private fun IdleCard(onCheck: () -> Unit) {
     StatusCard(
         icon = Icons.Outlined.SystemUpdate,
         tint = MaterialTheme.colorScheme.primary,
-        title = "Проверим наличие обновлений",
-        description = "Flora проверит, появилась ли новая версия в официальном источнике.",
+        title = stringResource(R.string.update_check_prompt_title),
+        description = stringResource(R.string.update_check_prompt_desc),
     ) {
         Spacer(Modifier.height(20.dp))
         UpdateActionButton(
-            label = "Проверить обновление",
+            label = stringResource(R.string.update_action_check),
             primary = true,
             isTv = false,
             onClick = onCheck,
@@ -376,14 +378,14 @@ private fun CheckingCard() {
             Spacer(Modifier.size(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Проверяем обновления…",
+                    text = stringResource(R.string.update_checking_title),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Это займёт несколько секунд.",
+                    text = stringResource(R.string.update_checking_desc),
                     fontSize = 14.sp,
                     color = colors.onSurfaceVariant,
                 )
@@ -400,13 +402,16 @@ private fun UpToDateCard(
     StatusCard(
         icon = Icons.Outlined.CheckCircle,
         tint = MaterialTheme.colorScheme.primary,
-        title = "У вас последняя версия",
-        description = "Flora ${installed.versionName} (${installed.versionCode}) — актуальная версия. " +
-            "Когда появится новая, приложение сообщит об этом при запуске.",
+        title = stringResource(R.string.update_up_to_date_title),
+        description = stringResource(
+            R.string.update_up_to_date_desc,
+            installed.versionName,
+            installed.versionCode,
+        ),
     ) {
         Spacer(Modifier.height(20.dp))
         UpdateActionButton(
-            label = "Проверить снова",
+            label = stringResource(R.string.update_action_check_again),
             primary = false,
             isTv = false,
             onClick = onCheck,
@@ -426,8 +431,8 @@ private fun AvailableCard(
     StatusCard(
         icon = Icons.Outlined.SystemUpdate,
         tint = colors.primary,
-        title = "Доступно обновление",
-        description = "В официальном источнике появилась новая версия Flora.",
+        title = stringResource(R.string.update_available_title),
+        description = stringResource(R.string.update_available_desc),
     ) {
         Spacer(Modifier.height(18.dp))
 
@@ -440,8 +445,7 @@ private fun AvailableCard(
         Spacer(Modifier.height(14.dp))
 
         Text(
-            text = "Файл скачается во внутреннюю память приложения. После загрузки откроется " +
-                "системный установщик Android — установка пройдёт без потери данных.",
+            text = stringResource(R.string.update_download_note),
             fontSize = 12.sp,
             lineHeight = 18.sp,
             color = colors.onSurfaceVariant,
@@ -450,7 +454,7 @@ private fun AvailableCard(
         Spacer(Modifier.height(22.dp))
 
         UpdateActionButton(
-            label = "Скачать обновление",
+            label = stringResource(R.string.update_action_download),
             primary = true,
             isTv = false,
             onClick = onDownload,
@@ -463,7 +467,7 @@ private fun AvailableCard(
             onClick = onCheck,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
-            Text("Проверить снова")
+            Text(stringResource(R.string.update_action_check_again))
         }
     }
 }
@@ -476,8 +480,8 @@ private fun DownloadingCard(
     StatusCard(
         icon = Icons.Outlined.Download,
         tint = MaterialTheme.colorScheme.primary,
-        title = "Загрузка обновления",
-        description = "Flora ${state.info.versionName} скачивается во внутреннюю память приложения.",
+        title = stringResource(R.string.update_downloading_title),
+        description = stringResource(R.string.update_downloading_desc, state.info.versionName),
     ) {
         Spacer(Modifier.height(22.dp))
 
@@ -486,8 +490,7 @@ private fun DownloadingCard(
         Spacer(Modifier.height(18.dp))
 
         Text(
-            text = "Если свернуть экран, загрузка продолжится в приложении. " +
-                "Вернуться к прогрессу можно здесь или через диалог обновления.",
+            text = stringResource(R.string.update_downloading_note),
             fontSize = 12.sp,
             lineHeight = 18.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -496,7 +499,7 @@ private fun DownloadingCard(
         Spacer(Modifier.height(20.dp))
 
         UpdateActionButton(
-            label = "Отменить загрузку",
+            label = stringResource(R.string.update_action_cancel_download),
             primary = false,
             isTv = false,
             onClick = onCancel,
@@ -516,22 +519,23 @@ private fun ReadyCard(
     StatusCard(
         icon = Icons.Outlined.CheckCircle,
         tint = colors.primary,
-        title = "Обновление готово",
-        description = "Flora ${state.info.versionName} (${state.info.versionCode}) скачана " +
-            "(${formatUpdateBytes(context, state.apkFile.length())}).",
+        title = stringResource(R.string.update_ready_title),
+        description = stringResource(
+            R.string.update_ready_desc,
+            state.info.versionName,
+            state.info.versionCode,
+            formatUpdateBytes(context, state.apkFile.length()),
+        ),
     ) {
         Spacer(Modifier.height(16.dp))
 
         if (!canInstall) {
             PermissionNote(
-                text = "Нужно разрешить Flora установку приложений из этого источника. " +
-                    "Нажмите «Установить», включите переключатель в настройках Android " +
-                    "и вернитесь в приложение."
+                text = stringResource(R.string.update_install_permission_note)
             )
         } else {
             Text(
-                text = "Нажмите «Установить» — откроется системный установщик Android. " +
-                    "После установки приложение закроется, откройте его снова.",
+                text = stringResource(R.string.update_install_note),
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
                 color = colors.onSurfaceVariant,
@@ -541,7 +545,7 @@ private fun ReadyCard(
         Spacer(Modifier.height(20.dp))
 
         UpdateActionButton(
-            label = "Установить",
+            label = stringResource(R.string.update_action_install),
             primary = true,
             isTv = false,
             onClick = onInstall,
@@ -561,16 +565,16 @@ private fun FailedCard(
         icon = Icons.Outlined.ErrorOutline,
         tint = MaterialTheme.colorScheme.error,
         title = if (isCheckFailure) {
-            "Не удалось проверить обновления"
+            stringResource(R.string.update_failed_check_title)
         } else {
-            "Не удалось обновить приложение"
+            stringResource(R.string.update_failed_app_title)
         },
         description = state.message,
     ) {
         Spacer(Modifier.height(20.dp))
 
         UpdateActionButton(
-            label = "Повторить",
+            label = stringResource(R.string.action_retry),
             primary = true,
             isTv = false,
             onClick = onRetry,
@@ -583,7 +587,7 @@ private fun FailedCard(
                 onClick = onCheck,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text("Проверить наличие обновлений")
+                Text(stringResource(R.string.update_action_check_updates))
             }
         }
     }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,8 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -62,7 +61,6 @@ import com.alaka_ala.flora.ui.phone.screens.profile.weekdayName
 @Composable
 fun TvActivityTab(
     state: ProfileUiState,
-    entryFocus: FocusRequester,
     onSelectPeriod: (ChartPeriod) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -111,11 +109,6 @@ fun TvActivityTab(
                         text = chartPeriodLabel(resources, period),
                         selected = state.chartPeriod == period,
                         onClick = { onSelectPeriod(period) },
-                        modifier = if (state.chartPeriod == period) {
-                            Modifier.focusRequester(entryFocus)
-                        } else {
-                            Modifier
-                        },
                     )
                 }
             }
@@ -138,7 +131,7 @@ fun TvActivityTab(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.Top,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -154,22 +147,40 @@ fun TvActivityTab(
                             Text(
                                 text = resources.getString(
                                     R.string.profile_chart_selected,
-                                    formatChartDate(peak, showYear = true),
-                                    formatDuration(resources, chart.peakSeconds),
+                                    formatChartDate(
+                                        selectedDate ?: peak,
+                                        showYear = true,
+                                    ),
+                                    formatDuration(
+                                        resources,
+                                        selectedBucket?.seconds ?: chart.peakSeconds,
+                                    ),
                                 ),
                                 fontSize = 12.sp,
-                                color = colors.onSurfaceVariant,
+                                color = colors.primary,
+                                fontWeight = FontWeight.SemiBold,
                             )
                         }
-                        Text(
-                            text = resources.getString(
-                                R.string.tv_profile_activity_total,
-                                formatDuration(resources, chart.totalSeconds),
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.primary.copy(alpha = 0.1f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                colors.primary.copy(alpha = 0.26f),
                             ),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primary,
-                        )
+                        ) {
+                            Text(
+                                text = resources.getString(
+                                    R.string.tv_profile_activity_total,
+                                    formatDuration(resources, chart.totalSeconds),
+                                ),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.primary,
+                                maxLines = 1,
+                            )
+                        }
                     }
 
                     Spacer(Modifier.height(8.dp))
@@ -181,21 +192,6 @@ fun TvActivityTab(
                             .fillMaxWidth()
                             .weight(1f),
                     )
-                    if (selectedDate != null) {
-                        Text(
-                            text = resources.getString(
-                                R.string.profile_chart_selected,
-                                formatChartDate(selectedDate, showYear = true),
-                                formatDuration(
-                                    resources,
-                                    selectedBucket?.seconds ?: 0L,
-                                ),
-                            ),
-                            modifier = Modifier.padding(top = 4.dp),
-                            fontSize = 11.sp,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
                 }
             }
         }

@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -125,14 +126,12 @@ private fun BottomBarHost(
     val bookmarkIcon = ImageVector.vectorResource(R.drawable.favorite_menu)
     val profileIcon = ImageVector.vectorResource(R.drawable.account_menu)
 
-    val bottomItems = remember(homeIcon, searchIcon, bookmarkIcon, profileIcon) {
-        listOf(
-            Triple(Screen.Main, "Главная", homeIcon),
-            Triple(Screen.Search, "Поиск", searchIcon),
-            Triple(Screen.Bookmark, "Закладки", bookmarkIcon),
-            Triple(Screen.Profile, "Профиль", profileIcon)
-        )
-    }
+    val bottomItems = listOf(
+        Triple(Screen.Main, stringResource(R.string.nav_home), homeIcon),
+        Triple(Screen.Search, stringResource(R.string.nav_search), searchIcon),
+        Triple(Screen.Bookmark, stringResource(R.string.nav_bookmarks), bookmarkIcon),
+        Triple(Screen.Profile, stringResource(R.string.nav_profile), profileIcon)
+    )
 
     val showBottomBar = currentRoute?.startsWith("movie") != true
             && currentRoute?.startsWith("collection") != true

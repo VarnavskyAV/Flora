@@ -9,6 +9,7 @@ sealed class Screen(val route: String) {
     object ProfileMore : Screen("profile_more")
     object Privacy : Screen("privacy")
     object Settings : Screen("settings")
+    object SourceSettings : Screen("settings_source")
     object MovieDetails : Screen("movie/{kinopoiskId}") {
         fun createRoute(id: Int) = "movie/$id"
     }

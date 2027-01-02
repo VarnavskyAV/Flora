@@ -27,8 +27,14 @@ interface PlayerSource {
     /** Название для выбора источника в плеере. */
     val title: String
 
-    /** Создаёт провайдера каталога. Вызывается при каждом новом сеансе. */
-    fun createDataProvider(): PlayerDataProvider
+    /**
+     * Создаёт провайдера каталога. Вызывается при каждом новом сеансе.
+     * Контекст нужен источникам, у которых есть собственные пользовательские настройки.
+     */
+    fun createDataProvider(context: Context): PlayerDataProvider
+
+    /** Доступен ли в плеере ручной выбор качества видео для этого источника. */
+    val supportsManualVideoQuality: Boolean get() = false
 
     /**
      * Сетевой слой для ExoPlayer: заголовки, cookies, резолвинг ссылок и т. п.

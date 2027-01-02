@@ -1,4 +1,3 @@
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,8 +17,8 @@ android {
         applicationId = "com.alaka_ala.flora"
         minSdk = 28
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.9"
+        versionCode = 11
+        versionName = "1.11"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -39,7 +38,7 @@ android {
 
         debug {
             optimization {
-                enable = true
+                enable = false
             }
             isMinifyEnabled = false
             isShrinkResources = false
@@ -122,6 +121,9 @@ dependencies {
 
     // TV Module
     implementation("androidx.tv:tv-material:1.1.0")
+
+    // FloraLib
+    //implementation("com.github.VarnavskyAV:FloraLib:v1.0")
 
 
 }

@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.ExoPlayer
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.domain.player.PlayerEngine
 import com.alaka_ala.flora.domain.player.PlayerSession
@@ -53,7 +54,7 @@ class PlayerViewModel(
     private val appContext = context.applicationContext
 
     private var source: PlayerSource = PlayerSourceRegistry.resolve(initialSourceId)
-    private var session = PlayerSession(source.createDataProvider())
+    private var session = PlayerSession(source.createDataProvider(appContext))
     private val engine = PlayerEngine(appContext, source.createUpstreamFactory(appContext))
 
     private var loadJob: Job? = null
@@ -72,7 +73,11 @@ class PlayerViewModel(
         PlayerUiState(
             sourceId = source.id.value,
             sources = PlayerSourceRegistry.all.map {
-                PlayerSourceOption(id = it.id.value, title = it.title)
+                PlayerSourceOption(
+                    id = it.id.value,
+                    title = it.title,
+                    supportsManualVideoQuality = it.supportsManualVideoQuality,
+                )
             },
         )
     )
@@ -91,6 +96,8 @@ class PlayerViewModel(
                         isBuffering = eng.isBuffering,
                         positionMs = eng.positionMs,
                         durationMs = eng.durationMs,
+                        videoQualities = eng.videoQualities,
+                        selectedVideoQualityId = eng.selectedVideoQualityId,
                     )
                 }
                 if (eng.currentMediaId != lastMediaId) {
@@ -109,7 +116,13 @@ class PlayerViewModel(
                 lastEnded = eng.ended
                 if (eng.error != lastEngineError) {
                     lastEngineError = eng.error
-                    _uiState.update { it.copy(error = eng.error) }
+                    _uiState.update {
+                        it.copy(
+                            error = eng.error?.let {
+                                appContext.getString(R.string.player_playback_error)
+                            }
+                        )
+                    }
                 }
                 if (eng.isPlaying) requestProgressSave(force = false)
             }
@@ -186,7 +199,10 @@ class PlayerViewModel(
                 engine.clearPlaylist()
                 hasPlayableContent = false
                 _uiState.update {
-                    it.copy(error = t.message?.takeIf(String::isNotBlank) ?: "Не удалось загрузить видео")
+                    it.copy(
+                        error = t.message?.takeIf(String::isNotBlank)
+                            ?: appContext.getString(R.string.player_error_load)
+                    )
                 }
             } finally {
                 _uiState.update { it.copy(isLoadingContent = false) }
@@ -199,7 +215,7 @@ class PlayerViewModel(
         val storedSource = PlayerSourceRegistry.find(PlayerSourceId(saved.sourceId)) ?: return
         if (storedSource.id == source.id) return
 
-        session = PlayerSession(storedSource.createDataProvider())
+        session = PlayerSession(storedSource.createDataProvider(appContext))
         source = storedSource
         engine.setUpstreamFactory(storedSource.createUpstreamFactory(appContext))
         _uiState.update { it.copy(sourceId = storedSource.id.value) }
@@ -221,7 +237,9 @@ class PlayerViewModel(
         if (state.isLoadingContent) return
 
         val target = PlayerSourceRegistry.find(PlayerSourceId(sourceId)) ?: run {
-            _uiState.update { it.copy(sourceError = "Этот источник больше недоступен") }
+            _uiState.update {
+                it.copy(sourceError = appContext.getString(R.string.player_source_unavailable))
+            }
             return
         }
 
@@ -236,12 +254,12 @@ class PlayerViewModel(
         _uiState.update { it.copy(pendingSourceId = target.id.value, sourceError = null) }
         switchJob = viewModelScope.launch {
             try {
-                val candidate = PlayerSession(target.createDataProvider())
+                val candidate = PlayerSession(target.createDataProvider(appContext))
                 var request = candidate.load(state.movieId, 0, 0, 0)
 
-                val loadError = request.snapshot.error
-                if (loadError != null) {
-                    failSourceSwitch(target, loadError)
+                val loadErrorRes = request.snapshot.errorRes
+                if (loadErrorRes != null) {
+                    failSourceSwitch(target, appContext.getString(loadErrorRes))
                     return@launch
                 }
 
@@ -272,7 +290,11 @@ class PlayerViewModel(
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (t: Throwable) {
-                failSourceSwitch(target, t.message?.takeIf(String::isNotBlank) ?: "неизвестная ошибка")
+                failSourceSwitch(
+                    target,
+                    t.message?.takeIf(String::isNotBlank)
+                        ?: appContext.getString(R.string.player_unknown_error),
+                )
             }
         }
     }
@@ -281,7 +303,11 @@ class PlayerViewModel(
         _uiState.update {
             it.copy(
                 pendingSourceId = null,
-                sourceError = "Не удалось открыть «${target.title}»: $message",
+                sourceError = appContext.getString(
+                    R.string.player_source_open_failed,
+                    target.title,
+                    message,
+                ),
             )
         }
     }
@@ -414,6 +440,12 @@ class PlayerViewModel(
         requestProgressSave(force = true)
     }
 
+    /** null возвращает автоматический выбор качества видео. */
+    fun selectVideoQuality(id: String?) {
+        noteUserActivity()
+        engine.selectVideoQuality(id)
+    }
+
     private fun publish(snap: PlayerSnapshot, replaceError: Boolean) {
         val key = _uiState.value.subtitleKey
         val stillThere = key != null && snap.subtitles.any { normalizeSubtitleName(it) == key }
@@ -435,7 +467,11 @@ class PlayerViewModel(
                 currentSeasonEpisodes = snap.episodeNumbers,
                 subtitles = snap.subtitles,
                 subtitleKey = if (stillThere) key else null,
-                error = if (replaceError) snap.error else it.error,
+                error = if (replaceError) {
+                    snap.errorRes?.let { appContext.getString(it) }
+                } else {
+                    it.error
+                },
             )
         }
     }

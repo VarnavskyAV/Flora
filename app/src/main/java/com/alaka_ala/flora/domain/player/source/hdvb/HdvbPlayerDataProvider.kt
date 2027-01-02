@@ -15,7 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @OptIn(UnstableApi::class)
-class HdvbPlayerDataProvider : PlayerDataProvider {
+class HdvbPlayerDataProvider(
+    private val unknownAudioLabel: String = "Audio",
+) : PlayerDataProvider {
 
     override suspend fun fetch(movieId: String): PlayerContent = withContext(Dispatchers.IO) {
         when (val res = RetrofitClientHdvb.parser.fetch(movieId)) {
@@ -40,7 +42,7 @@ class HdvbPlayerDataProvider : PlayerDataProvider {
                                 renditions = episode.translations.orEmpty().map { translation ->
                                     val token = translation.fileToken
                                     Rendition(
-                                        label = translation.title ?: "Озвучка",
+                                        label = translation.title ?: unknownAudioLabel,
                                         stream = token?.let {
                                             MediaStream(
                                                 HdvbResolvingDataSource.TOKEN_SCHEME + it,
@@ -55,7 +57,7 @@ class HdvbPlayerDataProvider : PlayerDataProvider {
                 },
             )
 
-            is HdvbResult.Error -> PlayerContent.Error(res.message)
+            is HdvbResult.Error -> PlayerContent.Error(res.messageRes)
         }
     }
 }

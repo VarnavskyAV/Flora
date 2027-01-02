@@ -6,17 +6,27 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.player.PlayerDataProvider
 import com.alaka_ala.flora.domain.player.PlayerSource
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 
-/** Collapse: свой набор заголовков для запросов к CDN. */
+/**
+ * Collapse: свои заголовки для запросов к CDN и штатный путь `/x-en-x/`
+ * для манифестов и сегментов (без него CDN режет выдачу после 10 запросов).
+ */
 object CollapsePlayerSource : PlayerSource {
     override val id: PlayerSourceId = PlayerSourceId("collapse")
 
     override val title: String = "Collapse"
 
-    override fun createDataProvider(): PlayerDataProvider = CollapsePlayerDataProvider()
+    override val supportsManualVideoQuality: Boolean = true
+
+    override fun createDataProvider(context: Context): PlayerDataProvider =
+        CollapsePlayerDataProvider(
+            preferredStream = CollapsePlaybackPreferences(context).getPreferredStream(),
+            originalAudioLabel = context.getString(R.string.player_audio_original),
+        )
 
     @OptIn(UnstableApi::class)
     override fun createUpstreamFactory(context: Context): DataSource.Factory {
@@ -33,6 +43,6 @@ object CollapsePlayerSource : PlayerSource {
                 )
             )
             .setAllowCrossProtocolRedirects(true)
-        return DefaultDataSource.Factory(context, http)
+        return CollapseXEnxDataSourceFactory(DefaultDataSource.Factory(context, http))
     }
 }

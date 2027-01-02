@@ -43,6 +43,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.enums.OrderParam
 import com.alaka_ala.flora.data.network.kinopoisk.enums.TypeParam
 import com.alaka_ala.flora.data.network.kinopoisk.models.FilteredFilmItem
@@ -302,7 +304,7 @@ private fun SearchHeader(
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
     ) {
         Text(
-            text = "Поиск",
+            text = stringResource(R.string.search_title),
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold
@@ -311,7 +313,7 @@ private fun SearchHeader(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = "Фильмы, сериалы, жанры и годы",
+            text = stringResource(R.string.search_subtitle),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             color = colors.onSurfaceVariant
         )
@@ -362,7 +364,7 @@ private fun SearchField(
         modifier = modifier.fillMaxWidth(),
         placeholder = {
             Text(
-                "Поиск фильмов…",
+                stringResource(R.string.search_hint),
                 color = colors.onSurfaceVariant
             )
         },
@@ -378,7 +380,7 @@ private fun SearchField(
                 IconButton(onClick = onClear) {
                     Icon(
                         Icons.Default.Clear,
-                        contentDescription = "Очистить",
+                        contentDescription = stringResource(R.string.action_clear),
                         tint = colors.onSurfaceVariant
                     )
                 }
@@ -457,7 +459,7 @@ private fun FilterButton(
             ) {
                 Icon(
                     imageVector = Icons.Default.FilterList,
-                    contentDescription = "Фильтры",
+                    contentDescription = stringResource(R.string.content_desc_filters),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -513,7 +515,7 @@ private fun SearchSuggestions(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "Искать «$query»",
+                            text = stringResource(R.string.search_submit, query),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -534,7 +536,7 @@ private fun SearchSuggestions(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Недавние запросы",
+                        text = stringResource(R.string.search_recent),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold
@@ -543,7 +545,7 @@ private fun SearchSuggestions(
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = onClearHistory) {
-                        Text("Очистить")
+                        Text(stringResource(R.string.action_clear))
                     }
                 }
             }
@@ -606,7 +608,7 @@ private fun HistorySuggestionRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Удалить запрос",
+                    contentDescription = stringResource(R.string.content_desc_remove_query),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
@@ -630,7 +632,7 @@ private fun SearchContent(
         SearchUiState.Idle -> SearchPlaceholder()
         SearchUiState.Loading -> SearchLoading()
         is SearchUiState.Error -> SearchError(
-            message = state.message,
+            message = stringResource(state.messageRes),
             onRetry = onRetry
         )
         is SearchUiState.Success -> {
@@ -674,7 +676,7 @@ private fun SearchPlaceholder() {
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Что будем искать?",
+            text = stringResource(R.string.search_idle_title),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
@@ -684,7 +686,7 @@ private fun SearchPlaceholder() {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Введите название фильма, сериала или жанр — результаты появятся здесь.",
+            text = stringResource(R.string.search_idle_desc),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -707,7 +709,7 @@ private fun SearchLoading() {
             CircularProgressIndicator(color = colors.primary)
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Ищем фильмы…",
+                text = stringResource(R.string.search_loading),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
@@ -743,7 +745,7 @@ private fun SearchError(
                 contentColor = colors.onPrimary
             )
         ) {
-            Text("Повторить")
+            Text(stringResource(R.string.action_retry))
         }
     }
 }
@@ -775,7 +777,7 @@ private fun SearchEmpty() {
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Ничего не найдено",
+            text = stringResource(R.string.search_empty_title),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
@@ -785,7 +787,7 @@ private fun SearchEmpty() {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Попробуйте изменить запрос или фильтры",
+            text = stringResource(R.string.search_empty_desc),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -954,14 +956,14 @@ private fun FiltersBottomSheet(
         )
         {
             Text(
-                "Фильтры",
+                stringResource(R.string.filter_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             // Сортировка
             Text(
-                "Сортировка",
+                stringResource(R.string.filter_sort),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -970,14 +972,14 @@ private fun FiltersBottomSheet(
                     FilterChip(
                         selected = local.order == p,
                         onClick = { local = local.copy(order = p) },
-                        label = { Text(p.label) }
+                        label = { Text(stringResource(p.labelRes)) }
                     )
                 }
             }
 
             // Тип
             Text(
-                "Тип",
+                stringResource(R.string.filter_type),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -989,14 +991,14 @@ private fun FiltersBottomSheet(
                     FilterChip(
                         selected = local.type == p,
                         onClick = { local = local.copy(type = p) },
-                        label = { Text(p.label) }
+                        label = { Text(stringResource(p.labelRes)) }
                     )
                 }
             }
 
             // Рейтинг — RangeSlider 0..10 с шагом 1
             Text(
-                "Рейтинг: ${local.ratingFrom} — ${local.ratingTo}",
+                stringResource(R.string.search_filter_rating_range, local.ratingFrom, local.ratingTo),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -1018,7 +1020,7 @@ private fun FiltersBottomSheet(
 
             // Год — RangeSlider MIN_YEAR..MAX_YEAR с шагом 1
             Text(
-                "Год: ${local.yearFrom} — ${local.yearTo}",
+                stringResource(R.string.search_filter_year_range, local.yearFrom, local.yearTo),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -1043,7 +1045,7 @@ private fun FiltersBottomSheet(
                 OutlinedButton(
                     onClick = onReset,
                     modifier = Modifier.weight(1f)
-                ) { Text("Сбросить") }
+                ) { Text(stringResource(R.string.action_reset)) }
                 Button(
                     onClick = {
                         val fixed = local.copy(
@@ -1055,7 +1057,7 @@ private fun FiltersBottomSheet(
                         onApply(fixed)
                     },
                     modifier = Modifier.weight(1f)
-                ) { Text("Применить") }
+                ) { Text(stringResource(R.string.action_apply)) }
             }
         }
     }

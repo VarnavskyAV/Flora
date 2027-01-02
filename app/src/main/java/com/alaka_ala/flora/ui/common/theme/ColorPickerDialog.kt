@@ -27,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.alaka_ala.flora.R
 import kotlin.math.abs
 
 /**
@@ -53,12 +55,14 @@ fun ColorPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onConfirm(current) }) { Text("Применить") }
+            TextButton(onClick = { onConfirm(current) }) {
+                Text(stringResource(R.string.action_apply))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
-        title = { Text("Свой цвет") },
+        title = { Text(stringResource(R.string.color_picker_title)) },
         text = {
             Column {
                 // Превью
@@ -82,7 +86,7 @@ fun ColorPickerDialog(
 
                 Spacer(Modifier.height(16.dp))
 
-                Text("Оттенок", color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.color_picker_hue), color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = hue,
                     onValueChange = { hue = it },
@@ -94,7 +98,7 @@ fun ColorPickerDialog(
                     )
                 )
 
-                Text("Насыщенность", color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.color_picker_saturation), color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = saturation,
                     onValueChange = { saturation = it },
@@ -106,7 +110,7 @@ fun ColorPickerDialog(
                     )
                 )
 
-                Text("Яркость", color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.color_picker_brightness), color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = lightness,
                     onValueChange = { lightness = it },

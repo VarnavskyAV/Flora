@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.cdn.hdvb.RetrofitClientHdvb
 import com.alaka_ala.flora.domain.player.PlayerDataProvider
 import com.alaka_ala.flora.domain.player.PlayerEngine
@@ -19,7 +20,10 @@ object HdvbPlayerSource : PlayerSource {
 
     private val tokenCache = ConcurrentHashMap<String, String>()
 
-    override fun createDataProvider(): PlayerDataProvider = HdvbPlayerDataProvider()
+    override fun createDataProvider(context: Context): PlayerDataProvider =
+        HdvbPlayerDataProvider(
+            unknownAudioLabel = context.getString(R.string.player_audio_unknown),
+        )
 
     @OptIn(UnstableApi::class)
     override fun createUpstreamFactory(context: Context): DataSource.Factory =

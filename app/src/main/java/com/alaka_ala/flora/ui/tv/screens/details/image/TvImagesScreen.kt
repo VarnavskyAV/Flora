@@ -34,11 +34,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.ImageItems
 import com.alaka_ala.flora.ui.viewmodel.details.SectionState
 import com.alaka_ala.flora.ui.viewmodel.images.ImagesViewModel
@@ -56,9 +58,9 @@ fun TvImagesScreen(
     }
 
     val types = listOf(
-        "STILL" to "Кадры",
-        "POSTER" to "Постеры",
-        "WALLPAPER" to "Обои"
+        "STILL" to stringResource(R.string.images_stills),
+        "POSTER" to stringResource(R.string.images_posters),
+        "WALLPAPER" to stringResource(R.string.images_wallpapers)
     )
 
     Column(
@@ -84,7 +86,7 @@ fun TvImagesScreen(
             SectionState.Empty -> {
                 Box(Modifier.fillMaxSize(), Alignment.Center) {
                     Text(
-                        "Нет изображений",
+                        stringResource(R.string.images_empty),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

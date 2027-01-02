@@ -1,6 +1,7 @@
 package com.alaka_ala.flora.ui.tv.screens.profile
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,7 +62,9 @@ fun TvProfileChip(
     val shape = RoundedCornerShape(50)
     TvSurface(
         onClick = onClick,
-        modifier = modifier.height(40.dp),
+        modifier = modifier
+            .height(40.dp)
+            .semantics { this.selected = selected },
         shape = ClickableSurfaceDefaults.shape(shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) {
@@ -98,6 +103,78 @@ fun TvProfileChip(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * Крупная вкладка ТВ-раздела. Это один фокусный узел без ручных связей
+ * focusProperties: направления перехода вычисляет сама система фокуса Compose.
+ */
+@Composable
+fun TvProfileNavTab(
+    text: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(18.dp)
+    TvSurface(
+        onClick = onClick,
+        modifier = modifier
+            .height(48.dp)
+            .semantics { this.selected = selected },
+        shape = ClickableSurfaceDefaults.shape(shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) {
+                colors.primary.copy(alpha = 0.18f)
+            } else {
+                colors.surface.copy(alpha = 0.56f)
+            },
+            contentColor = if (selected) colors.primary else colors.onSurfaceVariant,
+            focusedContainerColor = colors.primary,
+            focusedContentColor = colors.onPrimary,
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(
+                    1.dp,
+                    if (selected) colors.primary.copy(alpha = 0.4f)
+                    else colors.outlineVariant.copy(alpha = 0.32f),
+                ),
+                shape = shape,
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.82f)),
+                shape = shape,
+            ),
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            TvIcon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(19.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            TvText(
+                text = text,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -275,14 +352,15 @@ fun TvProfileActionTile(
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .padding(2.dp),
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(LocalContentColor.current.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
                 TvIcon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(23.dp),
                 )
             }
             Column(modifier = Modifier.weight(1f)) {

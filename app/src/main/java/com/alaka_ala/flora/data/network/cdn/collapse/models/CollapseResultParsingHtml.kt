@@ -11,7 +11,12 @@ data class CollapseResultParsingHtml(
 
     // Поля свойственные для сериала
     val id : Int,
-    val seasons : List<SeasonObjectItem>
+    val seasons : List<SeasonObjectItem>?,
+
+    // Случайное имя и значение параметра, который JS-плеер страницы
+    // добавляет к URL потоков. Нужен, чтобы запрос совпадал со штатным плеером.
+    val tokenName: String? = null,
+    val tokenValue: String? = null,
 )
 
 
@@ -41,4 +46,3 @@ data class EpisodeObjectItem (
     val audio : AudioObjectItem,
     val cc : List<SubtitleObjectItem>
 )
-

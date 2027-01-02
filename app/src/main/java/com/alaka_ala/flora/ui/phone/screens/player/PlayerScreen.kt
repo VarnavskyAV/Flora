@@ -24,8 +24,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -42,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -50,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
+import com.alaka_ala.flora.R
+import com.alaka_ala.flora.domain.player.models.VideoQualityOption
 import com.alaka_ala.flora.domain.player.util.normalizeSubtitleName
 import com.alaka_ala.flora.ui.viewmodel.player.PlayerViewModel
 import com.alaka_ala.flora.ui.common.player.formatTime
@@ -81,6 +86,8 @@ fun PlayerScreen(
     val view = LocalView.current
     val exoPlayer = vm.player
     val palette = resolvePlayerPalette(playerStyle)
+    val currentSource = state.sources.firstOrNull { it.id == state.sourceId }
+    val showVideoQuality = currentSource?.supportsManualVideoQuality == true
 
     // Автоскрытие контролов
     LaunchedEffect(
@@ -333,6 +340,10 @@ fun PlayerScreen(
                 episodeIndex = state.episodeIndex,
                 subtitles = state.subtitles,
                 subtitleKey = state.subtitleKey,
+                videoQualities = state.videoQualities,
+                selectedVideoQualityId = state.selectedVideoQualityId,
+                showVideoQuality = showVideoQuality,
+                videoQualityEnabled = state.pendingSourceId == null && !state.isLoadingContent,
                 onSelectTranslation = vm::selectTranslation,
                 onSelectSeason = vm::selectSeason,
                 onSelectEpisode = {
@@ -340,6 +351,7 @@ fun PlayerScreen(
                     vm.closePanel()
                 },
                 onSelectSubtitle = vm::selectSubtitle,
+                onSelectVideoQuality = vm::selectVideoQuality,
                 onDismiss = { vm.closePanel() },
                 palette = palette,
                 modifier = panelModifier.align(Alignment.BottomCenter)
@@ -438,7 +450,7 @@ fun PlayerTopBar(
     ) {
         PlayerCircleIconButton(
             icon = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Назад",
+            contentDescription = stringResource(R.string.action_back),
             onClick = onBack,
             palette = palette,
             size = 40.dp,
@@ -453,7 +465,7 @@ fun PlayerTopBar(
         )
         PlayerCircleIconButton(
             icon = resizeMode.icon,
-            contentDescription = resizeMode.label,
+            contentDescription = stringResource(resizeMode.labelRes),
             onClick = onCycleResize,
             palette = palette,
             size = 40.dp,
@@ -461,7 +473,7 @@ fun PlayerTopBar(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             PlayerCircleIconButton(
                 icon = Icons.Default.PictureInPicture,
-                contentDescription = "Картинка в картинке",
+                contentDescription = stringResource(R.string.content_desc_pip),
                 onClick = onPip,
                 palette = palette,
                 size = 40.dp,
@@ -490,7 +502,7 @@ fun PlayerCenterControls(
         if (showSkipPrevNext) {
             PlayerCircleIconButton(
                 icon = Icons.Default.SkipPrevious,
-                contentDescription = "Предыдущая серия",
+                contentDescription = stringResource(R.string.content_desc_prev_episode),
                 onClick = onPrev,
                 palette = palette,
                 size = 48.dp,
@@ -498,14 +510,18 @@ fun PlayerCenterControls(
         }
         PlayerCircleIconButton(
             icon = Icons.Default.Replay10,
-            contentDescription = "Назад 10 секунд",
+            contentDescription = stringResource(R.string.content_desc_seek_back),
             onClick = onRewind,
             palette = palette,
             size = 48.dp,
         )
         PlayerCircleIconButton(
             icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-            contentDescription = if (isPlaying) "Пауза" else "Играть",
+            contentDescription = if (isPlaying) {
+                stringResource(R.string.content_desc_pause)
+            } else {
+                stringResource(R.string.content_desc_play)
+            },
             onClick = onPlayPause,
             palette = palette,
             size = 78.dp,
@@ -513,7 +529,7 @@ fun PlayerCenterControls(
         )
         PlayerCircleIconButton(
             icon = Icons.Default.Forward10,
-            contentDescription = "Вперёд 10 секунд",
+            contentDescription = stringResource(R.string.content_desc_seek_forward),
             onClick = onForward,
             palette = palette,
             size = 48.dp,
@@ -521,7 +537,7 @@ fun PlayerCenterControls(
         if (showSkipPrevNext) {
             PlayerCircleIconButton(
                 icon = Icons.Default.SkipNext,
-                contentDescription = "Следующая серия",
+                contentDescription = stringResource(R.string.content_desc_next_episode),
                 onClick = onNext,
                 palette = palette,
                 size = 48.dp,
@@ -597,7 +613,7 @@ fun PlayerBottomBar(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Источники",
+                            text = stringResource(R.string.player_panel_sources),
                             color = palette.inactiveContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -677,10 +693,15 @@ fun SourcesPanel(
     episodeIndex: Int,
     subtitles: List<String>,
     subtitleKey: String?,
+    videoQualities: List<VideoQualityOption>,
+    selectedVideoQualityId: String?,
+    showVideoQuality: Boolean,
+    videoQualityEnabled: Boolean,
     onSelectTranslation: (Int) -> Unit,
     onSelectSeason: (Int) -> Unit,
     onSelectEpisode: (Int) -> Unit,
     onSelectSubtitle: (String?) -> Unit,
+    onSelectVideoQuality: (String?) -> Unit,
     onDismiss: () -> Unit,
     palette: PlayerPalette,
     modifier: Modifier = Modifier,
@@ -694,6 +715,7 @@ fun SourcesPanel(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             .background(Color.Black.copy(alpha = 0.95f))
+            .verticalScroll(rememberScrollState())
             .padding(vertical = 16.dp)
     ) {
         Row(
@@ -701,14 +723,14 @@ fun SourcesPanel(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Источники",
+                text = stringResource(R.string.player_panel_sources),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.weight(1f))
             PlayerCircleIconButton(
                 icon = Icons.Default.Close,
-                contentDescription = "Закрыть",
+                contentDescription = stringResource(R.string.action_close),
                 onClick = onDismiss,
                 palette = palette,
                 size = 40.dp,
@@ -716,7 +738,7 @@ fun SourcesPanel(
         }
 
         if (sources.isNotEmpty()) {
-            PanelLabel("Провайдер")
+            PanelLabel(stringResource(R.string.player_panel_provider))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -746,7 +768,10 @@ fun SourcesPanel(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Загрузка «${pendingSourceTitle ?: "источника"}»…",
+                        text = stringResource(
+                            R.string.player_loading_source,
+                            pendingSourceTitle ?: stringResource(R.string.player_source_fallback),
+                        ),
                         color = Color.White.copy(alpha = 0.75f),
                         fontSize = 13.sp
                     )
@@ -767,8 +792,39 @@ fun SourcesPanel(
             Spacer(Modifier.height(12.dp))
         }
 
+        if (showVideoQuality && videoQualities.isNotEmpty()) {
+            PanelLabel(stringResource(R.string.player_panel_quality))
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item(key = "video_quality_auto") {
+                    PlayerChip(
+                        text = stringResource(R.string.player_panel_auto),
+                        selected = selectedVideoQualityId == null,
+                        enabled = videoQualityEnabled,
+                        onClick = { onSelectVideoQuality(null) },
+                        palette = palette,
+                    )
+                }
+                itemsIndexed(
+                    items = videoQualities,
+                    key = { _, quality -> "video_quality_${quality.id}" },
+                ) { _, quality ->
+                    PlayerChip(
+                        text = quality.label,
+                        selected = quality.id == selectedVideoQualityId,
+                        enabled = videoQualityEnabled,
+                        onClick = { onSelectVideoQuality(quality.id) },
+                        palette = palette,
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
         if (translations.isNotEmpty()) {
-            PanelLabel("Озвучка")
+            PanelLabel(stringResource(R.string.player_panel_audio))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -786,14 +842,14 @@ fun SourcesPanel(
 
         if (seasons.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            PanelLabel("Сезон")
+            PanelLabel(stringResource(R.string.player_panel_season))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 itemsIndexed(seasons) { idx, s ->
                     PlayerChip(
-                        text = "Сезон ${s.number}",
+                        text = stringResource(R.string.common_season_number, s.number),
                         selected = idx == seasonIndex,
                         onClick = { onSelectSeason(idx) },
                         palette = palette,
@@ -804,7 +860,7 @@ fun SourcesPanel(
 
         if (episodes.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            PanelLabel("Серия")
+            PanelLabel(stringResource(R.string.player_panel_episode))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -822,14 +878,14 @@ fun SourcesPanel(
 
         if (subtitles.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            PanelLabel("Субтитры")
+            PanelLabel(stringResource(R.string.player_panel_subtitles))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
                     PlayerChip(
-                        text = "Выкл",
+                        text = stringResource(R.string.player_panel_off),
                         selected = subtitleKey == null,
                         onClick = { onSelectSubtitle(null) },
                         palette = palette,
@@ -936,7 +992,11 @@ private fun BoxScope.ResizeModeBadge(
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(8.dp))
-            Text(mode.label, color = palette.inactiveContent, fontSize = 14.sp)
+            Text(
+                stringResource(mode.labelRes),
+                color = palette.inactiveContent,
+                fontSize = 14.sp
+            )
         }
     }
 }

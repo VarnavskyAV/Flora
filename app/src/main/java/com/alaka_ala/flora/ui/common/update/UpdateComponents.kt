@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text as TvText
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.ui.viewmodel.update.UpdateUiState
 
 /** Размер файла в человекочитаемом виде («6,0 МБ»). */
@@ -47,11 +49,17 @@ fun UpdateUiState.Downloading.progressFraction(): Float? =
 @Composable
 fun downloadProgressLabel(state: UpdateUiState.Downloading): String {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val total = state.totalBytes
     val downloaded = formatUpdateBytes(context, state.downloadedBytes)
     return if (total != null && total > 0L) {
         val percent = ((state.downloadedBytes * 100L) / total).coerceIn(0L, 100L)
-        "$percent% · $downloaded из ${formatUpdateBytes(context, total)}"
+        resources.getString(
+            R.string.update_progress,
+            percent.toInt(),
+            downloaded,
+            formatUpdateBytes(context, total),
+        )
     } else {
         downloaded
     }

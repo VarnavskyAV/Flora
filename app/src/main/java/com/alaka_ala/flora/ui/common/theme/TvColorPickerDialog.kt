@@ -31,7 +31,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.alaka_ala.flora.R
 import kotlin.math.abs
 
 @Composable
@@ -52,12 +54,14 @@ fun TvColorPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onConfirm(current) }) { Text("Применить") }
+            TextButton(onClick = { onConfirm(current) }) {
+                Text(stringResource(R.string.action_apply))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
-        title = { Text("Свой цвет") },
+        title = { Text(stringResource(R.string.color_picker_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Превью
@@ -81,7 +85,7 @@ fun TvColorPickerDialog(
 
                 // Оттенок
                 ChannelRow(
-                    label = "Оттенок",
+                    label = stringResource(R.string.color_picker_hue),
                     value = hue,
                     range = 0f..360f,
                     step = 5f,
@@ -90,7 +94,7 @@ fun TvColorPickerDialog(
 
                 // Насыщенность
                 ChannelRow(
-                    label = "Насыщенность",
+                    label = stringResource(R.string.color_picker_saturation),
                     value = saturation,
                     range = 0f..1f,
                     step = 0.02f,
@@ -99,7 +103,7 @@ fun TvColorPickerDialog(
 
                 // Яркость
                 ChannelRow(
-                    label = "Яркость",
+                    label = stringResource(R.string.color_picker_brightness),
                     value = lightness,
                     range = 0f..1f,
                     step = 0.02f,

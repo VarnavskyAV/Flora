@@ -319,4 +319,370 @@
     <string name="about_privacy_note">Профиль и история хранятся локально на устройстве.</string>
     <string name="about_check_updates">Проверить обновления</string>
     <string name="about_copyright" translatable="false">© %1$d Flora</string>
+
+    <!-- Строки экранов приложения (RU/EN/BE/UK) -->
+
+    <!-- Common actions and descriptions -->
+    <string name="action_back">Назад</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_apply">Применить</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_reset">Сбросить</string>
+    <string name="action_continue">Продолжить</string>
+    <string name="action_watch">Смотреть</string>
+    <string name="action_watch_from_start">Смотреть сначала</string>
+    <string name="action_start_over">Начать сначала</string>
+    <string name="action_watch_all">Смотреть все</string>
+    <string name="action_more">Подробнее</string>
+    <string name="action_add_favorite">Добавить в избранное</string>
+    <string name="action_remove_favorite">Убрать из избранного</string>
+    <string name="action_all">Все</string>
+    <string name="content_desc_pip">Картинка в картинке</string>
+    <string name="content_desc_prev_episode">Предыдущая серия</string>
+    <string name="content_desc_next_episode">Следующая серия</string>
+    <string name="content_desc_seek_back">Назад 10 секунд</string>
+    <string name="content_desc_seek_forward">Вперёд 10 секунд</string>
+    <string name="content_desc_pause">Пауза</string>
+    <string name="content_desc_play">Играть</string>
+    <string name="content_desc_filters">Фильтры</string>
+    <string name="content_desc_remove_query">Удалить запрос</string>
+    <string name="content_desc_selected_color">Выбранный цвет</string>
+    <string name="common_season_number">Сезон %1$d</string>
+    <string name="common_episode_number_lower">серия %1$d</string>
+    <string name="common_duration_minutes">%1$d мин</string>
+    <string name="common_duration_hours">%1$d ч</string>
+    <string name="common_duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="error_generic">Ошибка</string>
+    <string name="error_no_data">Нет данных</string>
+
+    <!-- Home greeting -->
+    <string name="greeting_morning">Доброе утро</string>
+    <string name="greeting_day">Добрый день</string>
+    <string name="greeting_evening">Добрый вечер</string>
+    <string name="greeting_night">Доброй ночи</string>
+
+    <!-- Facts -->
+    <string name="facts_title">Факты</string>
+    <string name="facts_show_all">Показать все (%1$d)</string>
+    <string name="facts_show">Показать факты</string>
+    <string name="facts_collapse">Свернуть</string>
+
+    <!-- Permission onboarding -->
+    <string name="permissions_title">Разрешения для Flora</string>
+    <string name="permissions_intro">Чтобы Flora сообщала о новых озвучках любимых фильмов и сериалов и могла обновляться вне магазина, нужны два разрешения.</string>
+    <string name="permissions_notifications_title">Уведомления</string>
+    <string name="permissions_notifications_desc">Сообщим, когда появится новая озвучка.</string>
+    <string name="permissions_install_title">Установка обновлений</string>
+    <string name="permissions_install_desc">Разрешим установку из неизвестных источников.</string>
+    <string name="permissions_note">Разрешения можно изменить позже в настройках Android.</string>
+    <string name="permissions_not_now">Не сейчас</string>
+    <string name="permissions_allow">Разрешить</string>
+
+    <!-- Color picker -->
+    <string name="color_picker_title">Свой цвет</string>
+    <string name="color_picker_hue">Оттенок</string>
+    <string name="color_picker_saturation">Насыщенность</string>
+    <string name="color_picker_brightness">Яркость</string>
+
+    <!-- Appearance -->
+    <string name="theme_title">Оформление</string>
+    <string name="theme_subtitle">Настройте внешний вид Flora под себя</string>
+    <string name="theme_player_section_title">Плеер</string>
+    <string name="theme_player_section_caption">Оформление элементов управления</string>
+    <string name="theme_player_entry_title">Оформление плеера</string>
+    <string name="theme_player_entry_caption">Акцент, выбранные элементы и фон кнопок</string>
+    <string name="theme_preview_title">Предпросмотр</string>
+    <string name="theme_preview_live">В реальном времени</string>
+    <string name="theme_preview_tv_caption">Так тема выглядит на телевизоре</string>
+    <string name="theme_auto_save">Изменения сохраняются автоматически</string>
+    <string name="theme_section_title">Тема</string>
+    <string name="theme_section_caption">Выберите основу оформления</string>
+    <string name="theme_mode_system">Системная</string>
+    <string name="theme_mode_light">Светлая</string>
+    <string name="theme_mode_dark">Тёмная</string>
+    <string name="theme_mode_custom">Своя</string>
+    <string name="theme_mode_desc_system">Следовать настройкам устройства</string>
+    <string name="theme_mode_desc_light">Светлое оформление приложения</string>
+    <string name="theme_mode_desc_dark">Тёмное оформление приложения</string>
+    <string name="theme_mode_desc_custom">Собственная палитра: основной, акцентный и фоновый цвета</string>
+    <string name="theme_colors_title">Цвета темы</string>
+    <string name="theme_colors_caption">Настройте палитру под себя</string>
+    <string name="theme_color_primary">Основной цвет</string>
+    <string name="theme_color_secondary">Акцентный цвет</string>
+    <string name="theme_color_background">Цвет фона</string>
+    <string name="theme_nav_title">Навигация</string>
+    <string name="theme_nav_caption">Внешний вид панели разделов</string>
+    <string name="theme_nav_same_bg_title">Фон панели как у приложения</string>
+    <string name="theme_nav_same_bg_desc">Панель использует тот же фон, что и экран</string>
+    <string name="theme_preview_primary_short">Основной</string>
+    <string name="theme_preview_accent_short">Акцент</string>
+    <string name="theme_preview_background_short">Фон</string>
+    <string name="theme_demo_continue">ПРОДОЛЖИТЬ</string>
+    <string name="theme_demo_title">Северный свет</string>
+    <string name="theme_demo_episode">2 серия · 18:42</string>
+
+    <!-- Player appearance -->
+    <string name="playerstyle_title">Оформление плеера</string>
+    <string name="playerstyle_subtitle">Цвета и стиль элементов управления</string>
+    <string name="playerstyle_reset_desc">Сбросить оформление плеера</string>
+    <string name="playerstyle_style_title">Стиль кнопок</string>
+    <string name="playerstyle_style_caption">Как выглядят неактивные элементы</string>
+    <string name="playerstyle_style_glass">Стекло</string>
+    <string name="playerstyle_style_glass_desc">Полупрозрачные кнопки, сквозь которые видно видео</string>
+    <string name="playerstyle_style_solid">Плотный</string>
+    <string name="playerstyle_style_solid_desc">Кнопки цвета поверхности темы без прозрачности</string>
+    <string name="playerstyle_style_outline">Контур</string>
+    <string name="playerstyle_style_outline_desc">Почти прозрачные кнопки с заметной рамкой</string>
+    <string name="playerstyle_colors_title">Цвета</string>
+    <string name="playerstyle_colors_caption">Можно взять из темы или выбрать свои</string>
+    <string name="playerstyle_colors_caption_tv">Подсветка кнопок и фокус в плеере</string>
+    <string name="playerstyle_accent_label">Акцент</string>
+    <string name="playerstyle_accent_caption">Кнопка воспроизведения и активная часть шкалы</string>
+    <string name="playerstyle_accent_caption_tv">Кнопка, на которой сейчас фокус пульта</string>
+    <string name="playerstyle_selected_label">Выбрано</string>
+    <string name="playerstyle_selected_caption">Выбор источника, озвучки и серии</string>
+    <string name="playerstyle_inactive_label">Фон кнопок</string>
+    <string name="playerstyle_inactive_caption">Неактивные кнопки и переключатели</string>
+    <string name="playerstyle_inactive_caption_tv">Неактивные кнопки поверх видео</string>
+    <string name="playerstyle_focus_label">Фокус</string>
+    <string name="playerstyle_preview_tv_caption">Так элементы выглядят поверх видео</string>
+    <string name="playerstyle_from_theme">Из темы</string>
+    <string name="playerstyle_demo_title">Название фильма</string>
+    <string name="playerstyle_demo_source">Онлайн-кинотеатр</string>
+    <string name="playerstyle_settings_label">Настройки</string>
+
+    <!-- Video resize modes -->
+    <string name="video_resize_16_9" translatable="false">16:9</string>
+    <string name="video_resize_fit">Вписать</string>
+    <string name="video_resize_fill">Растянуть</string>
+    <string name="video_resize_zoom">Обрезка</string>
+
+    <!-- Player -->
+    <string name="player_title">Плеер</string>
+    <string name="player_loading">Загрузка…</string>
+    <string name="player_panel_title">Настройки просмотра</string>
+    <string name="player_panel_eyebrow">ПЛЕЕР</string>
+    <string name="player_panel_sources">Источники</string>
+    <string name="player_panel_source_and_tracks">Источник и дорожки</string>
+    <string name="player_panel_provider">Провайдер</string>
+    <string name="player_panel_provider_tv">ПРОВАЙДЕР</string>
+    <string name="player_panel_quality">Качество видео</string>
+    <string name="player_panel_quality_tv">КАЧЕСТВО ВИДЕО</string>
+    <string name="player_panel_auto">Авто</string>
+    <string name="player_panel_audio">Озвучка</string>
+    <string name="player_panel_audio_tv">ОЗВУЧКА</string>
+    <string name="player_panel_season">Сезон</string>
+    <string name="player_panel_season_tv">СЕЗОН</string>
+    <string name="player_panel_episode">Серия</string>
+    <string name="player_panel_episode_tv">СЕРИЯ</string>
+    <string name="player_panel_subtitles">Субтитры</string>
+    <string name="player_panel_subtitles_tv">СУБТИТРЫ</string>
+    <string name="player_panel_off">Выкл</string>
+    <string name="player_loading_source">Загрузка «%1$s»…</string>
+    <string name="player_source_fallback">источника</string>
+    <string name="player_position_desc">Позиция просмотра: %1$s из %2$s. Влево и вправо — перемотка на 10 секунд.</string>
+    <string name="player_error_load">Не удалось загрузить видео</string>
+    <string name="player_error_load_short">Ошибка загрузки</string>
+    <string name="player_source_unavailable">Этот источник больше недоступен</string>
+    <string name="player_source_open_failed">Не удалось открыть «%1$s»: %2$s</string>
+    <string name="player_unknown_error">неизвестная ошибка</string>
+    <string name="player_playback_error">Ошибка воспроизведения</string>
+    <string name="player_empty_episodes">Серии не найдены</string>
+    <string name="player_empty_source">Нет источника</string>
+    <string name="player_error_av1">Для этого источника нужен AV1-декодер (DASH-AV1), но на устройстве он не найден. Установите системный AV1-декодер или выберите другой источник.</string>
+    <string name="player_audio_original">Оригинал</string>
+    <string name="player_audio_unknown">Озвучка</string>
+    <string name="player_error_film_not_found">Фильм не найден</string>
+    <string name="player_error_no_player_link">Нет ссылки на плеер</string>
+    <string name="player_error_player_config">Ошибка конфигурации плеера</string>
+    <string name="player_error_unsupported_type">Неподдерживаемый тип видео</string>
+    <string name="player_error_unknown">Неизвестная ошибка</string>
+    <string name="player_quality_unknown">Видео</string>
+
+    <!-- Search -->
+    <string name="search_title">Поиск</string>
+    <string name="search_subtitle">Фильмы, сериалы, жанры и годы</string>
+    <string name="search_hint">Поиск фильмов…</string>
+    <string name="search_submit">Искать «%1$s»</string>
+    <string name="search_recent">Недавние запросы</string>
+    <string name="search_idle_title">Что будем искать?</string>
+    <string name="search_idle_desc">Введите название фильма, сериала или жанр — результаты появятся здесь.</string>
+    <string name="search_loading">Ищем фильмы…</string>
+    <string name="search_empty_title">Ничего не найдено</string>
+    <string name="search_empty_desc">Попробуйте изменить запрос или фильтры</string>
+    <string name="search_filters_active">Фильтры (%1$d)</string>
+    <string name="search_action_find">Найти</string>
+    <string name="search_tv_idle">Введите запрос или задайте фильтры</string>
+    <string name="search_filter_rating_range">Рейтинг: %1$d — %2$d</string>
+    <string name="search_filter_year_range">Год: %1$d — %2$d</string>
+    <string name="filter_title">Фильтры</string>
+    <string name="filter_sort">Сортировка</string>
+    <string name="filter_type">Тип</string>
+    <string name="filter_rating">Рейтинг</string>
+    <string name="filter_year">Год</string>
+    <string name="filter_from">от</string>
+    <string name="filter_to">до</string>
+    <string name="filter_order_rating">По рейтингу</string>
+    <string name="filter_order_votes">По голосам</string>
+    <string name="filter_order_year">По году</string>
+    <string name="filter_type_all">Все</string>
+    <string name="filter_type_movie">Фильмы</string>
+    <string name="filter_type_tv_show">ТВ-шоу</string>
+    <string name="filter_type_tv_series">Сериалы</string>
+    <string name="filter_type_mini_series">Мини-сериалы</string>
+
+    <!-- Home, collections and bookmarks -->
+    <string name="home_title_phone">Что посмотрим?</string>
+    <string name="home_subtitle_phone">Кино и сериалы для вашего вечера</string>
+    <string name="home_title_tv">Что посмотрим сегодня?</string>
+    <string name="home_subtitle_tv">Популярное кино, сериалы и золотая классика Flora</string>
+    <string name="home_choice_eyebrow">ВЫБОР FLORA</string>
+    <string name="home_continue_watching">Продолжить просмотр</string>
+    <string name="home_loading_collections">Собираем подборки…</string>
+    <string name="home_error_collections">Не удалось загрузить подборки</string>
+    <string name="home_error_data">Не удалось загрузить данные</string>
+    <string name="home_error_network">Ошибка сети</string>
+    <string name="home_section_popular">Популярное</string>
+    <string name="home_section_popular_series">Популярные сериалы</string>
+    <string name="home_section_top250">Топ 250 фильмов</string>
+    <string name="home_more">Больше</string>
+    <string name="home_in_collection">в подборке</string>
+    <string name="home_open_collection">Открыть подборку</string>
+    <string name="collection_loading">Загружаем подборку…</string>
+    <string name="collection_error">Не удалось загрузить подборку</string>
+    <string name="collection_empty_title">В подборке пока нет фильмов</string>
+    <string name="collection_empty_desc">Попробуйте открыть другую подборку или загляните позже.</string>
+    <string name="collection_end">Это всё</string>
+    <string name="collection_count_none">Пока ничего нет</string>
+    <string name="bookmark_empty_title">Пока нет закладок</string>
+    <string name="bookmark_empty_desc">Добавляйте фильмы в закладки на странице фильма — они появятся здесь.</string>
+    <string name="bookmark_empty_tv">Пока пусто. Добавляйте фильмы в избранное.</string>
+    <string name="bookmark_clear_dialog_title">Очистить закладки?</string>
+    <string name="bookmark_clear_dialog_message">Все фильмы будут удалены из закладок. Это действие нельзя отменить.</string>
+    <string name="bookmark_count_none">Пока ничего не добавлено</string>
+    <plurals name="collection_movie_count">
+        <item quantity="one">%d фильм в подборке</item>
+        <item quantity="few">%d фильма в подборке</item>
+        <item quantity="many">%d фильмов в подборке</item>
+        <item quantity="other">%d фильма в подборке</item>
+    </plurals>
+    <plurals name="bookmark_movie_count">
+        <item quantity="one">%d фильм в закладках</item>
+        <item quantity="few">%d фильма в закладках</item>
+        <item quantity="many">%d фильмов в закладках</item>
+        <item quantity="other">%d фильма в закладках</item>
+    </plurals>
+
+    <!-- Movie details and images -->
+    <string name="details_about">О фильме</string>
+    <string name="details_similar">Похожие</string>
+    <string name="details_sequels">Сиквелы</string>
+    <string name="details_prequels">Приквелы</string>
+    <string name="details_error">Не удалось загрузить фильм</string>
+    <string name="images_stills">Кадры</string>
+    <string name="images_posters">Постеры</string>
+    <string name="images_wallpapers">Обои</string>
+    <string name="images_empty">Нет изображений</string>
+
+    <!-- Updates -->
+    <string name="updates_title">Обновления</string>
+    <string name="update_title">Обновление</string>
+    <string name="update_subtitle">Версия приложения и доступные обновления</string>
+    <string name="update_current_version">Текущая версия</string>
+    <string name="update_tv_eyebrow">ОБНОВЛЕНИЯ</string>
+    <string name="update_tv_title">Обновление приложения</string>
+    <string name="update_check_prompt_title">Проверьте обновления</string>
+    <string name="update_check_prompt_desc">Flora проверит, появилась ли новая версия в официальном источнике.</string>
+    <string name="update_action_check">Проверить обновление</string>
+    <string name="update_action_check_again">Проверить снова</string>
+    <string name="update_action_check_updates">Проверить наличие обновлений</string>
+    <string name="update_checking_title">Проверяем обновления…</string>
+    <string name="update_checking_desc">Это займёт несколько секунд.</string>
+    <string name="update_up_to_date_title">У вас последняя версия</string>
+    <string name="update_up_to_date_desc">Flora %1$s (%2$d) — актуальная версия. Когда появится новая, приложение сообщит об этом при запуске.</string>
+    <string name="update_available_title">Доступно обновление</string>
+    <string name="update_available_desc">В официальном источнике появилась новая версия Flora.</string>
+    <string name="update_download_note">Файл скачается во внутреннюю память приложения. После загрузки откроется системный установщик Android — установка пройдёт без потери данных.</string>
+    <string name="update_action_download">Скачать обновление</string>
+    <string name="update_downloading_title">Загрузка обновления</string>
+    <string name="update_downloading_desc">Flora %1$s скачивается во внутреннюю память приложения.</string>
+    <string name="update_downloading_note">Если свернуть экран, загрузка продолжится в приложении. Вернуться к прогрессу можно здесь или через диалог обновления.</string>
+    <string name="update_action_cancel_download">Отменить загрузку</string>
+    <string name="update_ready_title">Обновление готово</string>
+    <string name="update_ready_desc">Flora %1$s (%2$d) скачана (%3$s).</string>
+    <string name="update_install_note">Нажмите «Установить» — откроется системный установщик Android. После установки приложение закроется, откройте его снова.</string>
+    <string name="update_install_permission_note">Нужно разрешить Flora установку приложений из этого источника. Нажмите «Установить», включите переключатель в настройках Android и вернитесь в приложение.</string>
+    <string name="update_action_install">Установить</string>
+    <string name="update_failed_check_title">Не удалось проверить обновления</string>
+    <string name="update_failed_app_title">Не удалось обновить приложение</string>
+    <string name="update_action_later">Позже</string>
+    <string name="update_action_update">Обновить</string>
+    <string name="update_installed_caption">Установлено</string>
+    <string name="update_new_version_caption">Новая версия</string>
+    <string name="update_dialog_available_body">Flora %1$s уже доступна для установки. Скачайте файл, чтобы обновить приложение.</string>
+    <string name="update_dialog_download_extra">Окно можно закрыть — загрузка продолжится в приложении, а прогресс останется в разделе «Обновления».</string>
+    <string name="update_dialog_ready_body">Flora %1$s скачана (%2$s). Осталось установить её.</string>
+    <string name="update_dialog_ready_note">После установки приложение закроется — откройте его заново.</string>
+    <string name="update_dialog_ready_permission">Нажмите «Установить» — Android попросит разрешить установку приложений из этого источника.</string>
+    <string name="update_progress">%1$d%% · %2$s из %3$s</string>
+    <string name="update_error_open_permission">Не удалось открыть настройки разрешения установки. Разрешите установку приложений из неизвестных источников в настройках Android.</string>
+    <string name="update_error_launch_installer">Не удалось запустить системный установщик. Убедитесь, что установка приложений из неизвестных источников разрешена.</string>
+    <string name="update_error_check">Не удалось проверить обновления. Попробуйте позже.</string>
+    <string name="update_error_download">Не удалось скачать обновление. Попробуйте позже.</string>
+    <string name="update_error_server_response">Сервер обновлений ответил ошибкой %1$d. Попробуйте позже.</string>
+    <string name="update_error_no_file">Сервер не прислал файл обновления. Попробуйте позже.</string>
+    <string name="update_error_interrupted">Загрузка прервалась. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="update_error_file_missing">Файл обновления не найден. Скачайте его заново.</string>
+    <string name="update_error_verify_failed">Не удалось проверить скачанный файл. Скачайте его заново.</string>
+    <string name="update_error_other_app">Скачанный файл принадлежит другому приложению.</string>
+    <string name="update_error_no_newer">Скачанный файл не содержит более новой версии.</string>
+    <string name="update_error_outdated">Скачанный файл устарел. Скачайте обновление заново.</string>
+    <string name="update_error_signature">Подпись скачанного файла не совпадает с установленным приложением. Скачайте обновление с официальной страницы проекта.</string>
+    <string name="update_error_check_server">Не удалось проверить обновления: сервер ответил ошибкой %1$d.</string>
+    <string name="update_error_no_data">Сервер обновлений не прислал данные. Попробуйте позже.</string>
+    <string name="update_error_read">Не удалось прочитать данные об обновлении. Попробуйте позже.</string>
+    <string name="update_error_wrong_app">Обновление предназначено для другого приложения.</string>
+    <string name="update_error_no_apk">В источнике обновлений нет APK-файла.</string>
+    <string name="update_error_no_version">В данных об обновлении не указана версия. Попробуйте позже.</string>
+    <string name="update_error_no_internet">Нет подключения к интернету. Проверьте сеть и попробуйте снова.</string>
+    <string name="update_error_server_timeout">Сервер обновлений не отвечает. Попробуйте позже.</string>
+    <string name="update_error_connect">Не удалось подключиться к серверу обновлений. Проверьте интернет и попробуйте снова.</string>
+
+    <!-- Phone settings and Collapse source -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_phone_subtitle">Плеер и источник Collapse</string>
+    <string name="settings_collapse_source_title">Поток для источника</string>
+    <string name="settings_collapse_source_desc">Если выбранного потока нет у фильма или серии, плеер возьмёт следующий совместимый из доступных.</string>
+    <string name="settings_collapse_note">Выбор применится при следующем запуске воспроизведения. Ручной выбор качества видео находится в плеере в панели «Источники».</string>
+    <string name="collapse_stream_dasha_title" translatable="false">DASHA (AV1)</string>
+    <string name="collapse_stream_dasha_desc">Лучшее качество и обычно без рекламных вставок. Нужен системный AV1-декодер; если его нет, выберите DASH или HLS.</string>
+    <string name="collapse_stream_dash_title" translatable="false">DASH (VP9)</string>
+    <string name="collapse_stream_dash_desc">Хорошее качество и совместимость. Подходит, если AV1 не поддерживается. В сегментах может встречаться реклама.</string>
+    <string name="collapse_stream_hls_title" translatable="false">HLS (H.264)</string>
+    <string name="collapse_stream_hls_desc">Максимальная совместимость. Качество обычно ниже, а рекламные вставки встречаются чаще.</string>
+    <string name="collapse_info_fallback_title">Запасной поток</string>
+    <string name="collapse_info_apply_title">Когда применяется</string>
+    <string name="collapse_info_selected_title">Выбранный поток</string>
+    <string name="collapse_info_how_it_works">Как это работает</string>
+
+    <!-- TV settings hub -->
+    <string name="settings_tv_eyebrow">НАСТРОЙКИ</string>
+    <string name="settings_tv_subtitle">Тема, плеер, источник и обновления</string>
+    <string name="settings_tv_overview_title">Сейчас используется</string>
+    <string name="settings_tv_overview_source">Источник Collapse</string>
+    <string name="settings_tv_tile_player_desc">Цвета и стиль кнопок плеера</string>
+    <string name="settings_tv_tile_source_desc">Предпочитаемый поток и запасной вариант</string>
+    <string name="settings_tv_open_hint">OK — открыть раздел</string>
+
+    <!-- Navigation and miscellaneous -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_bookmarks">Закладки</string>
+    <string name="nav_profile">Профиль</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="profile_more_placeholder">Расширенный профиль Ещё (в разработке)</string>
+    <string name="profile_default_nickname">Зритель</string>
+    <string name="profile_wipe_confirmation_word">УДАЛИТЬ</string>
 </resources>

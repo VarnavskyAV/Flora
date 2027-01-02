@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.ui.navigation.Screen
 import com.alaka_ala.flora.ui.common.theme.ColorPickerDialog
 import com.alaka_ala.flora.ui.common.theme.ThemeConfig
@@ -241,7 +243,7 @@ private fun SettingsTopBar(onBack: () -> Unit) {
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
+                    contentDescription = stringResource(R.string.action_back),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -253,7 +255,7 @@ private fun SettingsTopBar(onBack: () -> Unit) {
                 .padding(start = 14.dp)
         ) {
             Text(
-                text = "Оформление",
+                text = stringResource(R.string.theme_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold
@@ -261,7 +263,7 @@ private fun SettingsTopBar(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Настройте внешний вид Flora под себя",
+                text = stringResource(R.string.theme_subtitle),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -275,8 +277,8 @@ private fun PlayerStyleEntry(onClick: () -> Unit) {
 
     Column {
         SectionHeader(
-            title = "Плеер",
-            caption = "Оформление элементов управления"
+            title = stringResource(R.string.theme_player_section_title),
+            caption = stringResource(R.string.theme_player_section_caption)
         )
 
         Spacer(Modifier.height(14.dp))
@@ -316,14 +318,14 @@ private fun PlayerStyleEntry(onClick: () -> Unit) {
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Оформление плеера",
+                        text = stringResource(R.string.theme_player_entry_title),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.onSurface
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        text = "Акцент, выбранные элементы и фон кнопок",
+                        text = stringResource(R.string.theme_player_entry_caption),
                         fontSize = 12.sp,
                         color = colors.onSurfaceVariant,
                         maxLines = 2,
@@ -353,7 +355,7 @@ private fun PreviewSection(config: ThemeConfig) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Предпросмотр",
+                text = stringResource(R.string.theme_preview_title),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -369,7 +371,7 @@ private fun PreviewSection(config: ThemeConfig) {
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "В реальном времени",
+                text = stringResource(R.string.theme_preview_live),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -556,7 +558,7 @@ private fun PreviewPoster(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Северный свет",
+                text = stringResource(R.string.theme_demo_title),
                 fontSize = 14.sp,
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.Bold,
@@ -592,7 +594,7 @@ private fun PreviewContinueCard(modifier: Modifier = Modifier) {
                 .padding(12.dp)
         ) {
             Text(
-                text = "ПРОДОЛЖИТЬ",
+                text = stringResource(R.string.theme_demo_continue),
                 fontSize = 8.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.primary,
@@ -601,7 +603,7 @@ private fun PreviewContinueCard(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Северный свет",
+                text = stringResource(R.string.theme_demo_title),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface,
@@ -610,7 +612,7 @@ private fun PreviewContinueCard(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "2 серия · 18:42",
+                text = stringResource(R.string.theme_demo_episode),
                 fontSize = 10.sp,
                 color = colors.onSurfaceVariant,
                 maxLines = 1
@@ -703,8 +705,8 @@ private fun ThemeModeSection(
 ) {
     Column {
         SectionHeader(
-            title = "Тема",
-            caption = "Выберите основу оформления"
+            title = stringResource(R.string.theme_section_title),
+            caption = stringResource(R.string.theme_section_caption)
         )
 
         Spacer(Modifier.height(14.dp))
@@ -788,7 +790,7 @@ private fun ModeTile(
             Spacer(Modifier.width(8.dp))
 
             Text(
-                text = modeLabel(mode),
+                text = stringResource(mode.labelRes),
                 fontSize = 14.sp,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                 color = colors.onSurface,
@@ -811,8 +813,8 @@ private fun CustomColorsSection(
 ) {
     Column {
         SectionHeader(
-            title = "Цвета",
-            caption = "Настройте палитру своей темы"
+            title = stringResource(R.string.theme_colors_title),
+            caption = stringResource(R.string.theme_colors_caption)
         )
 
         Spacer(Modifier.height(14.dp))
@@ -827,7 +829,7 @@ private fun CustomColorsSection(
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 ColorSettingBlock(
-                    label = "Основной цвет",
+                    label = stringResource(R.string.theme_color_primary),
                     presets = ThemePrimaryPresets,
                     selected = config.customPrimary,
                     onSelect = { color -> onConfigChange(config.copy(customPrimary = color)) },
@@ -837,7 +839,7 @@ private fun CustomColorsSection(
                 ColorBlockDivider()
 
                 ColorSettingBlock(
-                    label = "Акцентный цвет",
+                    label = stringResource(R.string.theme_color_secondary),
                     presets = ThemeSecondaryPresets,
                     selected = config.customSecondary,
                     onSelect = { color -> onConfigChange(config.copy(customSecondary = color)) },
@@ -847,7 +849,7 @@ private fun CustomColorsSection(
                 ColorBlockDivider()
 
                 ColorSettingBlock(
-                    label = "Цвет фона",
+                    label = stringResource(R.string.theme_color_background),
                     presets = backgroundPresetsFor(config.customBackground),
                     selected = config.customBackground,
                     onSelect = { color -> onConfigChange(config.copy(customBackground = color)) },
@@ -918,7 +920,7 @@ private fun ColorSettingBlock(
 
             PaletteChip(
                 active = customColor,
-                label = "Свой цвет",
+                label = stringResource(R.string.color_picker_title),
                 onClick = onOpenPicker
             )
         }
@@ -979,7 +981,7 @@ private fun ColorSwatch(
         if (selected) {
             Icon(
                 imageVector = Icons.Outlined.Check,
-                contentDescription = "Выбранный цвет",
+                contentDescription = stringResource(R.string.content_desc_selected_color),
                 tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                 modifier = Modifier.size(18.dp)
             )
@@ -1045,8 +1047,8 @@ private fun NavigationSection(
 ) {
     Column {
         SectionHeader(
-            title = "Навигация",
-            caption = "Внешний вид нижней панели"
+            title = stringResource(R.string.theme_nav_title),
+            caption = stringResource(R.string.theme_nav_caption)
         )
 
         Spacer(Modifier.height(14.dp))
@@ -1085,7 +1087,7 @@ private fun NavigationSection(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Фон панели как у приложения",
+                        text = stringResource(R.string.theme_nav_same_bg_title),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -1094,7 +1096,7 @@ private fun NavigationSection(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        text = "Нижняя панель сливается с фоном экрана",
+                        text = stringResource(R.string.theme_nav_same_bg_desc),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -1163,7 +1165,7 @@ private fun SavingHint() {
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = "Изменения сохраняются автоматически",
+            text = stringResource(R.string.theme_auto_save),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1171,13 +1173,6 @@ private fun SavingHint() {
 }
 
 private enum class PickerTarget { PRIMARY, SECONDARY, BACKGROUND }
-
-private fun modeLabel(mode: ThemeMode): String = when (mode) {
-    ThemeMode.SYSTEM -> "Системная"
-    ThemeMode.LIGHT -> "Светлая"
-    ThemeMode.DARK -> "Тёмная"
-    ThemeMode.CUSTOM -> "Своя"
-}
 
 private fun modeIcon(mode: ThemeMode): ImageVector = when (mode) {
     ThemeMode.SYSTEM -> Icons.Outlined.BrightnessAuto

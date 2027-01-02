@@ -1,5 +1,7 @@
 package com.alaka_ala.flora.ui.common.player.model
 
+import com.alaka_ala.flora.domain.player.models.VideoQualityOption
+
 /** Состояние экрана плеера, общее для телефона и ТВ. */
 data class PlayerUiState(
     val movieId: String = "0",
@@ -44,11 +46,17 @@ data class PlayerUiState(
     val gestureHint: String? = null,
 
     val resizeMode: VideoResizeMode = VideoResizeMode.Fit,
+
+    /** Видео-треки текущего ролика; для источников без ручного качества могут не показываться. */
+    val videoQualities: List<VideoQualityOption> = emptyList(),
+    /** id выбранного видео-трека; null — автоматический выбор. */
+    val selectedVideoQualityId: String? = null,
 )
 
 data class PlayerSourceOption(
     val id: String,
     val title: String,
+    val supportsManualVideoQuality: Boolean = false,
 )
 
 enum class TypeContent {

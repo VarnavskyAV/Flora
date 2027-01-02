@@ -46,6 +46,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.profile.local.bookmark.BookmarkEntity
 import com.alaka_ala.flora.ui.viewmodel.profile.BookmarksViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
@@ -162,7 +165,7 @@ private fun BookmarksHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Закладки",
+                text = stringResource(R.string.nav_bookmarks),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold
@@ -198,7 +201,7 @@ private fun BookmarksHeader(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "Очистить",
+                        text = stringResource(R.string.action_clear),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
@@ -270,7 +273,7 @@ private fun EmptyBookmarks(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Пока нет закладок",
+            text = stringResource(R.string.bookmark_empty_title),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
@@ -280,7 +283,7 @@ private fun EmptyBookmarks(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Добавляйте фильмы в закладки на странице фильма — они появятся здесь.",
+            text = stringResource(R.string.bookmark_empty_desc),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -300,17 +303,17 @@ private fun ClearBookmarksDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Очистить закладки?",
+                text = stringResource(R.string.bookmark_clear_dialog_title),
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
-            Text("Все фильмы будут удалены из закладок. Это действие нельзя отменить.")
+            Text(stringResource(R.string.bookmark_clear_dialog_message))
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(
-                    text = "Очистить",
+                    text = stringResource(R.string.action_clear),
                     color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -318,7 +321,7 @@ private fun ClearBookmarksDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(stringResource(R.string.action_cancel))
             }
         },
         shape = RoundedCornerShape(24.dp),
@@ -326,16 +329,8 @@ private fun ClearBookmarksDialog(
     )
 }
 
+@Composable
 private fun bookmarksCountLabel(count: Int): String {
-    if (count == 0) return "Пока ничего не добавлено"
-
-    val mod100 = count % 100
-    val mod10 = count % 10
-    val word = when {
-        mod100 in 11..14 -> "фильмов"
-        mod10 == 1 -> "фильм"
-        mod10 in 2..4 -> "фильма"
-        else -> "фильмов"
-    }
-    return "$count $word в закладках"
+    if (count == 0) return stringResource(R.string.bookmark_count_none)
+    return pluralStringResource(R.plurals.bookmark_movie_count, count, count)
 }

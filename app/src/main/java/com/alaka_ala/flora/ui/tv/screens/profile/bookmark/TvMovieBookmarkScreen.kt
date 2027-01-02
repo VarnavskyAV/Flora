@@ -18,10 +18,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.ui.viewmodel.profile.BookmarksViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
 
@@ -40,7 +42,7 @@ fun TvMovieBookmarkScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         Text(
-            text = "Закладки",
+            text = stringResource(R.string.nav_bookmarks),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
@@ -50,7 +52,7 @@ fun TvMovieBookmarkScreen(
         if (bookmarks.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    text = "Пока пусто. Добавляйте фильмы в избранное.",
+                    text = stringResource(R.string.bookmark_empty_tv),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 18.sp
                 )

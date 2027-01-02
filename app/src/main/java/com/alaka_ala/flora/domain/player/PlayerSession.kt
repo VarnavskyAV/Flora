@@ -1,5 +1,6 @@
 package com.alaka_ala.flora.domain.player
 
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.domain.player.models.MediaStream
 import com.alaka_ala.flora.domain.player.models.PlaybackRequest
 import com.alaka_ala.flora.domain.player.models.PlayerContent
@@ -19,7 +20,7 @@ class PlayerSession(
     private var film: PlayerContent.Film? = null
     private var serial: PlayerContent.Serial? = null
     private var loaded = false
-    private var loadError: String? = null
+    private var loadErrorRes: Int? = null
 
     private var translationIndex = 0
     private var seasonIndex = 0
@@ -36,11 +37,11 @@ class PlayerSession(
         film = null
         serial = null
         loaded = false
-        loadError = null
+        loadErrorRes = null
         lastSignature = emptyList()
 
         when (val content = provider.fetch(movieId)) {
-            is PlayerContent.Error -> loadError = content.message
+            is PlayerContent.Error -> loadErrorRes = content.messageRes
             is PlayerContent.Film -> {
                 film = content
                 translationIndex = resolveTranslation(content.renditions, startTranslation)
@@ -162,7 +163,11 @@ class PlayerSession(
     private fun snapshot(playables: List<Playable>): PlayerSnapshot {
         val start = startIndex(playables)
         val current = playables.getOrNull(start)
-        val emptyMessage = if (serial != null) "Серии не найдены" else "Нет источника"
+        val emptyMessageRes = if (serial != null) {
+            R.string.player_empty_episodes
+        } else {
+            R.string.player_empty_source
+        }
         return PlayerSnapshot(
             title = film?.title ?: serial?.title ?: "",
             isSeries = serial != null,
@@ -173,7 +178,7 @@ class PlayerSession(
             episodeIndex = episodeIndex,
             subtitles = current?.stream?.subtitles?.map { it.name }.orEmpty(),
             audioTrackIndex = current?.audioTrackIndex,
-            error = loadError ?: if (loaded && playables.isEmpty()) emptyMessage else null,
+            errorRes = loadErrorRes ?: if (loaded && playables.isEmpty()) emptyMessageRes else null,
         )
     }
 

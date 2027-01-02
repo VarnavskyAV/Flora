@@ -1,5 +1,6 @@
 package com.alaka_ala.flora.ui.common.theme
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
@@ -8,23 +9,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import com.alaka_ala.flora.R
 
 /** Как выглядят неактивные кнопки в ТВ-плеере. */
 enum class PlayerControlStyle(
-    val label: String,
-    val caption: String,
+    @StringRes val labelRes: Int,
+    @StringRes val captionRes: Int,
 ) {
     GLASS(
-        label = "Стекло",
-        caption = "Полупрозрачные кнопки, сквозь которые видно видео",
+        labelRes = R.string.playerstyle_style_glass,
+        captionRes = R.string.playerstyle_style_glass_desc,
     ),
     SOLID(
-        label = "Плотный",
-        caption = "Кнопки цвета поверхности темы без прозрачности",
+        labelRes = R.string.playerstyle_style_solid,
+        captionRes = R.string.playerstyle_style_solid_desc,
     ),
     OUTLINE(
-        label = "Контур",
-        caption = "Почти прозрачные кнопки с заметной рамкой",
+        labelRes = R.string.playerstyle_style_outline,
+        captionRes = R.string.playerstyle_style_outline_desc,
     ),
 }
 

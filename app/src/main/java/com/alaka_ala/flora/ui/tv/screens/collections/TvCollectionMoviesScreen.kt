@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.tv.material3.Button
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.ui.viewmodel.collections.CollectionMoviesViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
@@ -84,7 +86,7 @@ fun TvCollectionMoviesScreen(
                 if (lastVisibleMovies < totalMovies - 10) return@collect
 
                 val s = viewModel.state.value
-                if (!s.isLoading && !s.isLoadingMore && !s.endReached && s.error == null) {
+                if (!s.isLoading && !s.isLoadingMore && !s.endReached && s.errorRes == null) {
                     viewModel.loadNextPage()
                 }
             }
@@ -112,13 +114,18 @@ fun TvCollectionMoviesScreen(
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
 
-            state.error != null && state.movies.isEmpty() -> Box(
+            state.errorRes != null && state.movies.isEmpty() -> Box(
                 Modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(state.error!!, color = MaterialTheme.colorScheme.error)
+                    Text(
+                        state.errorRes?.let { stringResource(it) }.orEmpty(),
+                        color = MaterialTheme.colorScheme.error
+                    )
                     Spacer(Modifier.height(16.dp))
-                    Button(onClick = { viewModel.retry() }) { Text("Повторить") }
+                    Button(onClick = { viewModel.retry() }) {
+                        Text(stringResource(R.string.action_retry))
+                    }
                 }
             }
 
@@ -149,14 +156,14 @@ fun TvCollectionMoviesScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                     strokeWidth = 2.dp
                                 )
-                            state.error != null -> TextButton(onClick = { viewModel.retry() }) {
+                            state.errorRes != null -> TextButton(onClick = { viewModel.retry() }) {
                                 Text(
-                                    "Повторить",
+                                    stringResource(R.string.action_retry),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             state.endReached -> Text(
-                                text = "Это всё",
+                                text = stringResource(R.string.collection_end),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -229,7 +236,8 @@ private fun TvCollectionCard(movie: MovieDetailsData, onClick: () -> Unit) {
                 .padding(horizontal = 12.dp, vertical = 14.dp)
         ) {
             Text(
-                text = movie.nameRu ?: movie.nameOriginal ?: "—",
+                text = movie.nameRu ?: movie.nameOriginal
+                    ?: stringResource(R.string.profile_value_empty),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 14.sp, fontWeight = FontWeight.Bold
                 ),

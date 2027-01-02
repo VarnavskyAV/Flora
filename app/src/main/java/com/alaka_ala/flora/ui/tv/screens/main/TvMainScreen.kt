@@ -50,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,6 +62,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.domain.player.PlayerSourceId
 import com.alaka_ala.flora.domain.player.PlayerSourceRegistry
@@ -82,18 +85,19 @@ fun TvMainScreen(
     val state by viewModel.sections.collectAsState()
     val recentProgress by viewModel.recentProgress.collectAsState()
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     when (val s = state) {
         is UiState.Loading -> TvHomeLoading()
 
         is UiState.Error -> TvHomeError(
-            message = s.message,
+            message = stringResource(s.messageRes),
             onRetry = { viewModel.loadHomeData(true) }
         )
 
         is UiState.Success -> {
             val featured = s.data.firstOrNull()?.movies?.firstOrNull()
-            val greeting = remember { homeGreeting() }
+            val greeting = homeGreeting()
             val continueProgress = recentProgress.firstOrNull()
 
             LazyColumn(
@@ -164,7 +168,10 @@ fun TvMainScreen(
                         },
                         onMoreClick = {
                             navController.navigate(
-                                Screen.CollectionMovies.createRoute(section.id, section.title)
+                                Screen.CollectionMovies.createRoute(
+                                    section.id,
+                                    resources.getString(section.titleRes),
+                                )
                             )
                         }
                     )
@@ -182,6 +189,7 @@ private fun TvContinueWatching(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(20.dp)
+    val resources = LocalResources.current
 
     Surface(
         onClick = onClick,
@@ -226,15 +234,15 @@ private fun TvContinueWatching(
             Spacer(Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Продолжить просмотр",
+                    Text(
+                        text = stringResource(R.string.home_continue_watching),
                     color = colors.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = progress.title.ifBlank { "Без названия" },
+                    text = progress.title.ifBlank { stringResource(R.string.profile_film_untitled) },
                     color = colors.onBackground,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -246,7 +254,7 @@ private fun TvContinueWatching(
             Spacer(Modifier.width(16.dp))
 
             Text(
-                text = progress.resumeLabel(),
+                text = progress.resumeLabel(resources),
                 color = colors.onSurfaceVariant,
                 fontSize = 14.sp,
                 maxLines = 1
@@ -286,7 +294,7 @@ private fun TvHomeLoading() {
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Собираем подборки…",
+                text = stringResource(R.string.home_loading_collections),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 16.sp
             )
@@ -319,7 +327,7 @@ private fun TvHomeError(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Не удалось загрузить подборки",
+                text = stringResource(R.string.home_error_collections),
                 color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold
@@ -335,7 +343,7 @@ private fun TvHomeError(
                 onClick = onRetry
             ) {
                 Text(
-                    text = "Повторить",
+                    text = stringResource(R.string.action_retry),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -360,7 +368,7 @@ private fun TvHomeHeader(greeting: String) {
         )
         Spacer(Modifier.height(5.dp))
         Text(
-            text = "Что посмотрим сегодня?",
+            text = stringResource(R.string.home_title_tv),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 32.sp,
             lineHeight = 36.sp,
@@ -368,7 +376,7 @@ private fun TvHomeHeader(greeting: String) {
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Популярное кино, сериалы и золотая классика Flora",
+            text = stringResource(R.string.home_subtitle_tv),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 15.sp
         )
@@ -399,7 +407,8 @@ private fun TvHeroCard(
         label = "homeHeroShadow"
     )
 
-    val metaLine = movieMetaLine(movie)
+    val resources = LocalResources.current
+    val metaLine = movieMetaLine(movie, resources)
 
     Box(
         modifier = modifier
@@ -462,8 +471,8 @@ private fun TvHeroCard(
                 .background(MaterialTheme.colorScheme.primary)
                 .padding(horizontal = 14.dp, vertical = 7.dp)
         ) {
-            Text(
-                text = "ВЫБОР FLORA",
+                Text(
+                    text = stringResource(R.string.home_choice_eyebrow),
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -539,7 +548,7 @@ private fun TvHeroCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Подробнее",
+                    text = stringResource(R.string.action_more),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
@@ -602,7 +611,7 @@ fun TvSection(
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                text = section.title,
+                text = stringResource(section.titleRes),
                 color = titleColor,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
@@ -626,7 +635,7 @@ fun TvSection(
 
             item(key = "more_${section.id}") {
                 TvMoreButton(
-                    label = "Смотреть все",
+                    label = stringResource(R.string.action_watch_all),
                     onClick = onMoreClick
                 )
             }
@@ -743,7 +752,7 @@ fun TvMoreButton(label: String, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Открыть подборку",
+                    text = stringResource(R.string.home_open_collection),
                     color = contentColor.copy(alpha = 0.72f),
                     fontSize = 12.sp,
                     maxLines = 1
@@ -846,7 +855,8 @@ fun TvMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
                     .padding(horizontal = 14.dp, vertical = 16.dp)
             ) {
                 Text(
-                    text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
+                    text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
+                        ?: stringResource(R.string.profile_value_empty),
                     color = Color.White,
                     fontSize = 16.sp,
                     lineHeight = 19.sp,

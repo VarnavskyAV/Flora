@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +49,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
 import com.alaka_ala.flora.ui.viewmodel.collections.CollectionMoviesViewModel
 import com.alaka_ala.flora.ui.navigation.Screen
@@ -104,7 +107,7 @@ fun CollectionMoviesScreen(
                 if (lastVisibleMovies < totalMovies - 6) return@collect
 
                 val s = viewModel.state.value
-                if (!s.isLoading && !s.isLoadingMore && !s.endReached && s.error == null) {
+                if (!s.isLoading && !s.isLoadingMore && !s.endReached && s.errorRes == null) {
                     viewModel.loadNextPage()
                 }
             }
@@ -144,6 +147,8 @@ fun CollectionMoviesScreen(
                 onBack = { navController.popBackStack() }
             )
 
+            val errorText = state.errorRes?.let { stringResource(it) }
+
             when {
                 state.isLoading && state.movies.isEmpty() -> {
                     CollectionLoading(
@@ -153,9 +158,9 @@ fun CollectionMoviesScreen(
                     )
                 }
 
-                state.error != null && state.movies.isEmpty() -> {
+                errorText != null && state.movies.isEmpty() -> {
                     CollectionError(
-                        message = state.error.orEmpty(),
+                        message = errorText,
                         onRetry = { viewModel.retry() },
                         modifier = Modifier
                             .weight(1f)
@@ -176,7 +181,7 @@ fun CollectionMoviesScreen(
                         movies = state.movies,
                         gridState = gridState,
                         isLoadingMore = state.isLoadingMore,
-                        error = state.error,
+                        error = errorText,
                         endReached = state.endReached,
                         onMovieClick = { id ->
                             navController.navigate(Screen.MovieDetails.createRoute(id))
@@ -225,7 +230,7 @@ private fun CollectionHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
+                    contentDescription = stringResource(R.string.action_back),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -248,7 +253,11 @@ private fun CollectionHeader(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = if (loading) "Загружаем подборку…" else collectionCountLabel(count),
+                text = if (loading) {
+                    stringResource(R.string.collection_loading)
+                } else {
+                    collectionCountLabel(count)
+                },
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -268,7 +277,7 @@ private fun CollectionLoading(modifier: Modifier = Modifier) {
         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(14.dp))
         Text(
-            text = "Загружаем подборку…",
+            text = stringResource(R.string.collection_loading),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -304,7 +313,7 @@ private fun CollectionError(
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Не удалось загрузить подборку",
+            text = stringResource(R.string.collection_error),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
@@ -330,7 +339,7 @@ private fun CollectionError(
             contentColor = colors.onPrimary
         ) {
             Text(
-                text = "Повторить",
+                text = stringResource(R.string.action_retry),
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
@@ -364,7 +373,7 @@ private fun CollectionEmpty(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "В подборке пока нет фильмов",
+            text = stringResource(R.string.collection_empty_title),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
@@ -374,7 +383,7 @@ private fun CollectionEmpty(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Попробуйте открыть другую подборку или загляните позже.",
+            text = stringResource(R.string.collection_empty_desc),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -443,14 +452,14 @@ private fun CollectionGrid(
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = onRetry) {
                         Text(
-                            "Повторить",
+                            stringResource(R.string.action_retry),
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
                 endReached -> Text(
-                    text = "Это всё",
+                    text = stringResource(R.string.collection_end),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -516,7 +525,8 @@ private fun CollectionMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn ?: "—",
+            text = movie.nameRu ?: movie.nameOriginal ?: movie.nameEn
+                ?: stringResource(R.string.profile_value_empty),
             fontSize = 13.sp,
             lineHeight = 16.sp,
             fontWeight = FontWeight.Medium,
@@ -537,16 +547,8 @@ private fun CollectionMovieCard(movie: MovieDetailsData, onClick: () -> Unit) {
     }
 }
 
+@Composable
 private fun collectionCountLabel(count: Int): String {
-    if (count == 0) return "Пока ничего нет"
-
-    val mod100 = count % 100
-    val mod10 = count % 10
-    val word = when {
-        mod100 in 11..14 -> "фильмов"
-        mod10 == 1 -> "фильм"
-        mod10 in 2..4 -> "фильма"
-        else -> "фильмов"
-    }
-    return "$count $word в подборке"
+    if (count == 0) return stringResource(R.string.collection_count_none)
+    return pluralStringResource(R.plurals.collection_movie_count, count, count)
 }

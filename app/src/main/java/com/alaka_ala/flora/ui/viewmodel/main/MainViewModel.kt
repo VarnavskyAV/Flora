@@ -1,7 +1,9 @@
 package com.alaka_ala.flora.ui.viewmodel.main
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.data.network.kinopoisk.models.MovieDetailsData
@@ -18,14 +20,14 @@ import kotlinx.coroutines.launch
 // Модель для одной горизонтальной секции на главной
 data class HomeSection(
     val id: String,
-    val title: String,
+    @StringRes val titleRes: Int,
     val movies: List<MovieDetailsData>
 )
 
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
     data class Success<T>(val data: T) : UiState<T>
-    data class Error(val message: String) : UiState<Nothing>
+    data class Error(@StringRes val messageRes: Int) : UiState<Nothing>
 }
 
 class MainViewModel(
@@ -72,22 +74,22 @@ class MainViewModel(
                 val resultSections = mutableListOf<HomeSection>()
 
                 if (popular != null && popular.items.isNotEmpty()) {
-                    resultSections.add(HomeSection(CollectionType.TOP_POPULAR_ALL.name, "Популярное", popular.items))
+                    resultSections.add(HomeSection(CollectionType.TOP_POPULAR_ALL.name, R.string.home_section_popular, popular.items))
                 }
                 if (series != null && series.items.isNotEmpty()) {
-                    resultSections.add(HomeSection(CollectionType.POPULAR_SERIES.name, "Популярные сериалы", series.items))
+                    resultSections.add(HomeSection(CollectionType.POPULAR_SERIES.name, R.string.home_section_popular_series, series.items))
                 }
                 if (top250 != null && top250.items.isNotEmpty()) {
-                    resultSections.add(HomeSection(CollectionType.TOP_250_MOVIES.name, "Топ 250 фильмов", top250.items))
+                    resultSections.add(HomeSection(CollectionType.TOP_250_MOVIES.name, R.string.home_section_top250, top250.items))
                 }
                 if (resultSections.isNotEmpty()) {
                     _sections.value = UiState.Success(resultSections)
                 } else {
-                    _sections.value = UiState.Error("Не удалось загрузить данные")
+                    _sections.value = UiState.Error(R.string.home_error_data)
                 }
 
             } catch (e: Exception) {
-                _sections.value = UiState.Error(e.message ?: "Ошибка сети")
+                _sections.value = UiState.Error(R.string.home_error_network)
             }
         }
     }

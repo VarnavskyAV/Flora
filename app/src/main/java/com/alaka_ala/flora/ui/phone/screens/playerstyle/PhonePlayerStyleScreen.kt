@@ -56,12 +56,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.ui.common.theme.ColorPickerDialog
 import com.alaka_ala.flora.ui.common.theme.PlayerColorPresets
 import com.alaka_ala.flora.ui.common.theme.PlayerControlStyle
@@ -219,7 +221,7 @@ private fun PhonePlayerStyleTopBar(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
+                    contentDescription = stringResource(R.string.action_back),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -231,7 +233,7 @@ private fun PhonePlayerStyleTopBar(
                 .padding(horizontal = 14.dp)
         ) {
             Text(
-                text = "Оформление плеера",
+                text = stringResource(R.string.playerstyle_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -241,7 +243,7 @@ private fun PhonePlayerStyleTopBar(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "Цвета и стиль элементов управления",
+                text = stringResource(R.string.playerstyle_subtitle),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -264,7 +266,7 @@ private fun PhonePlayerStyleTopBar(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Refresh,
-                        contentDescription = "Сбросить оформление плеера",
+                        contentDescription = stringResource(R.string.playerstyle_reset_desc),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -288,7 +290,7 @@ private fun PlayerPreviewSection(style: PlayerStyleConfig) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Предпросмотр",
+                text = stringResource(R.string.theme_preview_title),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -304,7 +306,7 @@ private fun PlayerPreviewSection(style: PlayerStyleConfig) {
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "В реальном времени",
+                text = stringResource(R.string.theme_preview_live),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = colors.onSurfaceVariant
             )
@@ -321,19 +323,19 @@ private fun PlayerPreviewSection(style: PlayerStyleConfig) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             PreviewStatePill(
-                label = "Акцент",
+                label = stringResource(R.string.playerstyle_accent_label),
                 container = palette.focusContainer,
                 content = palette.focusContent,
                 modifier = Modifier.weight(1f)
             )
             PreviewStatePill(
-                label = "Выбрано",
+                label = stringResource(R.string.playerstyle_selected_label),
                 container = palette.selectedContainer,
                 content = palette.selectedContent,
                 modifier = Modifier.weight(1f)
             )
             PreviewStatePill(
-                label = "Неактивно",
+                label = stringResource(R.string.playerstyle_inactive_label),
                 container = palette.inactiveContainer,
                 content = palette.inactiveContent,
                 modifier = Modifier.weight(1f)
@@ -450,7 +452,7 @@ private fun PhonePlayerMock(palette: PlayerPalette) {
                 )
                 Spacer(Modifier.width(7.dp))
                 Text(
-                    text = "Название фильма",
+                    text = stringResource(R.string.playerstyle_demo_title),
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -636,7 +638,7 @@ private fun MockSourcesPill(palette: PlayerPalette) {
         )
         Spacer(Modifier.width(3.dp))
         Text(
-            text = "Источники",
+            text = stringResource(R.string.player_panel_sources),
             color = palette.inactiveContent,
             fontSize = 8.sp,
             fontWeight = FontWeight.SemiBold,
@@ -658,8 +660,8 @@ private fun ControlStyleSection(
 
     Column {
         SectionHeader(
-            title = "Стиль кнопок",
-            caption = "Как выглядят неактивные элементы"
+            title = stringResource(R.string.playerstyle_style_title),
+            caption = stringResource(R.string.playerstyle_style_caption)
         )
 
         Spacer(Modifier.height(14.dp))
@@ -696,7 +698,7 @@ private fun ControlStyleSection(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = option.label,
+                            text = stringResource(option.labelRes),
                             fontSize = 13.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
@@ -710,7 +712,7 @@ private fun ControlStyleSection(
         Spacer(Modifier.height(9.dp))
 
         Text(
-            text = style.controlStyle.caption,
+            text = stringResource(style.controlStyle.captionRes),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
             color = colors.onSurfaceVariant
         )
@@ -731,13 +733,13 @@ private fun PlayerColorsSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         SectionHeader(
-            title = "Цвета",
-            caption = "Можно взять из темы или выбрать свои"
+            title = stringResource(R.string.playerstyle_colors_title),
+            caption = stringResource(R.string.playerstyle_colors_caption)
         )
 
         PlayerColorBlock(
-            label = "Акцент",
-            caption = "Кнопка воспроизведения и активная часть шкалы",
+            label = stringResource(R.string.playerstyle_accent_label),
+            caption = stringResource(R.string.playerstyle_accent_caption),
             resolved = style.focusColor ?: colors.secondary,
             fromTheme = style.focusColor == null,
             onUseTheme = { onChange(style.copy(focusColor = null)) },
@@ -746,8 +748,8 @@ private fun PlayerColorsSection(
         )
 
         PlayerColorBlock(
-            label = "Выбрано",
-            caption = "Выбор источника, озвучки и серии",
+            label = stringResource(R.string.playerstyle_selected_label),
+            caption = stringResource(R.string.playerstyle_selected_caption),
             resolved = style.selectedColor ?: colors.primary,
             fromTheme = style.selectedColor == null,
             onUseTheme = { onChange(style.copy(selectedColor = null)) },
@@ -756,8 +758,8 @@ private fun PlayerColorsSection(
         )
 
         PlayerColorBlock(
-            label = "Фон кнопок",
-            caption = "Неактивные кнопки и переключатели",
+            label = stringResource(R.string.playerstyle_inactive_label),
+            caption = stringResource(R.string.playerstyle_inactive_caption),
             resolved = style.inactiveColor ?: colors.surface,
             fromTheme = style.inactiveColor == null,
             onUseTheme = { onChange(style.copy(inactiveColor = null)) },
@@ -811,7 +813,11 @@ private fun PlayerColorBlock(
             Spacer(Modifier.width(8.dp))
 
             Text(
-                text = if (fromTheme) "Тема" else colorHex(resolved),
+                text = if (fromTheme) {
+                    stringResource(R.string.theme_section_title)
+                } else {
+                    colorHex(resolved)
+                },
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.onSurfaceVariant
@@ -891,7 +897,7 @@ private fun ThemeColorChip(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Тема",
+                text = stringResource(R.string.theme_section_title),
                 fontSize = 12.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
             )
@@ -931,7 +937,7 @@ private fun CustomColorChip(
             )
             Spacer(Modifier.width(5.dp))
             Text(
-                text = "Свой цвет",
+                text = stringResource(R.string.color_picker_title),
                 fontSize = 12.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
             )
@@ -965,7 +971,7 @@ private fun PlayerColorSwatch(
         if (selected) {
             Icon(
                 imageVector = Icons.Outlined.Check,
-                contentDescription = "Выбранный цвет",
+                contentDescription = stringResource(R.string.content_desc_selected_color),
                 tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                 modifier = Modifier.size(17.dp)
             )
@@ -1015,7 +1021,7 @@ private fun SavingHint() {
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = "Изменения сохраняются автоматически",
+            text = stringResource(R.string.theme_auto_save),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

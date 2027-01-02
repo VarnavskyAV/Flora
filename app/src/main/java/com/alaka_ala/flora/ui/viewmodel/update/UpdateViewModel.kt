@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.alaka_ala.flora.BuildConfig
 import com.alaka_ala.flora.FloraApplication
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.update.ApkValidation
 import com.alaka_ala.flora.data.network.update.InstalledVersionInfo
 import com.alaka_ala.flora.data.network.update.UpdateCheckResult
@@ -149,13 +150,21 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
                 throw e
             } catch (e: UpdateException) {
                 _state.value = if (userInitiated) {
-                    UpdateUiState.Failed(null, e.message ?: CHECK_ERROR, RetryAction.CHECK)
+                    UpdateUiState.Failed(
+                        null,
+                        e.message ?: getApplication<Application>().getString(R.string.update_error_check),
+                        RetryAction.CHECK,
+                    )
                 } else {
                     previousState
                 }
             } catch (e: Exception) {
                 _state.value = if (userInitiated) {
-                    UpdateUiState.Failed(null, CHECK_ERROR, RetryAction.CHECK)
+                    UpdateUiState.Failed(
+                        null,
+                        getApplication<Application>().getString(R.string.update_error_check),
+                        RetryAction.CHECK,
+                    )
                 } else {
                     previousState
                 }
@@ -202,13 +211,13 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
             } catch (e: UpdateException) {
                 _state.value = UpdateUiState.Failed(
                     info = info,
-                    message = e.message ?: DOWNLOAD_ERROR,
+                    message = e.message ?: getApplication<Application>().getString(R.string.update_error_download),
                     retryAction = RetryAction.DOWNLOAD,
                 )
             } catch (e: Exception) {
                 _state.value = UpdateUiState.Failed(
                     info = info,
-                    message = DOWNLOAD_ERROR,
+                    message = getApplication<Application>().getString(R.string.update_error_download),
                     retryAction = RetryAction.DOWNLOAD,
                 )
             }
@@ -253,8 +262,9 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
             if (!opened) {
                 _state.value = UpdateUiState.Failed(
                     info = ready.info,
-                    message = "Не удалось открыть настройки разрешения установки. " +
-                        "Разрешите установку приложений из неизвестных источников в настройках Android.",
+                    message = getApplication<Application>().getString(
+                        R.string.update_error_open_permission
+                    ),
                     retryAction = RetryAction.INSTALL,
                     apkFile = ready.apkFile,
                 )
@@ -282,8 +292,9 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
             repository.installApk(ready.apkFile).onFailure {
                 _state.value = UpdateUiState.Failed(
                     info = ready.info,
-                    message = "Не удалось запустить системный установщик. " +
-                        "Убедитесь, что установка приложений из неизвестных источников разрешена.",
+                    message = getApplication<Application>().getString(
+                        R.string.update_error_launch_installer
+                    ),
                     retryAction = RetryAction.INSTALL,
                     apkFile = ready.apkFile,
                 )
@@ -308,7 +319,5 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
 
     private companion object {
         const val AUTO_CHECK_INTERVAL_MS = 30 * 60 * 1000L
-        const val CHECK_ERROR = "Не удалось проверить обновления. Попробуйте позже."
-        const val DOWNLOAD_ERROR = "Не удалось скачать обновление. Попробуйте позже."
     }
 }

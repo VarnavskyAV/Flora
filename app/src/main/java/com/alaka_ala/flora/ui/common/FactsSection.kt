@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 
 @Composable
@@ -35,7 +37,7 @@ fun FactsSection(
             .padding(horizontal = 16.dp)
     ) {
         Text(
-            text = "Факты",
+            text = stringResource(R.string.facts_title),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(vertical = 8.dp)
@@ -66,7 +68,7 @@ fun FactsSection(
         if (hasMore && onShowAll != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Показать все (${facts.size})",
+                text = stringResource(R.string.facts_show_all, facts.size),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

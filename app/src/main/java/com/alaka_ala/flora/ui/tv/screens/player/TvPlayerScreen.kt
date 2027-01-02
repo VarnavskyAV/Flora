@@ -74,6 +74,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -93,6 +94,8 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.alaka_ala.flora.R
+import com.alaka_ala.flora.domain.player.models.VideoQualityOption
 import com.alaka_ala.flora.domain.player.util.normalizeSubtitleName
 import com.alaka_ala.flora.ui.viewmodel.player.PlayerViewModel
 import com.alaka_ala.flora.ui.common.player.formatTime
@@ -130,6 +133,8 @@ fun TvPlayerScreen(
     val exoPlayer = vm.player
     val panelOpen = state.openPanel != PlayerPanel.None
     val palette = resolvePlayerPalette(playerStyle)
+    val currentSource = state.sources.firstOrNull { it.id == state.sourceId }
+    val showVideoQuality = currentSource?.supportsManualVideoQuality == true
 
     val rootFocus = remember { FocusRequester() }
     val playPauseFocus = remember { FocusRequester() }
@@ -311,6 +316,10 @@ fun TvPlayerScreen(
                 episodeIndex = state.episodeIndex,
                 subtitles = state.subtitles,
                 subtitleKey = state.subtitleKey,
+                videoQualities = state.videoQualities,
+                selectedVideoQualityId = state.selectedVideoQualityId,
+                showVideoQuality = showVideoQuality,
+                videoQualityEnabled = state.pendingSourceId == null && !state.isLoadingContent,
                 onSelectTranslation = vm::selectTranslation,
                 onSelectSeason = vm::selectSeason,
                 onSelectEpisode = {
@@ -318,6 +327,7 @@ fun TvPlayerScreen(
                     vm.closePanel()
                 },
                 onSelectSubtitle = vm::selectSubtitle,
+                onSelectVideoQuality = vm::selectVideoQuality,
                 onDismiss = vm::closePanel,
                 selectedChipFocus = panelFocus,
                 palette = palette,
@@ -382,7 +392,7 @@ private fun PlayerControls(
             sourceTitle = activeSourceTitle,
             loading = state.isLoadingContent,
             resizeIcon = state.resizeMode.icon,
-            resizeDescription = state.resizeMode.label,
+            resizeDescription = stringResource(state.resizeMode.labelRes),
             onBack = onBack,
             onCycleResize = vm::cycleResizeMode,
             palette = palette,
@@ -428,6 +438,13 @@ private fun TvPlayerTopBar(
     palette: PlayerPalette,
     modifier: Modifier = Modifier,
 ) {
+    val titleText = title.ifBlank {
+        if (loading) {
+            stringResource(R.string.player_loading)
+        } else {
+            stringResource(R.string.player_title)
+        }
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -445,7 +462,7 @@ private fun TvPlayerTopBar(
     ) {
         TvRoundButton(
             icon = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Назад",
+            contentDescription = stringResource(R.string.action_back),
             onClick = onBack,
             size = 48.dp,
             palette = palette,
@@ -455,9 +472,7 @@ private fun TvPlayerTopBar(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = title.ifBlank {
-                    if (loading) "Загрузка…" else "Плеер"
-                },
+                text = titleText,
                 color = Color.White,
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
@@ -519,7 +534,7 @@ private fun TvPlayerCenterControls(
         if (isSeries) {
             TvRoundButton(
                 icon = Icons.Filled.SkipPrevious,
-                contentDescription = "Предыдущая серия",
+                contentDescription = stringResource(R.string.content_desc_prev_episode),
                 onClick = onPrevious,
                 size = 54.dp,
                 palette = palette,
@@ -528,7 +543,7 @@ private fun TvPlayerCenterControls(
 
         TvRoundButton(
             icon = Icons.Filled.Replay10,
-            contentDescription = "Назад 10 секунд",
+            contentDescription = stringResource(R.string.content_desc_seek_back),
             onClick = { onSeekBy(-10_000) },
             size = 58.dp,
             palette = palette,
@@ -536,7 +551,11 @@ private fun TvPlayerCenterControls(
 
         TvRoundButton(
             icon = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-            contentDescription = if (isPlaying) "Пауза" else "Играть",
+            contentDescription = if (isPlaying) {
+                stringResource(R.string.content_desc_pause)
+            } else {
+                stringResource(R.string.content_desc_play)
+            },
             onClick = onTogglePlayPause,
             size = 86.dp,
             emphasized = true,
@@ -546,7 +565,7 @@ private fun TvPlayerCenterControls(
 
         TvRoundButton(
             icon = Icons.Filled.Forward10,
-            contentDescription = "Вперёд 10 секунд",
+            contentDescription = stringResource(R.string.content_desc_seek_forward),
             onClick = { onSeekBy(10_000) },
             size = 58.dp,
             palette = palette,
@@ -555,7 +574,7 @@ private fun TvPlayerCenterControls(
         if (isSeries) {
             TvRoundButton(
                 icon = Icons.Filled.SkipNext,
-                contentDescription = "Следующая серия",
+                contentDescription = stringResource(R.string.content_desc_next_episode),
                 onClick = onNext,
                 size = 54.dp,
                 palette = palette,
@@ -636,7 +655,7 @@ private fun TvPlayerBottomBar(
             ) {
                 TvActionChip(
                     icon = Icons.Filled.Tune,
-                    text = "Настройки просмотра",
+                    text = stringResource(R.string.player_panel_title),
                     onClick = onOpenSources,
                     palette = palette,
                     modifier = Modifier.focusRequester(sourcesFocus)
@@ -695,6 +714,11 @@ private fun TvSeekBar(
     val shape = RoundedCornerShape(14.dp)
     val positionText = formatTime(positionMs)
     val durationText = formatTime(durationMs)
+    val positionDescription = stringResource(
+        R.string.player_position_desc,
+        positionText,
+        durationText,
+    )
 
     BoxWithConstraints(
         modifier = modifier
@@ -731,7 +755,7 @@ private fun TvSeekBar(
                 shape = shape
             )
             .semantics {
-                contentDescription = "Позиция просмотра: $positionText из $durationText. Влево и вправо — перемотка на 10 секунд."
+                contentDescription = positionDescription
                 progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
             }
             .padding(horizontal = 10.dp)
@@ -1058,10 +1082,15 @@ private fun TvSourcesPanel(
     episodeIndex: Int,
     subtitles: List<String>,
     subtitleKey: String?,
+    videoQualities: List<VideoQualityOption>,
+    selectedVideoQualityId: String?,
+    showVideoQuality: Boolean,
+    videoQualityEnabled: Boolean,
     onSelectTranslation: (Int) -> Unit,
     onSelectSeason: (Int) -> Unit,
     onSelectEpisode: (Int) -> Unit,
     onSelectSubtitle: (String?) -> Unit,
+    onSelectVideoQuality: (String?) -> Unit,
     onDismiss: () -> Unit,
     selectedChipFocus: FocusRequester,
     palette: PlayerPalette,
@@ -1103,14 +1132,14 @@ private fun TvSourcesPanel(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "ПЛЕЕР",
+                    text = stringResource(R.string.player_panel_eyebrow),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.focusContainer,
                     letterSpacing = 2.sp
                 )
                 Text(
-                    text = "Источник и дорожки",
+                    text = stringResource(R.string.player_panel_source_and_tracks),
                     fontSize = 24.sp,
                     lineHeight = 29.sp,
                     fontWeight = FontWeight.Bold,
@@ -1122,7 +1151,7 @@ private fun TvSourcesPanel(
         }
 
         if (sources.isNotEmpty()) {
-            TvPanelLabel("ПРОВАЙДЕР", palette)
+            TvPanelLabel(stringResource(R.string.player_panel_provider_tv), palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1162,7 +1191,10 @@ private fun TvSourcesPanel(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Загрузка «${pendingSourceTitle ?: "источника"}»…",
+                        text = stringResource(
+                            R.string.player_loading_source,
+                            pendingSourceTitle ?: stringResource(R.string.player_source_fallback),
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp
                     )
@@ -1190,8 +1222,38 @@ private fun TvSourcesPanel(
             }
         }
 
+        if (showVideoQuality && videoQualities.isNotEmpty()) {
+            TvPanelLabel(stringResource(R.string.player_panel_quality_tv), palette)
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item(key = "video_quality_auto") {
+                    TvChip(
+                        text = stringResource(R.string.player_panel_auto),
+                        selected = selectedVideoQualityId == null,
+                        enabled = videoQualityEnabled,
+                        onClick = { onSelectVideoQuality(null) },
+                        palette = palette,
+                    )
+                }
+                itemsIndexed(
+                    items = videoQualities,
+                    key = { _, quality -> "video_quality_${quality.id}" }
+                ) { _, quality ->
+                    TvChip(
+                        text = quality.label,
+                        selected = quality.id == selectedVideoQualityId,
+                        enabled = videoQualityEnabled,
+                        onClick = { onSelectVideoQuality(quality.id) },
+                        palette = palette,
+                    )
+                }
+            }
+        }
+
         if (translations.isNotEmpty()) {
-            TvPanelLabel("ОЗВУЧКА", palette)
+            TvPanelLabel(stringResource(R.string.player_panel_audio_tv), palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1211,7 +1273,7 @@ private fun TvSourcesPanel(
         }
 
         if (seasons.isNotEmpty()) {
-            TvPanelLabel("СЕЗОН", palette)
+            TvPanelLabel(stringResource(R.string.player_panel_season_tv), palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1221,7 +1283,7 @@ private fun TvSourcesPanel(
                     key = { _, season -> "season_${season.number}" }
                 ) { idx, season ->
                     TvChip(
-                        text = "Сезон ${season.number}",
+                        text = stringResource(R.string.common_season_number, season.number),
                         selected = idx == seasonIndex,
                         onClick = { onSelectSeason(idx) },
                         palette = palette,
@@ -1231,7 +1293,7 @@ private fun TvSourcesPanel(
         }
 
         if (episodes.isNotEmpty()) {
-            TvPanelLabel("СЕРИЯ", palette)
+            TvPanelLabel(stringResource(R.string.player_panel_episode_tv), palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1251,14 +1313,14 @@ private fun TvSourcesPanel(
         }
 
         if (subtitles.isNotEmpty()) {
-            TvPanelLabel("СУБТИТРЫ", palette)
+            TvPanelLabel(stringResource(R.string.player_panel_subtitles_tv), palette)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 item(key = "subtitles_off") {
                     TvChip(
-                        text = "Выкл",
+                        text = stringResource(R.string.player_panel_off),
                         selected = subtitleKey == null,
                         onClick = { onSelectSubtitle(null) },
                         palette = palette,
@@ -1316,7 +1378,7 @@ private fun PanelCloseButton(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = "Закрыть",
+                contentDescription = stringResource(R.string.action_close),
                 modifier = Modifier.size(21.dp)
             )
         }

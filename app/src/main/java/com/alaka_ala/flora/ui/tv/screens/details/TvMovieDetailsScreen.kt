@@ -51,6 +51,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +65,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.models.FactItem
 import com.alaka_ala.flora.data.network.kinopoisk.models.SequelsApiResponse
 import com.alaka_ala.flora.data.network.kinopoisk.models.SimilarItem
@@ -89,6 +92,7 @@ fun TvMovieDetailsScreen(
     navController: NavHostController
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val state by viewModel.detailsState.collectAsState()
     val similar by viewModel.similar.collectAsState()
     val sequels by viewModel.sequels.collectAsState()
@@ -138,10 +142,10 @@ fun TvMovieDetailsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(text = s.message, color = MaterialTheme.colorScheme.error)
+                    Text(text = stringResource(s.messageRes), color = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = { viewModel.loadAll(true) }) {
-                        Text("Повторить")
+                        Text(stringResource(R.string.action_retry))
                     }
                 }
             }
@@ -190,7 +194,7 @@ fun TvMovieDetailsScreen(
             val background = MaterialTheme.colorScheme.background
             val description = movie.description?.takeIf { it.isNotBlank() }
                 ?: movie.shortDescription?.takeIf { it.isNotBlank() }
-            val metaLine = movieMetaLine(movie)
+            val metaLine = movieMetaLine(movie, resources)
 
             Box(
                 modifier = Modifier
@@ -288,7 +292,7 @@ fun TvMovieDetailsScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Назад",
+                                        contentDescription = stringResource(R.string.action_back),
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -350,13 +354,13 @@ fun TvMovieDetailsScreen(
                                             if (resumePoint != null) {
                                                 TvWatchButton(
                                                     onClick = { launchMovie(resumePoint) },
-                                                    label = "Продолжить",
+                                                    label = stringResource(R.string.action_continue),
                                                     icon = Icons.Filled.PlayArrow,
                                                     modifier = Modifier.focusRequester(playFocusRequester)
                                                 )
                                                 TvIconButton(
                                                     icon = Icons.Filled.Replay,
-                                                    contentDescription = "Начать сначала",
+                                                    contentDescription = stringResource(R.string.action_start_over),
                                                     onClick = { launchMovie(null) },
                                                 )
                                             } else {
@@ -373,9 +377,9 @@ fun TvMovieDetailsScreen(
                                                     Icons.Outlined.FavoriteBorder
                                                 },
                                                 contentDescription = if (isBookmarked) {
-                                                    "Убрать из избранного"
+                                                    stringResource(R.string.action_remove_favorite)
                                                 } else {
-                                                    "Добавить в избранное"
+                                                    stringResource(R.string.action_add_favorite)
                                                 },
                                                 active = isBookmarked,
                                                 onClick = { viewModel.toggleBookmark(movie) },
@@ -385,7 +389,7 @@ fun TvMovieDetailsScreen(
                                         if (resumePoint != null) {
                                             Spacer(Modifier.height(16.dp))
                                             ResumeProgress(
-                                                label = resumePoint.resumeLabel(),
+                                                label = resumePoint.resumeLabel(resources),
                                                 progress = resumePoint.progressFraction,
                                                 modifier = Modifier.widthIn(max = 420.dp)
                                             )
@@ -413,7 +417,7 @@ fun TvMovieDetailsScreen(
                         item {
                             Spacer(Modifier.height(24.dp))
                             TvMovieStrip(
-                                title = "Похожие",
+                                title = stringResource(R.string.details_similar),
                                 movies = similarMovies,
                                 onMovieClick = { id ->
                                     navController.navigate(Screen.MovieDetails.createRoute(id))
@@ -428,7 +432,7 @@ fun TvMovieDetailsScreen(
                         item {
                             Spacer(Modifier.height(24.dp))
                             TvMovieStrip(
-                                title = "Сиквелы",
+                                title = stringResource(R.string.details_sequels),
                                 movies = sequelMovies,
                                 onMovieClick = { id ->
                                     navController.navigate(Screen.MovieDetails.createRoute(id))
@@ -443,7 +447,7 @@ fun TvMovieDetailsScreen(
                         item {
                             Spacer(Modifier.height(24.dp))
                             TvMovieStrip(
-                                title = "Приквелы",
+                                title = stringResource(R.string.details_prequels),
                                 movies = prequelMovies,
                                 onMovieClick = { id ->
                                     navController.navigate(Screen.MovieDetails.createRoute(id))
@@ -503,10 +507,11 @@ private fun TvRatingChip(rating: Double) {
 private fun TvWatchButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Смотреть",
+    label: String? = null,
     icon: ImageVector = Icons.Filled.PlayArrow,
 ) {
     val shape = RoundedCornerShape(16.dp)
+    val buttonLabel = label ?: stringResource(R.string.action_watch)
 
     Surface(
         onClick = onClick,
@@ -546,7 +551,7 @@ private fun TvWatchButton(
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(
-                    text = label,
+                    text = buttonLabel,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1

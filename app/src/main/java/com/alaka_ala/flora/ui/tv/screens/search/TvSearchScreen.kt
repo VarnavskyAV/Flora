@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.enums.OrderParam
 import com.alaka_ala.flora.data.network.kinopoisk.enums.TypeParam
 import com.alaka_ala.flora.data.network.kinopoisk.models.FilteredFilmItem
@@ -117,7 +119,7 @@ fun TvSearchScreen(
             Spacer(Modifier.width(16.dp))
 
             TvActionButton(
-                text = "Найти",
+                text = stringResource(R.string.search_action_find),
                 onClick = {
                     keyboard?.hide()
                     viewModel.searchNow()
@@ -150,7 +152,7 @@ fun TvSearchScreen(
 
         when (val s = state) {
             SearchUiState.Idle -> CenterHint(
-                text = "Введите запрос или задайте фильтры",
+                text = stringResource(R.string.search_tv_idle),
                 modifier = Modifier.weight(1f)
             )
 
@@ -170,20 +172,20 @@ fun TvSearchScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(s.message, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(s.messageRes), color = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = viewModel::searchNow,
                     shape = RoundedCornerShape(28.dp)
                 ) {
-                    Text("Повторить")
+                    Text(stringResource(R.string.action_retry))
                 }
             }
 
             is SearchUiState.Success -> {
                 if (s.items.isEmpty()) {
                     CenterHint(
-                        text = "Ничего не найдено",
+                        text = stringResource(R.string.search_empty_title),
                         modifier = Modifier.weight(1f)
                     )
                 } else {
@@ -302,7 +304,7 @@ private fun SearchBar(
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
                             Text(
-                                text = "Поиск фильмов…",
+                                text = stringResource(R.string.search_hint),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 18.sp
                             )
@@ -374,7 +376,11 @@ private fun TvFiltersToggle(
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = if (activeCount > 0) "Фильтры ($activeCount)" else "Фильтры",
+            text = if (activeCount > 0) {
+                stringResource(R.string.search_filters_active, activeCount)
+            } else {
+                stringResource(R.string.filter_title)
+            },
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold
@@ -436,20 +442,20 @@ private fun TvFiltersPanel(
             .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        FilterRow(label = "Сортировка") {
+        FilterRow(label = stringResource(R.string.filter_sort)) {
             OrderParam.entries.forEach { p ->
                 TvFilterChip(
-                    text = p.label,
+                    text = stringResource(p.labelRes),
                     selected = local.order == p,
                     onClick = { local = local.copy(order = p) }
                 )
             }
         }
 
-        FilterRow(label = "Тип") {
+        FilterRow(label = stringResource(R.string.filter_type)) {
             TypeParam.entries.forEach { p ->
                 TvFilterChip(
-                    text = p.label,
+                    text = stringResource(p.labelRes),
                     selected = local.type == p,
                     onClick = { local = local.copy(type = p) }
                 )
@@ -461,7 +467,7 @@ private fun TvFiltersPanel(
             horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             NumericRangeBlock(
-                title = "Рейтинг",
+                title = stringResource(R.string.filter_rating),
                 from = local.ratingFrom,
                 to = local.ratingTo,
                 range = 0..10,
@@ -470,7 +476,7 @@ private fun TvFiltersPanel(
                 modifier = Modifier.weight(1f)
             )
             NumericRangeBlock(
-                title = "Год",
+                title = stringResource(R.string.filter_year),
                 from = local.yearFrom,
                 to = local.yearTo,
                 range = MIN_YEAR..MAX_YEAR,
@@ -485,12 +491,12 @@ private fun TvFiltersPanel(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TvOutlinedButton(
-                text = "Сбросить",
+                text = stringResource(R.string.action_reset),
                 onClick = onReset
             )
 
             TvPrimaryButton(
-                text = "Применить",
+                text = stringResource(R.string.action_apply),
                 onClick = {
                     val fixed = local.copy(
                         ratingFrom = minOf(local.ratingFrom, local.ratingTo),
@@ -606,7 +612,7 @@ private fun NumericRangeBlock(
             verticalAlignment = Alignment.CenterVertically
         ) {
             NumberInput(
-                value = from, label = "от", range = range,
+                value = from, label = stringResource(R.string.filter_from), range = range,
                 onCommit = onFrom,
                 modifier = Modifier
                     .width(120.dp)
@@ -619,7 +625,7 @@ private fun NumericRangeBlock(
                 fontSize = 16.sp
             )
             NumberInput(
-                value = to, label = "до", range = range,
+                value = to, label = stringResource(R.string.filter_to), range = range,
                 onCommit = onTo,
                 modifier = Modifier
                     .width(120.dp)

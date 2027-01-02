@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface as TvSurface
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.update.InstalledVersionInfo
 import com.alaka_ala.flora.ui.viewmodel.update.RetryAction
 import com.alaka_ala.flora.ui.viewmodel.update.UpdateUiState
@@ -130,14 +132,14 @@ fun TvUpdateScreen(
                                 isTv = true,
                             )
                             Spacer(Modifier.height(22.dp))
-                            TvUpdateTitle("Проверьте обновления")
+                            TvUpdateTitle(stringResource(R.string.update_check_prompt_title))
                             Spacer(Modifier.height(10.dp))
                             TvUpdateDescription(
-                                "Flora проверит, появилась ли новая версия в официальном источнике."
+                                stringResource(R.string.update_check_prompt_desc)
                             )
                             Spacer(Modifier.height(28.dp))
                             TvSingleAction(
-                                label = "Проверить обновление",
+                                label = stringResource(R.string.update_action_check),
                                 primary = true,
                                 focusRequester = focusRequester,
                                 onClick = { viewModel.checkForUpdates(userInitiated = true) },
@@ -151,9 +153,9 @@ fun TvUpdateScreen(
                                 strokeWidth = 4.dp,
                             )
                             Spacer(Modifier.height(26.dp))
-                            TvUpdateTitle("Проверяем обновления…")
+                            TvUpdateTitle(stringResource(R.string.update_checking_title))
                             Spacer(Modifier.height(10.dp))
-                            TvUpdateDescription("Это займёт несколько секунд.")
+                            TvUpdateDescription(stringResource(R.string.update_checking_desc))
                         }
 
                         is UpdateUiState.UpToDate -> {
@@ -163,15 +165,18 @@ fun TvUpdateScreen(
                                 isTv = true,
                             )
                             Spacer(Modifier.height(22.dp))
-                            TvUpdateTitle("У вас последняя версия")
+                            TvUpdateTitle(stringResource(R.string.update_up_to_date_title))
                             Spacer(Modifier.height(10.dp))
                             TvUpdateDescription(
-                                "Flora ${installed.versionName} (${installed.versionCode}) — актуальная версия. " +
-                                    "Когда появится новая, приложение сообщит об этом при запуске."
+                                stringResource(
+                                    R.string.update_up_to_date_desc,
+                                    installed.versionName,
+                                    installed.versionCode,
+                                )
                             )
                             Spacer(Modifier.height(28.dp))
                             TvSingleAction(
-                                label = "Проверить снова",
+                                label = stringResource(R.string.update_action_check_again),
                                 primary = false,
                                 focusRequester = focusRequester,
                                 onClick = { viewModel.checkForUpdates(userInitiated = true) },
@@ -185,9 +190,9 @@ fun TvUpdateScreen(
                                 isTv = true,
                             )
                             Spacer(Modifier.height(22.dp))
-                            TvUpdateTitle("Доступно обновление")
+                            TvUpdateTitle(stringResource(R.string.update_available_title))
                             Spacer(Modifier.height(10.dp))
-                            TvUpdateDescription("Новая версия Flora уже в официальном источнике.")
+                            TvUpdateDescription(stringResource(R.string.update_available_desc))
                             Spacer(Modifier.height(24.dp))
                             VersionTransitionRow(
                                 current = installed,
@@ -199,14 +204,13 @@ fun TvUpdateScreen(
                             )
                             Spacer(Modifier.height(18.dp))
                             TvUpdateDescription(
-                                "Файл скачается во внутреннюю память приложения, затем откроется " +
-                                    "системный установщик Android. Данные приложения сохранятся."
+                                stringResource(R.string.update_download_note)
                             )
                             Spacer(Modifier.height(28.dp))
                             TvActionRow(
-                                primaryLabel = "Скачать обновление",
+                                primaryLabel = stringResource(R.string.update_action_download),
                                 onPrimary = viewModel::startDownload,
-                                secondaryLabel = "Проверить снова",
+                                secondaryLabel = stringResource(R.string.update_action_check_again),
                                 onSecondary = { viewModel.checkForUpdates(userInitiated = true) },
                                 focusRequester = focusRequester,
                             )
@@ -219,9 +223,11 @@ fun TvUpdateScreen(
                                 isTv = true,
                             )
                             Spacer(Modifier.height(22.dp))
-                            TvUpdateTitle("Загрузка обновления")
+                            TvUpdateTitle(stringResource(R.string.update_downloading_title))
                             Spacer(Modifier.height(10.dp))
-                            TvUpdateDescription("Flora ${current.info.versionName}")
+                            TvUpdateDescription(
+                                stringResource(R.string.update_downloading_desc, current.info.versionName)
+                            )
                             Spacer(Modifier.height(26.dp))
                             DownloadProgressBlock(
                                 state = current,
@@ -232,12 +238,11 @@ fun TvUpdateScreen(
                             )
                             Spacer(Modifier.height(20.dp))
                             TvUpdateDescription(
-                                "Окно можно закрыть — загрузка продолжится в приложении, " +
-                                    "а прогресс останется на этом экране."
+                                stringResource(R.string.update_downloading_note)
                             )
                             Spacer(Modifier.height(28.dp))
                             TvSingleAction(
-                                label = "Отменить загрузку",
+                                label = stringResource(R.string.update_action_cancel_download),
                                 primary = false,
                                 focusRequester = focusRequester,
                                 onClick = viewModel::cancelDownload,
@@ -252,25 +257,27 @@ fun TvUpdateScreen(
                                 isTv = true,
                             )
                             Spacer(Modifier.height(22.dp))
-                            TvUpdateTitle("Обновление готово")
+                            TvUpdateTitle(stringResource(R.string.update_ready_title))
                             Spacer(Modifier.height(10.dp))
                             TvUpdateDescription(
-                                "Flora ${current.info.versionName} (${current.info.versionCode}) скачана " +
-                                    "(${formatUpdateBytes(context, current.apkFile.length())})."
+                                stringResource(
+                                    R.string.update_ready_desc,
+                                    current.info.versionName,
+                                    current.info.versionCode,
+                                    formatUpdateBytes(context, current.apkFile.length()),
+                                )
                             )
                             Spacer(Modifier.height(16.dp))
                             TvUpdateDescription(
                                 if (canInstall) {
-                                    "Нажмите «Установить» — откроется системный установщик Android. " +
-                                        "После установки приложение закроется, откройте его снова."
+                                    stringResource(R.string.update_install_note)
                                 } else {
-                                    "Android попросит разрешить установку приложений из этого источника. " +
-                                        "Нажмите «Установить», включите переключатель и вернитесь в приложение."
+                                    stringResource(R.string.update_install_permission_note)
                                 }
                             )
                             Spacer(Modifier.height(28.dp))
                             TvSingleAction(
-                                label = "Установить",
+                                label = stringResource(R.string.update_action_install),
                                 primary = true,
                                 focusRequester = focusRequester,
                                 onClick = viewModel::installUpdate,
@@ -287,18 +294,22 @@ fun TvUpdateScreen(
                             Spacer(Modifier.height(22.dp))
                             TvUpdateTitle(
                                 if (isCheckFailure) {
-                                    "Не удалось проверить обновления"
+                                    stringResource(R.string.update_failed_check_title)
                                 } else {
-                                    "Не удалось обновить приложение"
+                                    stringResource(R.string.update_failed_app_title)
                                 }
                             )
                             Spacer(Modifier.height(10.dp))
                             TvUpdateDescription(current.message)
                             Spacer(Modifier.height(28.dp))
                             TvActionRow(
-                                primaryLabel = "Повторить",
+                                primaryLabel = stringResource(R.string.action_retry),
                                 onPrimary = viewModel::retry,
-                                secondaryLabel = if (isCheckFailure) null else "Проверить снова",
+                                secondaryLabel = if (isCheckFailure) {
+                                    null
+                                } else {
+                                    stringResource(R.string.update_action_check_again)
+                                },
                                 onSecondary = if (isCheckFailure) {
                                     null
                                 } else {
@@ -332,14 +343,14 @@ private fun TvUpdateHeader(
                 .padding(start = 18.dp)
         ) {
             Text(
-                text = "ОБНОВЛЕНИЯ",
+                text = stringResource(R.string.update_tv_eyebrow),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.primary,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.sp,
             )
             Text(
-                text = "Обновление приложения",
+                text = stringResource(R.string.update_tv_title),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
@@ -408,7 +419,7 @@ private fun TvBackButton(onClick: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
+                contentDescription = stringResource(R.string.action_back),
                 modifier = Modifier.size(24.dp),
             )
         }

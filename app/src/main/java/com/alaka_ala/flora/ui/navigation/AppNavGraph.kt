@@ -2,12 +2,14 @@ package com.alaka_ala.flora.ui.navigation
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.di.ProfileEnvironment
 import com.alaka_ala.flora.ui.viewmodel.profile.BookmarksViewModel
@@ -31,6 +33,7 @@ import com.alaka_ala.flora.ui.phone.screens.playerstyle.PhonePlayerStyleScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.ProfileScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.PrivacyScreen
 import com.alaka_ala.flora.ui.phone.screens.search.SearchScreen
+import com.alaka_ala.flora.ui.phone.screens.settings.PhoneSettingsScreen
 import com.alaka_ala.flora.ui.phone.screens.profile.menu.ThemeSettingsScreen
 import com.alaka_ala.flora.ui.phone.screens.update.UpdateScreen
 import com.alaka_ala.flora.ui.viewmodel.theme.ThemeViewModel
@@ -43,7 +46,9 @@ import com.alaka_ala.flora.ui.tv.screens.search.TvSearchScreen
 import com.alaka_ala.flora.ui.tv.screens.playerstyle.TvPlayerStyleScreen
 import com.alaka_ala.flora.ui.tv.screens.profile.TvPrivacyScreen
 import com.alaka_ala.flora.ui.tv.screens.profile.TvProfileScreen
+import com.alaka_ala.flora.ui.tv.screens.settings.TvAppearanceScreen
 import com.alaka_ala.flora.ui.tv.screens.settings.TvSettingsScreen
+import com.alaka_ala.flora.ui.tv.screens.settings.TvSourceSettingsScreen
 import com.alaka_ala.flora.ui.tv.screens.update.TvUpdateScreen
 
 @Composable
@@ -170,22 +175,42 @@ fun AppNavGraph(
         }
 
         composable(Screen.ThemeSettings.route) {
-            ThemeSettingsScreen(
-                navController = navController,
-                viewModel = themeViewModel,
-            )
+            if (isTv) {
+                TvAppearanceScreen(
+                    viewModel = themeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenUpdates = { navController.navigate(Screen.Update.route) },
+                    onOpenPlayerStyle = { navController.navigate(Screen.PlayerStyle.route) },
+                )
+            } else {
+                ThemeSettingsScreen(
+                    navController = navController,
+                    viewModel = themeViewModel,
+                )
+            }
         }
 
         composable(Screen.Settings.route) {
             if (isTv) {
                 TvSettingsScreen(
                     viewModel = themeViewModel,
-                    onOpenUpdates = { navController.navigate(Screen.Update.route) },
+                    onOpenAppearance = { navController.navigate(Screen.ThemeSettings.route) },
                     onOpenPlayerStyle = { navController.navigate(Screen.PlayerStyle.route) },
+                    onOpenSource = { navController.navigate(Screen.SourceSettings.route) },
+                    onOpenUpdates = { navController.navigate(Screen.Update.route) },
+                    onOpenAbout = { navController.navigate(Screen.About.route) },
                     onBack = { navController.popBackStack() }
                 )
             } else {
-                Text("Настройки (в разработке)")
+                PhoneSettingsScreen(onBack = { navController.popBackStack() })
+            }
+        }
+
+        composable(Screen.SourceSettings.route) {
+            if (isTv) {
+                TvSourceSettingsScreen(onBack = { navController.popBackStack() })
+            } else {
+                PhoneSettingsScreen(onBack = { navController.popBackStack() })
             }
         }
 
@@ -233,7 +258,9 @@ fun AppNavGraph(
             }
         }
 
-        composable(Screen.ProfileMore.route) { Text("Расширенный профиль Ещё (в разработке)") }
+        composable(Screen.ProfileMore.route) {
+            Text(stringResource(R.string.profile_more_placeholder))
+        }
 
     }
 }

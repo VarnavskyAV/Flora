@@ -319,4 +319,370 @@
     <string name="about_privacy_note">Profile and history are stored locally on the device.</string>
     <string name="about_check_updates">Check for updates</string>
     <string name="about_copyright">© %1$d Flora</string>
+
+    <!-- Строки экранов приложения (RU/EN/BE/UK) -->
+
+    <!-- Common actions and descriptions -->
+    <string name="action_back">Back</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_watch">Watch</string>
+    <string name="action_watch_from_start">Watch from start</string>
+    <string name="action_start_over">Start over</string>
+    <string name="action_watch_all">Watch all</string>
+    <string name="action_more">Details</string>
+    <string name="action_add_favorite">Add to favorites</string>
+    <string name="action_remove_favorite">Remove from favorites</string>
+    <string name="action_all">All</string>
+    <string name="content_desc_pip">Picture-in-picture</string>
+    <string name="content_desc_prev_episode">Previous episode</string>
+    <string name="content_desc_next_episode">Next episode</string>
+    <string name="content_desc_seek_back">Back 10 seconds</string>
+    <string name="content_desc_seek_forward">Forward 10 seconds</string>
+    <string name="content_desc_pause">Pause</string>
+    <string name="content_desc_play">Play</string>
+    <string name="content_desc_filters">Filters</string>
+    <string name="content_desc_remove_query">Delete query</string>
+    <string name="content_desc_selected_color">Selected color</string>
+    <string name="common_season_number">Season %1$d</string>
+    <string name="common_episode_number_lower">episode %1$d</string>
+    <string name="common_duration_minutes">%1$d min</string>
+    <string name="common_duration_hours">%1$d h</string>
+    <string name="common_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="error_generic">Error</string>
+    <string name="error_no_data">No data</string>
+
+    <!-- Home greeting -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_day">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Good night</string>
+
+    <!-- Facts -->
+    <string name="facts_title">Facts</string>
+    <string name="facts_show_all">Show all (%1$d)</string>
+    <string name="facts_show">Show facts</string>
+    <string name="facts_collapse">Collapse</string>
+
+    <!-- Permission onboarding -->
+    <string name="permissions_title">Permissions for Flora</string>
+    <string name="permissions_intro">Flora needs two permissions to notify you about new dubs of your favorite movies and shows and to update outside the store.</string>
+    <string name="permissions_notifications_title">Notifications</string>
+    <string name="permissions_notifications_desc">We’ll let you know when a new dub is available.</string>
+    <string name="permissions_install_title">Update installation</string>
+    <string name="permissions_install_desc">Allow installation from unknown sources.</string>
+    <string name="permissions_note">You can change permissions later in Android settings.</string>
+    <string name="permissions_not_now">Not now</string>
+    <string name="permissions_allow">Allow</string>
+
+    <!-- Color picker -->
+    <string name="color_picker_title">Custom color</string>
+    <string name="color_picker_hue">Hue</string>
+    <string name="color_picker_saturation">Saturation</string>
+    <string name="color_picker_brightness">Brightness</string>
+
+    <!-- Appearance -->
+    <string name="theme_title">Appearance</string>
+    <string name="theme_subtitle">Customize how Flora looks</string>
+    <string name="theme_player_section_title">Player</string>
+    <string name="theme_player_section_caption">Player control appearance</string>
+    <string name="theme_player_entry_title">Player appearance</string>
+    <string name="theme_player_entry_caption">Accent, selected items and button backgrounds</string>
+    <string name="theme_preview_title">Preview</string>
+    <string name="theme_preview_live">Live</string>
+    <string name="theme_preview_tv_caption">How the theme looks on TV</string>
+    <string name="theme_auto_save">Changes are saved automatically</string>
+    <string name="theme_section_title">Theme</string>
+    <string name="theme_section_caption">Choose the base theme</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_custom">Custom</string>
+    <string name="theme_mode_desc_system">Follow device settings</string>
+    <string name="theme_mode_desc_light">Light app appearance</string>
+    <string name="theme_mode_desc_dark">Dark app appearance</string>
+    <string name="theme_mode_desc_custom">Custom palette: primary, accent and background colors</string>
+    <string name="theme_colors_title">Theme colors</string>
+    <string name="theme_colors_caption">Customize the palette</string>
+    <string name="theme_color_primary">Primary color</string>
+    <string name="theme_color_secondary">Accent color</string>
+    <string name="theme_color_background">Background color</string>
+    <string name="theme_nav_title">Navigation</string>
+    <string name="theme_nav_caption">Section bar appearance</string>
+    <string name="theme_nav_same_bg_title">Panel matches the app background</string>
+    <string name="theme_nav_same_bg_desc">The panel uses the same background as the screen</string>
+    <string name="theme_preview_primary_short">Primary</string>
+    <string name="theme_preview_accent_short">Accent</string>
+    <string name="theme_preview_background_short">Background</string>
+    <string name="theme_demo_continue">CONTINUE</string>
+    <string name="theme_demo_title">Northern Light</string>
+    <string name="theme_demo_episode">Episode 2 · 18:42</string>
+
+    <!-- Player appearance -->
+    <string name="playerstyle_title">Player appearance</string>
+    <string name="playerstyle_subtitle">Control colors and style</string>
+    <string name="playerstyle_reset_desc">Reset player appearance</string>
+    <string name="playerstyle_style_title">Button style</string>
+    <string name="playerstyle_style_caption">How inactive controls look</string>
+    <string name="playerstyle_style_glass">Glass</string>
+    <string name="playerstyle_style_glass_desc">Translucent buttons with video visible through them</string>
+    <string name="playerstyle_style_solid">Solid</string>
+    <string name="playerstyle_style_solid_desc">Opaque buttons in the theme surface color</string>
+    <string name="playerstyle_style_outline">Outline</string>
+    <string name="playerstyle_style_outline_desc">Nearly transparent buttons with a visible border</string>
+    <string name="playerstyle_colors_title">Colors</string>
+    <string name="playerstyle_colors_caption">Use theme colors or pick your own</string>
+    <string name="playerstyle_colors_caption_tv">Button highlight and player focus</string>
+    <string name="playerstyle_accent_label">Accent</string>
+    <string name="playerstyle_accent_caption">Play button and the active part of the progress bar</string>
+    <string name="playerstyle_accent_caption_tv">The button currently focused by the remote</string>
+    <string name="playerstyle_selected_label">Selected</string>
+    <string name="playerstyle_selected_caption">Selected source, audio and episode</string>
+    <string name="playerstyle_inactive_label">Button background</string>
+    <string name="playerstyle_inactive_caption">Inactive buttons and switches</string>
+    <string name="playerstyle_inactive_caption_tv">Inactive buttons over video</string>
+    <string name="playerstyle_focus_label">Focus</string>
+    <string name="playerstyle_preview_tv_caption">How controls look over video</string>
+    <string name="playerstyle_from_theme">From theme</string>
+    <string name="playerstyle_demo_title">Movie title</string>
+    <string name="playerstyle_demo_source">Online cinema</string>
+    <string name="playerstyle_settings_label">Settings</string>
+
+    <!-- Video resize modes -->
+    <string name="video_resize_16_9" translatable="false">16:9</string>
+    <string name="video_resize_fit">Fit</string>
+    <string name="video_resize_fill">Stretch</string>
+    <string name="video_resize_zoom">Crop</string>
+
+    <!-- Player -->
+    <string name="player_title">Player</string>
+    <string name="player_loading">Loading…</string>
+    <string name="player_panel_title">Playback settings</string>
+    <string name="player_panel_eyebrow">PLAYER</string>
+    <string name="player_panel_sources">Sources</string>
+    <string name="player_panel_source_and_tracks">Source and tracks</string>
+    <string name="player_panel_provider">Provider</string>
+    <string name="player_panel_provider_tv">PROVIDER</string>
+    <string name="player_panel_quality">Video quality</string>
+    <string name="player_panel_quality_tv">VIDEO QUALITY</string>
+    <string name="player_panel_auto">Auto</string>
+    <string name="player_panel_audio">Audio</string>
+    <string name="player_panel_audio_tv">AUDIO</string>
+    <string name="player_panel_season">Season</string>
+    <string name="player_panel_season_tv">SEASON</string>
+    <string name="player_panel_episode">Episode</string>
+    <string name="player_panel_episode_tv">EPISODE</string>
+    <string name="player_panel_subtitles">Subtitles</string>
+    <string name="player_panel_subtitles_tv">SUBTITLES</string>
+    <string name="player_panel_off">Off</string>
+    <string name="player_loading_source">Loading “%1$s”…</string>
+    <string name="player_source_fallback">source</string>
+    <string name="player_position_desc">Playback position: %1$s of %2$s. Left and right seek by 10 seconds.</string>
+    <string name="player_error_load">Couldn’t load the video</string>
+    <string name="player_error_load_short">Loading error</string>
+    <string name="player_source_unavailable">This source is no longer available</string>
+    <string name="player_source_open_failed">Couldn’t open “%1$s”: %2$s</string>
+    <string name="player_unknown_error">unknown error</string>
+    <string name="player_playback_error">Playback error</string>
+    <string name="player_empty_episodes">No episodes found</string>
+    <string name="player_empty_source">No source</string>
+    <string name="player_error_av1">This source requires an AV1 decoder (DASH-AV1), but none was found on the device. Install a system AV1 decoder or choose another source.</string>
+    <string name="player_audio_original">Original</string>
+    <string name="player_audio_unknown">Audio</string>
+    <string name="player_error_film_not_found">Movie not found</string>
+    <string name="player_error_no_player_link">No player link</string>
+    <string name="player_error_player_config">Player configuration error</string>
+    <string name="player_error_unsupported_type">Unsupported video type</string>
+    <string name="player_error_unknown">Unknown error</string>
+    <string name="player_quality_unknown">Video</string>
+
+    <!-- Search -->
+    <string name="search_title">Search</string>
+    <string name="search_subtitle">Movies, shows, genres and years</string>
+    <string name="search_hint">Search movies…</string>
+    <string name="search_submit">Search “%1$s”</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_idle_title">What are we looking for?</string>
+    <string name="search_idle_desc">Enter a movie, show or genre — results will appear here.</string>
+    <string name="search_loading">Searching movies…</string>
+    <string name="search_empty_title">Nothing found</string>
+    <string name="search_empty_desc">Try changing the query or filters</string>
+    <string name="search_filters_active">Filters (%1$d)</string>
+    <string name="search_action_find">Search</string>
+    <string name="search_tv_idle">Enter a query or set filters</string>
+    <string name="search_filter_rating_range">Rating: %1$d — %2$d</string>
+    <string name="search_filter_year_range">Year: %1$d — %2$d</string>
+    <string name="filter_title">Filters</string>
+    <string name="filter_sort">Sort</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_rating">Rating</string>
+    <string name="filter_year">Year</string>
+    <string name="filter_from">from</string>
+    <string name="filter_to">to</string>
+    <string name="filter_order_rating">By rating</string>
+    <string name="filter_order_votes">By votes</string>
+    <string name="filter_order_year">By year</string>
+    <string name="filter_type_all">All</string>
+    <string name="filter_type_movie">Movies</string>
+    <string name="filter_type_tv_show">TV shows</string>
+    <string name="filter_type_tv_series">TV series</string>
+    <string name="filter_type_mini_series">Miniseries</string>
+
+    <!-- Home, collections and bookmarks -->
+    <string name="home_title_phone">What shall we watch?</string>
+    <string name="home_subtitle_phone">Movies and shows for your evening</string>
+    <string name="home_title_tv">What shall we watch today?</string>
+    <string name="home_subtitle_tv">Popular movies, shows and Flora classics</string>
+    <string name="home_choice_eyebrow">FLORA’S CHOICE</string>
+    <string name="home_continue_watching">Continue watching</string>
+    <string name="home_loading_collections">Gathering collections…</string>
+    <string name="home_error_collections">Couldn’t load collections</string>
+    <string name="home_error_data">Couldn’t load data</string>
+    <string name="home_error_network">Network error</string>
+    <string name="home_section_popular">Popular</string>
+    <string name="home_section_popular_series">Popular shows</string>
+    <string name="home_section_top250">Top 250 movies</string>
+    <string name="home_more">More</string>
+    <string name="home_in_collection">in the collection</string>
+    <string name="home_open_collection">Open collection</string>
+    <string name="collection_loading">Loading collection…</string>
+    <string name="collection_error">Couldn’t load the collection</string>
+    <string name="collection_empty_title">No movies in this collection yet</string>
+    <string name="collection_empty_desc">Try another collection or come back later.</string>
+    <string name="collection_end">That’s all</string>
+    <string name="collection_count_none">Nothing here yet</string>
+    <string name="bookmark_empty_title">No bookmarks yet</string>
+    <string name="bookmark_empty_desc">Bookmark movies on the movie page — they’ll appear here.</string>
+    <string name="bookmark_empty_tv">Empty for now. Add movies to favorites.</string>
+    <string name="bookmark_clear_dialog_title">Clear bookmarks?</string>
+    <string name="bookmark_clear_dialog_message">All movies will be removed from bookmarks. This action can’t be undone.</string>
+    <string name="bookmark_count_none">Nothing added yet</string>
+    <plurals name="collection_movie_count">
+        <item quantity="one">%d movie in the collection</item>
+        <item quantity="few">%d movies in the collection</item>
+        <item quantity="many">%d movies in the collection</item>
+        <item quantity="other">%d movies in the collection</item>
+    </plurals>
+    <plurals name="bookmark_movie_count">
+        <item quantity="one">%d movie in bookmarks</item>
+        <item quantity="few">%d movies in bookmarks</item>
+        <item quantity="many">%d movies in bookmarks</item>
+        <item quantity="other">%d movies in bookmarks</item>
+    </plurals>
+
+    <!-- Movie details and images -->
+    <string name="details_about">About the movie</string>
+    <string name="details_similar">Similar</string>
+    <string name="details_sequels">Sequels</string>
+    <string name="details_prequels">Prequels</string>
+    <string name="details_error">Couldn’t load the movie</string>
+    <string name="images_stills">Stills</string>
+    <string name="images_posters">Posters</string>
+    <string name="images_wallpapers">Wallpapers</string>
+    <string name="images_empty">No images</string>
+
+    <!-- Updates -->
+    <string name="updates_title">Updates</string>
+    <string name="update_title">Update</string>
+    <string name="update_subtitle">App version and available updates</string>
+    <string name="update_current_version">Current version</string>
+    <string name="update_tv_eyebrow">UPDATES</string>
+    <string name="update_tv_title">App update</string>
+    <string name="update_check_prompt_title">Check for updates</string>
+    <string name="update_check_prompt_desc">Flora will check whether a new version is available from the official source.</string>
+    <string name="update_action_check">Check for updates</string>
+    <string name="update_action_check_again">Check again</string>
+    <string name="update_action_check_updates">Check for updates</string>
+    <string name="update_checking_title">Checking for updates…</string>
+    <string name="update_checking_desc">This will take a few seconds.</string>
+    <string name="update_up_to_date_title">You have the latest version</string>
+    <string name="update_up_to_date_desc">Flora %1$s (%2$d) is up to date. When a new version is available, the app will let you know at launch.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_desc">A new version of Flora is available from the official source.</string>
+    <string name="update_download_note">The file will be downloaded to the app’s internal storage. After downloading, the Android system installer will open — installation won’t lose your data.</string>
+    <string name="update_action_download">Download update</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_downloading_desc">Flora %1$s is being downloaded to the app’s internal storage.</string>
+    <string name="update_downloading_note">You can leave this screen — the download will continue in the app. Come back here or open the update dialog to see the progress.</string>
+    <string name="update_action_cancel_download">Cancel download</string>
+    <string name="update_ready_title">Update ready</string>
+    <string name="update_ready_desc">Flora %1$s (%2$d) downloaded (%3$s).</string>
+    <string name="update_install_note">Tap “Install” — the Android system installer will open. After installation the app will close; open it again.</string>
+    <string name="update_install_permission_note">Flora needs permission to install apps from this source. Tap “Install”, enable the switch in Android settings and return to the app.</string>
+    <string name="update_action_install">Install</string>
+    <string name="update_failed_check_title">Couldn’t check for updates</string>
+    <string name="update_failed_app_title">Couldn’t update the app</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_update">Update</string>
+    <string name="update_installed_caption">Installed</string>
+    <string name="update_new_version_caption">New version</string>
+    <string name="update_dialog_available_body">Flora %1$s is ready to install. Download the file to update the app.</string>
+    <string name="update_dialog_download_extra">You can close this window — the download will continue in the app, and progress will remain in the “Updates” section.</string>
+    <string name="update_dialog_ready_body">Flora %1$s downloaded (%2$s). All that’s left is to install it.</string>
+    <string name="update_dialog_ready_note">After installation the app will close — open it again.</string>
+    <string name="update_dialog_ready_permission">Tap “Install” — Android will ask you to allow app installation from this source.</string>
+    <string name="update_progress">%1$d%% · %2$s of %3$s</string>
+    <string name="update_error_open_permission">Couldn’t open the install permission settings. Allow app installation from unknown sources in Android settings.</string>
+    <string name="update_error_launch_installer">Couldn’t launch the system installer. Make sure app installation from unknown sources is allowed.</string>
+    <string name="update_error_check">Couldn’t check for updates. Try again later.</string>
+    <string name="update_error_download">Couldn’t download the update. Try again later.</string>
+    <string name="update_error_server_response">The update server returned error %1$d. Try again later.</string>
+    <string name="update_error_no_file">The server didn’t send the update file. Try again later.</string>
+    <string name="update_error_interrupted">The download was interrupted. Check your internet connection and try again.</string>
+    <string name="update_error_file_missing">Update file not found. Download it again.</string>
+    <string name="update_error_verify_failed">Couldn’t verify the downloaded file. Download it again.</string>
+    <string name="update_error_other_app">The downloaded file belongs to another app.</string>
+    <string name="update_error_no_newer">The downloaded file doesn’t contain a newer version.</string>
+    <string name="update_error_outdated">The downloaded file is outdated. Download the update again.</string>
+    <string name="update_error_signature">The downloaded file’s signature doesn’t match the installed app. Download the update from the official project page.</string>
+    <string name="update_error_check_server">Couldn’t check for updates: the server returned error %1$d.</string>
+    <string name="update_error_no_data">The update server didn’t send any data. Try again later.</string>
+    <string name="update_error_read">Couldn’t read the update data. Try again later.</string>
+    <string name="update_error_wrong_app">This update is intended for another app.</string>
+    <string name="update_error_no_apk">The update source doesn’t contain an APK file.</string>
+    <string name="update_error_no_version">The update data doesn’t specify a version. Try again later.</string>
+    <string name="update_error_no_internet">No internet connection. Check your network and try again.</string>
+    <string name="update_error_server_timeout">The update server isn’t responding. Try again later.</string>
+    <string name="update_error_connect">Couldn’t connect to the update server. Check your internet connection and try again.</string>
+
+    <!-- Phone settings and Collapse source -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_phone_subtitle">Player and Collapse source</string>
+    <string name="settings_collapse_source_title">Source stream</string>
+    <string name="settings_collapse_source_desc">If the selected stream isn’t available for a movie or episode, the player will take the next compatible one.</string>
+    <string name="settings_collapse_note">The choice applies the next time playback starts. Manual video quality selection is available in the player’s “Sources” panel.</string>
+    <string name="collapse_stream_dasha_title" translatable="false">DASHA (AV1)</string>
+    <string name="collapse_stream_dasha_desc">Best quality and usually no ad inserts. Requires a system AV1 decoder; if unavailable, choose DASH or HLS.</string>
+    <string name="collapse_stream_dash_title" translatable="false">DASH (VP9)</string>
+    <string name="collapse_stream_dash_desc">Good quality and compatibility. Suitable when AV1 isn’t supported. Ads may appear in segments.</string>
+    <string name="collapse_stream_hls_title" translatable="false">HLS (H.264)</string>
+    <string name="collapse_stream_hls_desc">Maximum compatibility. Quality is usually lower and ad inserts are more common.</string>
+    <string name="collapse_info_fallback_title">Fallback stream</string>
+    <string name="collapse_info_apply_title">When it applies</string>
+    <string name="collapse_info_selected_title">Selected stream</string>
+    <string name="collapse_info_how_it_works">How it works</string>
+
+    <!-- TV settings hub -->
+    <string name="settings_tv_eyebrow">SETTINGS</string>
+    <string name="settings_tv_subtitle">Theme, player, source and updates</string>
+    <string name="settings_tv_overview_title">Currently in use</string>
+    <string name="settings_tv_overview_source">Collapse source</string>
+    <string name="settings_tv_tile_player_desc">Player button colors and style</string>
+    <string name="settings_tv_tile_source_desc">Preferred stream and fallback</string>
+    <string name="settings_tv_open_hint">OK — open section</string>
+
+    <!-- Navigation and miscellaneous -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_bookmarks">Bookmarks</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_settings">Settings</string>
+    <string name="profile_more_placeholder">Extended profile More (in development)</string>
+    <string name="profile_default_nickname">Viewer</string>
+    <string name="profile_wipe_confirmation_word">DELETE</string>
 </resources>

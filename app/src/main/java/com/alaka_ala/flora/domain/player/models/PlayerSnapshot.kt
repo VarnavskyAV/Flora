@@ -1,5 +1,6 @@
 package com.alaka_ala.flora.domain.player.models
 
+import androidx.annotation.StringRes
 import androidx.media3.common.MediaItem
 
 /** Снимок каталога, который рисуют и телефон, и ТВ. */
@@ -13,7 +14,7 @@ data class PlayerSnapshot(
     val episodeIndex: Int = 0,
     val subtitles: List<String> = emptyList(),
     val audioTrackIndex: Int? = null,
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
 ) {
     val episodeNumbers: List<Int>
         get() = seasons.getOrNull(seasonIndex)?.episodeNumbers.orEmpty()

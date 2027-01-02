@@ -2,6 +2,7 @@ package com.alaka_ala.flora.di
 
 import android.content.Context
 import com.alaka_ala.flora.BuildConfig
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.profile.local.LocalDatabase
 import com.alaka_ala.flora.data.profile.local.ActivityRepositoryImpl
 import com.alaka_ala.flora.data.profile.local.AppearanceRepositoryImpl
@@ -62,6 +63,7 @@ class ProfileEnvironment(
                 appVersion = BuildConfig.VERSION_NAME,
                 log = log,
                 preferencesStore = preferencesStore,
+                defaultNickname = context.getString(R.string.profile_default_nickname),
             )
             val historyRepository = HistoryRepositoryImpl(store = store, log = log)
             val favoritesRepository = FavoritesRepositoryImpl(store = store, log = log)

@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +73,7 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.ui.common.theme.PlayerColorPresets
 import com.alaka_ala.flora.ui.common.theme.PlayerControlStyle
 import com.alaka_ala.flora.ui.common.theme.PlayerPalette
@@ -197,14 +199,14 @@ private fun PlayerStyleHeader(
                 .padding(start = 18.dp)
         ) {
             Text(
-                text = "НАСТРОЙКИ",
+                text = stringResource(R.string.settings_tv_eyebrow),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.primary,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.sp
             )
             Text(
-                text = "Оформление плеера",
+                text = stringResource(R.string.playerstyle_title),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
@@ -216,7 +218,7 @@ private fun PlayerStyleHeader(
         if (customized) {
             HeaderPillButton(
                 icon = Icons.Filled.Refresh,
-                label = "Сбросить",
+                label = stringResource(R.string.action_reset),
                 onClick = onReset,
             )
         }
@@ -257,7 +259,7 @@ private fun PlayerBackButton(onClick: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
+                contentDescription = stringResource(R.string.action_back),
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -344,8 +346,8 @@ private fun PlayerStyleControls(
             item {
                 Column {
                     SectionHeader(
-                        title = "Стиль кнопок",
-                        caption = "Как выглядят неактивные элементы"
+                        title = stringResource(R.string.playerstyle_style_title),
+                        caption = stringResource(R.string.playerstyle_style_caption)
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(
@@ -354,7 +356,7 @@ private fun PlayerStyleControls(
                     ) {
                         PlayerControlStyle.entries.forEach { option ->
                             StyleChip(
-                                label = option.label,
+                                label = stringResource(option.labelRes),
                                 selected = option == style.controlStyle,
                                 onClick = { onChange(style.copy(controlStyle = option)) },
                                 modifier = Modifier
@@ -371,7 +373,7 @@ private fun PlayerStyleControls(
                     }
                     Spacer(Modifier.height(9.dp))
                     Text(
-                        text = style.controlStyle.caption,
+                        text = stringResource(style.controlStyle.captionRes),
                         fontSize = 13.sp,
                         color = colors.onSurfaceVariant,
                         maxLines = 2,
@@ -383,13 +385,13 @@ private fun PlayerStyleControls(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     SectionHeader(
-                        title = "Цвета",
-                        caption = "Подсветка кнопок и фокус в плеере"
+                        title = stringResource(R.string.playerstyle_colors_title),
+                        caption = stringResource(R.string.playerstyle_colors_caption_tv)
                     )
 
                     PlayerColorBlock(
-                        label = "Акцент",
-                        caption = "Кнопка, на которой сейчас фокус пульта",
+                        label = stringResource(R.string.playerstyle_accent_label),
+                        caption = stringResource(R.string.playerstyle_accent_caption_tv),
                         resolved = style.focusColor ?: colors.secondary,
                         fromTheme = style.focusColor == null,
                         onUseTheme = { onChange(style.copy(focusColor = null)) },
@@ -398,8 +400,8 @@ private fun PlayerStyleControls(
                     )
 
                     PlayerColorBlock(
-                        label = "Выбрано",
-                        caption = "Выбор источника, озвучки и серии",
+                        label = stringResource(R.string.playerstyle_selected_label),
+                        caption = stringResource(R.string.playerstyle_selected_caption),
                         resolved = style.selectedColor ?: colors.primary,
                         fromTheme = style.selectedColor == null,
                         onUseTheme = { onChange(style.copy(selectedColor = null)) },
@@ -408,8 +410,8 @@ private fun PlayerStyleControls(
                     )
 
                     PlayerColorBlock(
-                        label = "Фон кнопок",
-                        caption = "Неактивные кнопки поверх видео",
+                        label = stringResource(R.string.playerstyle_inactive_label),
+                        caption = stringResource(R.string.playerstyle_inactive_caption_tv),
                         resolved = style.inactiveColor ?: colors.surface,
                         fromTheme = style.inactiveColor == null,
                         onUseTheme = { onChange(style.copy(inactiveColor = null)) },
@@ -518,7 +520,11 @@ private fun PlayerColorBlock(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = if (fromTheme) "Из темы" else colorHex(resolved),
+                    text = if (fromTheme) {
+                        stringResource(R.string.playerstyle_from_theme)
+                    } else {
+                        colorHex(resolved)
+                    },
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = colors.onSurfaceVariant
@@ -604,7 +610,7 @@ private fun ThemeColorOption(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Тема",
+                text = stringResource(R.string.theme_section_title),
                 fontSize = 11.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
             )
@@ -660,7 +666,7 @@ private fun PlayerColorSwatch(
             if (selected) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
-                    contentDescription = "Выбранный цвет",
+                    contentDescription = stringResource(R.string.content_desc_selected_color),
                     tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                     modifier = Modifier.size(16.dp)
                 )
@@ -709,7 +715,7 @@ private fun PlayerCustomColorChip(
             )
             Spacer(Modifier.width(5.dp))
             Text(
-                text = "Свой цвет",
+                text = stringResource(R.string.color_picker_title),
                 fontSize = 11.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
             )
@@ -760,7 +766,7 @@ private fun PlayerStylePreview(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Предпросмотр",
+                text = stringResource(R.string.theme_preview_title),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -769,7 +775,7 @@ private fun PlayerStylePreview(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "Так элементы выглядят поверх видео",
+                text = stringResource(R.string.playerstyle_preview_tv_caption),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                 color = colors.onSurfaceVariant
             )
@@ -807,19 +813,19 @@ private fun PlayerStylePreview(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 StatePreviewChip(
-                    label = "Выбрано",
+                    label = stringResource(R.string.playerstyle_selected_label),
                     container = palette.selectedContainer,
                     content = palette.selectedContent,
                     modifier = Modifier.weight(1f)
                 )
                 StatePreviewChip(
-                    label = "Фокус",
+                    label = stringResource(R.string.playerstyle_focus_label),
                     container = palette.focusContainer,
                     content = palette.focusContent,
                     modifier = Modifier.weight(1f)
                 )
                 StatePreviewChip(
-                    label = "Неактивно",
+                    label = stringResource(R.string.playerstyle_inactive_label),
                     container = palette.inactiveContainer,
                     content = palette.inactiveContent,
                     modifier = Modifier.weight(1f)
@@ -940,7 +946,7 @@ private fun PlayerMock(
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Название фильма",
+                        text = stringResource(R.string.playerstyle_demo_title),
                         color = Color.White,
                         fontSize = 14.sp,
                         lineHeight = 18.sp,
@@ -958,7 +964,7 @@ private fun PlayerMock(
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            text = "Онлайн-кинотеатр",
+                            text = stringResource(R.string.playerstyle_demo_source),
                             color = Color.White.copy(alpha = 0.74f),
                             fontSize = 9.sp,
                             maxLines = 1,
@@ -969,7 +975,7 @@ private fun PlayerMock(
                 Spacer(Modifier.width(8.dp))
                 MockLabelButton(
                     icon = Icons.Filled.FitScreen,
-                    label = "Вписать",
+                    label = stringResource(R.string.video_resize_fit),
                     palette = palette
                 )
             }
@@ -991,7 +997,7 @@ private fun PlayerMock(
                 Spacer(Modifier.width(12.dp))
                 MockRoundButton(
                     icon = Icons.Filled.PlayArrow,
-                    contentDescription = "Воспроизвести",
+                    contentDescription = stringResource(R.string.content_desc_play),
                     size = 56.dp,
                     palette = palette,
                     focused = true
@@ -1034,7 +1040,7 @@ private fun PlayerMock(
                 Spacer(Modifier.width(8.dp))
                 MockChip(
                     icon = Icons.Filled.Tune,
-                    label = "Настройки",
+                    label = stringResource(R.string.playerstyle_settings_label),
                     palette = palette
                 )
             }

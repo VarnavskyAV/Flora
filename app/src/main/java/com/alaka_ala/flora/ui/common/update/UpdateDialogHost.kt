@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.update.InstalledVersionInfo
 import com.alaka_ala.flora.data.network.update.UpdateInfo
 import com.alaka_ala.flora.ui.viewmodel.update.RetryAction
@@ -116,57 +118,57 @@ private fun UpdateDialog(
 
     when (state) {
         is UpdateUiState.Available -> {
-            title = "Доступно обновление"
-            body = "Flora ${state.info.versionName} уже доступна для установки. " +
-                "Скачайте файл, чтобы обновить приложение."
+            title = stringResource(R.string.update_available_title)
+            body = stringResource(R.string.update_dialog_available_body, state.info.versionName)
             icon = Icons.Outlined.SystemUpdate
             iconTint = colors.primary
             versionInfo = state.info
-            primaryLabel = "Обновить"
+            primaryLabel = stringResource(R.string.update_action_update)
             primaryAction = onDownload
-            secondaryLabel = "Позже"
+            secondaryLabel = stringResource(R.string.update_action_later)
             secondaryAction = onDismiss
         }
         is UpdateUiState.Downloading -> {
-            title = "Загрузка обновления"
+            title = stringResource(R.string.update_downloading_title)
             body = "Flora ${state.info.versionName}"
             icon = Icons.Outlined.Download
             iconTint = colors.primary
             progressState = state
-            extra = "Окно можно закрыть — загрузка продолжится в приложении, " +
-                "а прогресс останется в разделе «Обновления»."
-            secondaryLabel = "Отменить загрузку"
+            extra = stringResource(R.string.update_dialog_download_extra)
+            secondaryLabel = stringResource(R.string.update_action_cancel_download)
             secondaryAction = onCancelDownload
         }
         is UpdateUiState.ReadyToInstall -> {
-            title = "Обновление готово"
-            body = "Flora ${state.info.versionName} скачана " +
-                "(${formatUpdateBytes(context, state.apkFile.length())}). " +
-                "Осталось установить её."
+            title = stringResource(R.string.update_ready_title)
+            body = stringResource(
+                R.string.update_dialog_ready_body,
+                state.info.versionName,
+                formatUpdateBytes(context, state.apkFile.length()),
+            )
             icon = Icons.Outlined.CheckCircle
             iconTint = colors.primary
             extra = if (canInstall) {
-                "После установки приложение закроется — откройте его заново."
+                stringResource(R.string.update_dialog_ready_note)
             } else {
-                "Нажмите «Установить» — Android попросит разрешить установку приложений из этого источника."
+                stringResource(R.string.update_dialog_ready_permission)
             }
-            primaryLabel = "Установить"
+            primaryLabel = stringResource(R.string.update_action_install)
             primaryAction = onInstall
-            secondaryLabel = "Позже"
+            secondaryLabel = stringResource(R.string.update_action_later)
             secondaryAction = onDismiss
         }
         is UpdateUiState.Failed -> {
             title = if (state.retryAction == RetryAction.CHECK) {
-                "Не удалось проверить обновления"
+                stringResource(R.string.update_failed_check_title)
             } else {
-                "Не удалось обновить приложение"
+                stringResource(R.string.update_failed_app_title)
             }
             body = state.message
             icon = Icons.Outlined.ErrorOutline
             iconTint = colors.error
-            primaryLabel = "Повторить"
+            primaryLabel = stringResource(R.string.action_retry)
             primaryAction = onRetry
-            secondaryLabel = "Закрыть"
+            secondaryLabel = stringResource(R.string.action_close)
             secondaryAction = onDismiss
         }
         else -> return
@@ -331,7 +333,7 @@ fun VersionTransitionRow(
         horizontalArrangement = Arrangement.spacedBy(if (isTv) 14.dp else 8.dp),
     ) {
         VersionChip(
-            caption = "Установлено",
+            caption = stringResource(R.string.update_installed_caption),
             value = "${current.versionName} (${current.versionCode})",
             highlighted = false,
             isTv = isTv,
@@ -344,7 +346,7 @@ fun VersionTransitionRow(
             modifier = Modifier.size(if (isTv) 24.dp else 18.dp),
         )
         VersionChip(
-            caption = "Новая версия",
+            caption = stringResource(R.string.update_new_version_caption),
             value = "${info.versionName} (${info.versionCode})",
             highlighted = true,
             isTv = isTv,

@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.alaka_ala.flora.BuildConfig
+import com.alaka_ala.flora.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -112,11 +113,14 @@ class UpdateRepository(context: Context) {
                     }
                     if (!response.isSuccessful && response.code != HTTP_PARTIAL_CONTENT) {
                         throw UpdateException(
-                            "Сервер обновлений ответил ошибкой ${response.code}. Попробуйте позже."
+                            appContext.getString(
+                                R.string.update_error_server_response,
+                                response.code,
+                            )
                         )
                     }
                     val body = response.body
-                        ?: throw UpdateException("Сервер не прислал файл обновления. Попробуйте позже.")
+                        ?: throw UpdateException(appContext.getString(R.string.update_error_no_file))
 
                     val appending = response.code == HTTP_PARTIAL_CONTENT && existingBytes > 0L
                     val responseLength = body.contentLength().takeIf { it >= 0L }
@@ -157,7 +161,7 @@ class UpdateRepository(context: Context) {
                     val received = downloadedBytes - startBytes
                     if (responseLength != null && received != responseLength) {
                         throw UpdateException(
-                            "Загрузка прервалась. Проверьте интернет и попробуйте ещё раз."
+                            appContext.getString(R.string.update_error_interrupted)
                         )
                     }
 
@@ -183,7 +187,7 @@ class UpdateRepository(context: Context) {
         }
 
         if (!finished) {
-            throw UpdateException("Не удалось скачать обновление. Попробуйте позже.")
+            throw UpdateException(appContext.getString(R.string.update_error_download))
         }
 
         when (val validation = validateApk(target, minVersionCode = info.versionCode)) {
@@ -214,34 +218,33 @@ class UpdateRepository(context: Context) {
      */
     fun validateApk(file: File, minVersionCode: Long? = null): ApkValidation {
         if (!file.isFile || file.length() <= 0L) {
-            return ApkValidation.Invalid("Файл обновления не найден. Скачайте его заново.")
+            return ApkValidation.Invalid(appContext.getString(R.string.update_error_file_missing))
         }
         val packageManager = appContext.packageManager
         val archive = try {
             packageManager.getPackageArchiveInfo(file.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
         } catch (e: Exception) {
             null
-        } ?: return ApkValidation.Invalid("Не удалось проверить скачанный файл. Скачайте его заново.")
+        } ?: return ApkValidation.Invalid(appContext.getString(R.string.update_error_verify_failed))
 
         if (archive.packageName != appContext.packageName) {
-            return ApkValidation.Invalid("Скачанный файл принадлежит другому приложению.")
+            return ApkValidation.Invalid(appContext.getString(R.string.update_error_other_app))
         }
 
         val archiveVersionCode = archive.longVersionCode
         val installedVersionCode = readInstalledVersion().versionCode
         if (archiveVersionCode <= installedVersionCode) {
-            return ApkValidation.Invalid("Скачанный файл не содержит более новой версии.")
+            return ApkValidation.Invalid(appContext.getString(R.string.update_error_no_newer))
         }
         if (minVersionCode != null && archiveVersionCode < minVersionCode) {
-            return ApkValidation.Invalid("Скачанный файл устарел. Скачайте обновление заново.")
+            return ApkValidation.Invalid(appContext.getString(R.string.update_error_outdated))
         }
 
         val installedDigests = installedSignatureDigests(packageManager)
         val archiveDigests = archiveSignatureDigests(packageManager, file, archive)
         if (installedDigests.isEmpty() || archiveDigests.isEmpty() || installedDigests != archiveDigests) {
             return ApkValidation.Invalid(
-                "Подпись скачанного файла не совпадает с установленным приложением. " +
-                    "Скачайте обновление с официальной страницы проекта."
+                appContext.getString(R.string.update_error_signature)
             )
         }
 
@@ -321,17 +324,17 @@ class UpdateRepository(context: Context) {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw UpdateException(
-                        "Не удалось проверить обновления: сервер ответил ошибкой ${response.code}."
+                        appContext.getString(R.string.update_error_check_server, response.code)
                     )
                 }
                 val body = response.body?.string().orEmpty()
                 if (body.isBlank()) {
-                    throw UpdateException("Сервер обновлений не прислал данные. Попробуйте позже.")
+                    throw UpdateException(appContext.getString(R.string.update_error_no_data))
                 }
                 return JSONObject(body)
             }
         } catch (e: JSONException) {
-            throw UpdateException("Не удалось прочитать данные об обновлении. Попробуйте позже.")
+            throw UpdateException(appContext.getString(R.string.update_error_read))
         } catch (e: IOException) {
             throw UpdateException(networkErrorMessage(e))
         }
@@ -340,12 +343,12 @@ class UpdateRepository(context: Context) {
     private fun parseReleaseMetadata(json: JSONObject): ParsedRelease {
         val applicationId = json.optString("applicationId").trim()
         if (applicationId.isNotEmpty() && applicationId != appContext.packageName) {
-            throw UpdateException("Обновление предназначено для другого приложения.")
+            throw UpdateException(appContext.getString(R.string.update_error_wrong_app))
         }
 
         val artifactType = json.optJSONObject("artifactType")?.optString("type").orEmpty().trim()
         if (artifactType.isNotEmpty() && !artifactType.equals("APK", ignoreCase = true)) {
-            throw UpdateException("В источнике обновлений нет APK-файла.")
+            throw UpdateException(appContext.getString(R.string.update_error_no_apk))
         }
 
         val elements = json.optJSONArray("elements")
@@ -363,7 +366,7 @@ class UpdateRepository(context: Context) {
             }
         }
 
-        throw UpdateException("В данных об обновлении не указана версия. Попробуйте позже.")
+        throw UpdateException(appContext.getString(R.string.update_error_no_version))
     }
 
     private fun sanitizeApkFileName(rawName: String): String {
@@ -435,11 +438,11 @@ class UpdateRepository(context: Context) {
 
     private fun networkErrorMessage(error: Throwable): String = when (error) {
         is UnknownHostException ->
-            "Нет подключения к интернету. Проверьте сеть и попробуйте снова."
+            appContext.getString(R.string.update_error_no_internet)
         is SocketTimeoutException ->
-            "Сервер обновлений не отвечает. Попробуйте позже."
+            appContext.getString(R.string.update_error_server_timeout)
         else ->
-            "Не удалось подключиться к серверу обновлений. Проверьте интернет и попробуйте снова."
+            appContext.getString(R.string.update_error_connect)
     }
 
     private data class ParsedRelease(

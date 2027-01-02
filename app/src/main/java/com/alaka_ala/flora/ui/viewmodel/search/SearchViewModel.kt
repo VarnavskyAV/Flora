@@ -2,6 +2,7 @@ package com.alaka_ala.flora.ui.viewmodel.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.kinopoisk.KinopoiskRepository
 import com.alaka_ala.flora.domain.profile.repository.SearchHistoryRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -96,7 +97,7 @@ class SearchViewModel(
                 )
 
                 if (resp == null) {
-                    if (reset) _state.value = SearchUiState.Error("Нет данных")
+                    if (reset) _state.value = SearchUiState.Error(R.string.error_no_data)
                     else {
                         val cur = _state.value
                         if (cur is SearchUiState.Success) {
@@ -127,7 +128,7 @@ class SearchViewModel(
                 }
             } catch (e: Exception) {
                 if (reset) {
-                    _state.value = SearchUiState.Error(e.message ?: "Ошибка")
+                    _state.value = SearchUiState.Error(R.string.error_generic)
                 } else {
                     val cur = _state.value
                     if (cur is SearchUiState.Success) {

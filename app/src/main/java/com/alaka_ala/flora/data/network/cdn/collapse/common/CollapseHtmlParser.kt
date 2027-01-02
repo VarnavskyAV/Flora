@@ -17,7 +17,7 @@ private fun downloadHtml(iframeUrl: String): HtmlResponse {
     val request = Request.Builder()
         .url(iframeUrl)
         .addHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
-        .addHeader("Referer", "https://api1625847679.tobaco.ws/") // https://api.zenithjs.ws/
+        .addHeader("Referer", "https://api1625847679.tobaco.ws/")
         .addHeader("Origin", "https://api1625847679.tobaco.ws")
         .build()
     val response = client.newCall(request).execute()
@@ -33,6 +33,21 @@ private fun downloadHtml(iframeUrl: String): HtmlResponse {
     return resp
 }
 private val gson = Gson()
+
+private val streamTokenRegex = Regex("""var\s+lok\s*=\s*1\s*,\s*([A-Za-z0-9_]+)\s*=\s*"([^"]+)"""")
+
+
+/**
+ * JS-плеер добавляет к URL потоков случайный параметр страницы:
+ * `var lok = 1, <name> = "<value>";`. Имя параметра генерируется заново
+ * для каждой страницы, поэтому его нужно переносить из HTML, а не хардкодить.
+ */
+private fun extractStreamToken(html: String): Pair<String, String>? {
+    val match = streamTokenRegex.find(html) ?: return null
+    val name = match.groupValues.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
+    val value = match.groupValues.getOrNull(2)?.takeIf { it.isNotBlank() } ?: return null
+    return name to value
+}
 
 
 /**
@@ -175,8 +190,12 @@ suspend fun parserJsonFromHtml(
         }
     }
 
+    val token = extractStreamToken(htmlResponse)
+    if (token != null) {
+        // Gson создаёт объект в обход конструктора и не проверяет non-null
+        // поля. Поэтому токен кладём в сам JSON, а не через copy().
+        json.addProperty("tokenName", token.first)
+        json.addProperty("tokenValue", token.second)
+    }
     return gson.fromJson(json, CollapseResultParsingHtml::class.java)
 }
-
-
-

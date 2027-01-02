@@ -414,7 +414,8 @@ fun WipeProfileDialog(
             },
         )
     } else {
-        val matches = confirmation == ProfileRules.DELETE_CONFIRMATION
+        val expectedWord = resources.getString(R.string.profile_wipe_confirmation_word)
+        val matches = confirmation == expectedWord
         AlertDialog(
             onDismissRequest = { if (!submitting) onDismiss() },
             shape = RoundedCornerShape(26.dp),
@@ -467,7 +468,9 @@ fun WipeProfileDialog(
                         } else if (!submitting) {
                             submitting = true
                             scope.launch {
-                                val success = onWipe(confirmation)
+                                // В репозиторий передаём каноническое слово: оно
+                                // проверяется там и не зависит от языка интерфейса.
+                                val success = onWipe(ProfileRules.DELETE_CONFIRMATION)
                                 submitting = false
                                 if (success) onDismiss()
                             }

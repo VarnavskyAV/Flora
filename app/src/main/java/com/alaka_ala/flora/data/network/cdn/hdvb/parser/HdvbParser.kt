@@ -1,4 +1,5 @@
 package com.alaka_ala.flora.data.network.cdn.hdvb.parser
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.network.cdn.hdvb.parser.models.EpisodeData
 import com.alaka_ala.flora.data.network.cdn.hdvb.parser.models.HDVBVideoInfo
 import com.alaka_ala.flora.data.network.cdn.hdvb.parser.models.HdvbResult
@@ -42,14 +43,15 @@ class HdvbParser(private val apiKey: String) {
             val type = object : TypeToken<List<HDVBVideoInfo>>() {}.type
             val videos: List<HDVBVideoInfo> = gson.fromJson(responseText, type) ?: emptyList()
 
-            if (videos.isEmpty()) return@withContext HdvbResult.Error("Фильм не найден")
+            if (videos.isEmpty()) return@withContext HdvbResult.Error(R.string.player_error_film_not_found)
 
             val video = videos.first()
-            currentIframe = video.iframeUrl ?: return@withContext HdvbResult.Error("Нет ссылки на плеер")
+            currentIframe = video.iframeUrl
+                ?: return@withContext HdvbResult.Error(R.string.player_error_no_player_link)
 
             // 1. Получаем конфиг плеера из HTML
             val config = parsePlayerConfig(currentIframe)
-                ?: return@withContext HdvbResult.Error("Ошибка конфигурации плеера")
+                ?: return@withContext HdvbResult.Error(R.string.player_error_player_config)
 
             updateSession(config)
 
@@ -64,12 +66,12 @@ class HdvbParser(private val apiKey: String) {
                     HdvbResult.Serial(seasons, video)
                 }
                 else -> {
-                    HdvbResult.Error("Неподдерживаемый тип: ${video.type}")
+                    HdvbResult.Error(R.string.player_error_unsupported_type)
                 }
             }
 
         } catch (e: Exception) {
-            HdvbResult.Error(e.message ?: "Неизвестная ошибка")
+            HdvbResult.Error(R.string.player_error_unknown)
         }
     }
 

@@ -1,7 +1,9 @@
 package com.alaka_ala.flora.ui.viewmodel.details
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alaka_ala.flora.R
 import com.alaka_ala.flora.data.profile.local.progress.PlaybackProgressRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.CollapseRepository
 import com.alaka_ala.flora.data.network.cdn.collapse.common.CollapseApi
@@ -29,7 +31,7 @@ import kotlinx.coroutines.withContext
 sealed interface DetailsUiState {
     data object Loading : DetailsUiState
     data class Success(val movie: MovieDetailsData) : DetailsUiState
-    data class Error(val message: String) : DetailsUiState
+    data class Error(@StringRes val messageRes: Int) : DetailsUiState
 }
 
 class MovieDetailsViewModel(
@@ -96,10 +98,10 @@ class MovieDetailsViewModel(
                     }
                     DetailsUiState.Success(movie)
                 } else {
-                    DetailsUiState.Error("Не удалось загрузить фильм")
+                    DetailsUiState.Error(R.string.details_error)
                 }
             } catch (e: Exception) {
-                _detailsState.value = DetailsUiState.Error(e.message ?: "Ошибка загрузки")
+                _detailsState.value = DetailsUiState.Error(R.string.player_error_load_short)
             }
 
         }

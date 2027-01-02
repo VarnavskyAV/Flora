@@ -43,6 +43,7 @@ class ProfileRepositoryImpl(
     private val log: ProfileLog = AndroidProfileLog,
     private val preferencesStore: ProfilePreferencesStore = InMemoryProfilePreferencesStore(),
     private val wipeAdditionalUserData: suspend () -> Unit = {},
+    private val defaultNickname: String = ProfileRules.DEFAULT_NICKNAME,
 ) : ProfileRepository {
 
     private val userId = LOCAL_USER_ID
@@ -583,7 +584,7 @@ class ProfileRepositoryImpl(
 
     private fun defaultProfile(timestamp: Long): UserProfileEntity = UserProfileEntity(
         id = userId,
-        nickname = ProfileRules.DEFAULT_NICKNAME,
+        nickname = defaultNickname,
         avatarUri = null,
         createdAt = timestamp,
         lastLoginAt = timestamp,
