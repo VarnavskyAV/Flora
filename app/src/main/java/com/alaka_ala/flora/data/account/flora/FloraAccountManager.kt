@@ -54,6 +54,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -147,6 +148,8 @@ class FloraAccountManager(
 
     private val flushSignal = Channel<Unit>(Channel.CONFLATED)
     private val forcePing = AtomicBoolean(false)
+    private val flushWaitersLock = Any()
+    private val flushWaiters = mutableListOf<CompletableDeferred<Boolean>>()
 
     private var sessionJob: Job? = null
     private var sessionAccountId: String = ""
@@ -256,6 +259,7 @@ class FloraAccountManager(
 
     override fun syncNow() {
         if (!api.isAuthenticated) return
+        if (syncFrequency.isDisabled) return
         forcePing.set(true)
         flushSignal.trySend(Unit)
     }
@@ -290,7 +294,6 @@ class FloraAccountManager(
                     val events = activityRepository.observeEvents().first()
                     engine.requeueEvents(events.map { EventMirror.of(it) })
                     publishProgress()
-                    flushSignal.trySend(Unit)
                 } else {
                     // Импорт вне аккаунта: после следующего входа события
                     // импортированной копии должны попасть на сервер.
@@ -418,7 +421,6 @@ class FloraAccountManager(
                         )
                     }
                     publishProgress()
-                    flushSignal.trySend(Unit)
                     FloraRestoreResult.Success(summary)
                 }
 
@@ -652,10 +654,10 @@ class FloraAccountManager(
             )
         }
         startSession(user.id)
-        flushSignal.trySend(Unit)
         // После входа мягко подтягиваем серверную копию: MERGE не затирает
         // локальные записи, которые новее серверных. В ручном режиме и при
         // полностью отключённой синхронизации автоматический pull не нужен.
+        // Отправка локальных изменений идёт по расписанию, а не сразу после входа.
         if (syncFrequency.isAutomatic) {
             scope.launch { restoreFromServer() }
         }
@@ -665,7 +667,6 @@ class FloraAccountManager(
 
     private fun startSession(accountId: String) {
         if (sessionJob?.isActive == true && sessionAccountId == accountId) {
-            flushSignal.trySend(Unit)
             return
         }
         sessionJob?.cancel()
@@ -678,7 +679,6 @@ class FloraAccountManager(
                 launch { periodicSyncLoop() }
             }
         }
-        flushSignal.trySend(Unit)
     }
 
     private suspend fun stopSession() {
@@ -717,7 +717,6 @@ class FloraAccountManager(
             try {
                 engine.onLocalSnapshot(snapshot)
                 publishProgress()
-                flushSignal.trySend(Unit)
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (error: Throwable) {
@@ -753,15 +752,22 @@ class FloraAccountManager(
     }
 
     /**
-     * Один плановый запуск: загружаем серверную копию (pull/merge), затем
-     * будим отправку локальной очереди и проверку связи. Ошибки не выходят
-     * наружу и не меняют локальные данные — их обрабатывает restoreFromServer.
+     * Один плановый запуск: сначала отправляем накопленную очередь и проверяем
+     * связь, затем загружаем серверную копию (pull/merge). Порядок важен:
+     * локальные изменения и удаления должны дойти до сервера раньше, чем мы
+     * заберём его состояние. Ошибки не выходят наружу.
      */
     private suspend fun runScheduledSync() {
         if (!syncFrequency.isAutomatic) return
         if (!api.isAuthenticated) return
         if (_state.value.status != FloraAccountStatus.SIGNED_IN) return
         if (_state.value.isBusy || _state.value.isRestoring) return
+        if (!flushPendingAndAwait(SYNC_FLUSH_WAIT_TIMEOUT_MS)) return
+        if (!syncFrequency.isAutomatic) return
+        if (!api.isAuthenticated) return
+        // Проверка связи не удалась — сервер недоступен. Не добавляем ещё один
+        // заведомо неудачный запрос, повторим в следующий плановый запуск.
+        if (_state.value.syncError == FloraSyncError.OFFLINE) return
         try {
             restoreFromServer()
         } catch (cancel: CancellationException) {
@@ -769,92 +775,152 @@ class FloraAccountManager(
         } catch (error: Throwable) {
             log.error("flora_sync_scheduled", error)
         }
-        if (!syncFrequency.isAutomatic) return
+    }
+
+    /**
+     * Разбудить воркер отправки и дождаться, пока очередь опустеет и проверка
+     * связи завершится. Возвращает false при таймауте, отключённой синхронизации
+     * или потере сессии.
+     */
+    private suspend fun flushPendingAndAwait(timeoutMs: Long): Boolean {
+        if (!api.isAuthenticated) return false
+        if (syncFrequency.isDisabled) return false
+        val waiter = CompletableDeferred<Boolean>()
+        synchronized(flushWaitersLock) { flushWaiters.add(waiter) }
         forcePing.set(true)
         flushSignal.trySend(Unit)
+        return try {
+            withTimeoutOrNull(timeoutMs) { waiter.await() } ?: false
+        } finally {
+            synchronized(flushWaitersLock) { flushWaiters.remove(waiter) }
+        }
+    }
+
+    private fun completeFlushWaiters(success: Boolean) {
+        val waiters = synchronized(flushWaitersLock) {
+            flushWaiters.toList().also { flushWaiters.clear() }
+        }
+        waiters.forEach { it.complete(success) }
     }
 
     // ─────────────────────────────── Отправка очереди ───────────────────────────────
 
     private suspend fun workerLoop() {
         var backoffMs = 0L
-        while (currentCoroutineContext().isActive) {
-            val operation = try {
-                engine.nextOperation()
-            } catch (cancel: CancellationException) {
-                throw cancel
-            } catch (error: Throwable) {
-                log.error("flora_sync_next", error)
-                null
-            }
-            if (operation == null) {
-                _state.update { it.copy(isSyncing = false) }
-                publishProgress()
-                if (forcePing.compareAndSet(true, false)) {
-                    if (!pingServer()) return
-                    backoffMs = 0L
+        var consecutiveFailures = 0
+        try {
+            while (currentCoroutineContext().isActive) {
+                if (syncFrequency.isDisabled) {
+                    // «Не обновлять»: ничего не отправляем. Просыпаемся на
+                    // ручной запуск, плановый запуск или смену режима.
+                    _state.update { it.copy(isSyncing = false) }
+                    completeFlushWaiters(false)
+                    flushSignal.receive()
                     continue
                 }
-                backoffMs = 0L
-                flushSignal.receive()
-                continue
-            }
-            _state.update { it.copy(isSyncing = true) }
-            try {
-                executeRemote(operation)
-                engine.complete(operation, SyncOperationOutcome.COMPLETED)
-                val pending = engine.pendingCount()
-                val syncedAt = engine.lastSyncedAt()
-                backoffMs = 0L
-                _state.update {
-                    it.copy(
-                        isSyncing = pending > 0,
-                        pendingCount = pending,
-                        lastSyncedAt = syncedAt,
-                        syncError = null,
-                    )
+                val operation = try {
+                    engine.nextOperation()
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (error: Throwable) {
+                    log.error("flora_sync_next", error)
+                    null
                 }
-            } catch (cancel: CancellationException) {
-                throw cancel
-            } catch (error: FloraApiException) {
-                if (error.isUnauthorized || error.isForbidden) {
-                    handleUnauthorized()
-                    return
+                if (operation == null) {
+                    _state.update { it.copy(isSyncing = false) }
+                    publishProgress()
+                    if (forcePing.compareAndSet(true, false)) {
+                        val connected = pingServer()
+                        backoffMs = 0L
+                        consecutiveFailures = 0
+                        if (!connected) return
+                        continue
+                    }
+                    backoffMs = 0L
+                    consecutiveFailures = 0
+                    completeFlushWaiters(true)
+                    flushSignal.receive()
+                    continue
                 }
-                if (error.isNetworkError || error.statusCode == 429 || error.statusCode >= 500) {
-                    _state.update {
-                        it.copy(isSyncing = false, syncError = FloraSyncError.OFFLINE)
-                    }
-                    backoffMs = nextBackoff(backoffMs)
-                    delay(backoffMs)
-                } else {
-                    // Сервер окончательно отклонил конкретную операцию: снимаем её,
-                    // чтобы она не блокировала остальную очередь.
-                    log.error("flora_sync_rejected", error)
-                    try {
-                        engine.complete(operation, SyncOperationOutcome.DROPPED)
-                    } catch (cancel: CancellationException) {
-                        throw cancel
-                    } catch (dropError: Throwable) {
-                        log.error("flora_sync_drop", dropError)
-                    }
+                _state.update { it.copy(isSyncing = true) }
+                try {
+                    executeRemote(operation)
+                    engine.complete(operation, SyncOperationOutcome.COMPLETED)
                     val pending = engine.pendingCount()
+                    val syncedAt = engine.lastSyncedAt()
+                    backoffMs = 0L
+                    consecutiveFailures = 0
                     _state.update {
                         it.copy(
                             isSyncing = pending > 0,
                             pendingCount = pending,
-                            syncError = FloraSyncError.SERVER_REJECTED,
+                            lastSyncedAt = syncedAt,
+                            syncError = null,
                         )
                     }
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (error: FloraApiException) {
+                    if (error.isUnauthorized || error.isForbidden) {
+                        handleUnauthorized()
+                        return
+                    }
+                    if (error.isNetworkError || error.statusCode == 429 || error.statusCode >= 500) {
+                        _state.update {
+                            it.copy(isSyncing = false, syncError = FloraSyncError.OFFLINE)
+                        }
+                        consecutiveFailures++
+                        if (consecutiveFailures >= MAX_CONSECUTIVE_SYNC_FAILURES) {
+                            // Не долбим недоступный сервер: остаток очереди
+                            // отправим в следующий плановый или ручной запуск.
+                            completeFlushWaiters(false)
+                            backoffMs = 0L
+                            consecutiveFailures = 0
+                            flushSignal.receive()
+                            continue
+                        }
+                        backoffMs = nextBackoff(backoffMs)
+                        delay(backoffMs)
+                    } else {
+                        // Сервер окончательно отклонил конкретную операцию: снимаем её,
+                        // чтобы она не блокировала остальную очередь.
+                        log.error("flora_sync_rejected", error)
+                        try {
+                            engine.complete(operation, SyncOperationOutcome.DROPPED)
+                        } catch (cancel: CancellationException) {
+                            throw cancel
+                        } catch (dropError: Throwable) {
+                            log.error("flora_sync_drop", dropError)
+                        }
+                        val pending = engine.pendingCount()
+                        consecutiveFailures = 0
+                        _state.update {
+                            it.copy(
+                                isSyncing = pending > 0,
+                                pendingCount = pending,
+                                syncError = FloraSyncError.SERVER_REJECTED,
+                            )
+                        }
+                    }
+                } catch (error: Throwable) {
+                    log.error("flora_sync_failed", error)
+                    _state.update {
+                        it.copy(isSyncing = false, syncError = FloraSyncError.OFFLINE)
+                    }
+                    consecutiveFailures++
+                    if (consecutiveFailures >= MAX_CONSECUTIVE_SYNC_FAILURES) {
+                        completeFlushWaiters(false)
+                        backoffMs = 0L
+                        consecutiveFailures = 0
+                        flushSignal.receive()
+                        continue
+                    }
+                    backoffMs = nextBackoff(backoffMs)
+                    delay(backoffMs)
                 }
-            } catch (error: Throwable) {
-                log.error("flora_sync_failed", error)
-                _state.update {
-                    it.copy(isSyncing = false, syncError = FloraSyncError.OFFLINE)
-                }
-                backoffMs = nextBackoff(backoffMs)
-                delay(backoffMs)
             }
+        } finally {
+            completeFlushWaiters(false)
         }
     }
 
@@ -996,6 +1062,8 @@ class FloraAccountManager(
         const val REMOTE_LOGOUT_TIMEOUT_MS = 2_500L
         const val INITIAL_BACKOFF_MS = 5_000L
         const val MAX_BACKOFF_MS = 60_000L
+        const val MAX_CONSECUTIVE_SYNC_FAILURES = 4
+        const val SYNC_FLUSH_WAIT_TIMEOUT_MS = 120_000L
         val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     }
 }

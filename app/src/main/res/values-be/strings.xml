@@ -813,25 +813,35 @@
 
     <!-- Сінхранізацыя акаўнта Flora -->
     <string name="settings_sync_title">Сінхранізацыя акаўнта</string>
-    <string name="settings_sync_desc">Як часта загружаць даныя з сервера Flora. Дзейнічае, калі вы ўвайшлі ў акаўнт Flora.</string>
+    <string name="settings_sync_desc">Як часта сінхранізаваць даныя з серверам Flora: адпраўляць змены і загружаць абнаўленні. Дзейнічае, калі вы ўвайшлі ў акаўнт Flora.</string>
     <string name="settings_sync_option_20_min">Кожныя 20 хвілін</string>
     <string name="settings_sync_option_35_min">Кожныя 35 хвілін</string>
     <string name="settings_sync_option_1_hour">Кожную гадзіну</string>
     <string name="settings_sync_option_12_hours">Кожныя 12 гадзін</string>
     <string name="settings_sync_option_never">Не абнаўляць</string>
     <string name="settings_sync_option_manual">Ручны рэжым</string>
-    <string name="settings_sync_desc_auto">Даныя з сервера Flora загружаюцца аўтаматычна з абраным інтэрвалам.</string>
-    <string name="settings_sync_desc_never">Даныя з сервера Flora не загружаюцца, нават уручную. Лакальныя змены па-ранейшаму адпраўляюцца на сервер.</string>
-    <string name="settings_sync_desc_manual">Аўтаматычнай загрузкі з сервера няма — даныя загружаюцца толькі ўручную. Лакальныя змены адпраўляюцца на сервер аўтаматычна.</string>
+    <string name="settings_sync_desc_auto">Сінхранізацыя з серверам Flora выконваецца аўтаматычна з абраным інтэрвалам: лакальныя змены адпраўляюцца, даныя загружаюцца.</string>
+    <string name="settings_sync_desc_never">Сінхранізацыя з серверам не выконваецца, нават уручную. Лакальныя змены застаюцца ў чарзе на прыладзе.</string>
+    <string name="settings_sync_desc_manual">Аўтаматычнай сінхранізацыі няма — адпраўка і загрузка даных запускаюцца толькі ўручную.</string>
     <string name="settings_sync_note">Налада захоўваецца на прыладзе і прымяняецца адразу.</string>
-    <string name="settings_sync_tv_tile_desc">Частата загрузкі даных з сервера Flora</string>
+    <string name="settings_sync_tv_tile_desc">Частата адпраўкі і загрузкі даных з серверам Flora</string>
     <string name="settings_sync_overview_label">Сінхранізацыя</string>
-    <string name="settings_sync_tv_subtitle">Выберыце, як часта загружаць даныя з сервера Flora</string>
+    <string name="settings_sync_tv_subtitle">Выберыце, як часта сінхранізаваць даныя з серверам Flora</string>
     <string name="settings_sync_tv_info_title">Як гэта працуе</string>
     <string name="settings_sync_tv_info_auto_title">Аўтаматычная сінхранізацыя</string>
-    <string name="settings_sync_tv_info_auto_body">Лакальныя змены адпраўляюцца на сервер адразу. Даныя з сервера загружаюцца з абраным інтэрвалам, пакуль працуе праграма.</string>
+    <string name="settings_sync_tv_info_auto_body">З абраным інтэрвалам праграма адпраўляе лакальныя змены на сервер і загружае даныя з яго, пакуль працуе.</string>
     <string name="settings_sync_tv_info_manual_title">Ручны і адключаны рэжымы</string>
-    <string name="settings_sync_tv_info_manual_body">У ручным рэжыме даныя з сервера загружаюцца толькі з дыялога акаўнта. У рэжыме «Не абнаўляць» загрузка адключана цалкам.</string>
-    <string name="flora_account_sync_disabled">Загрузка даных з сервера адключана ў наладах.</string>
-    <string name="flora_account_error_sync_disabled">Загрузка даных з сервера адключана ў наладах.</string>
+    <string name="settings_sync_tv_info_manual_body">У ручным рэжыме адпраўка і загрузка запускаюцца толькі кнопкамі ў дыялогу акаўнта. У рэжыме «Не абнаўляць» сінхранізацыя адключана цалкам.</string>
+    <string name="flora_account_sync_disabled">Сінхранізацыя з серверам адключана ў наладах.</string>
+    <string name="flora_account_error_sync_disabled">Сінхранізацыя адключана ў наладах.</string>
+    <string name="settings_sync_short_20_min">20 хв</string>
+    <string name="settings_sync_short_35_min">35 хв</string>
+    <string name="settings_sync_short_1_hour">1 гадз</string>
+    <string name="settings_sync_short_12_hours">12 гадз</string>
+    <string name="settings_sync_short_never">Ніколі</string>
+    <string name="settings_sync_short_manual">Уручную</string>
+    <string name="flora_account_not_synced">Яшчэ не сінхранізавана</string>
+    <string name="flora_account_sync_idle">Няма чаканых змен</string>
+    <string name="flora_account_offline_short">Сервер Flora недаступны</string>
+    <string name="flora_account_server_rejected_short">Сервер адхіліў частку даных</string>
 </resources>

@@ -3,11 +3,11 @@ package com.alaka_ala.flora.domain.account
 /**
  * Частота синхронизации необязательного аккаунта Flora с сервером.
  *
- * Настройка управляет автоматической загрузкой данных с сервера (pull/merge):
- * [intervalMs] задаёт её период, `null` означает отсутствие автоматических
- * запусков. Для [MANUAL] загрузка доступна только по явному действию
- * пользователя, для [NEVER] она отключена полностью (отправка локальных
- * изменений продолжает работать как обычно).
+ * Настройка управляет синхронизацией в обе стороны: отправкой локальных
+ * изменений (outbox) и загрузкой данных с сервера (pull/merge).
+ * [intervalMs] задаёт период автоматических запусков, `null` означает их
+ * отсутствие. Для [MANUAL] синхронизация доступна только по явному действию
+ * пользователя, для [NEVER] она отключена полностью.
  */
 enum class AccountSyncFrequency(
     val intervalMs: Long?,
@@ -24,13 +24,13 @@ enum class AccountSyncFrequency(
     val isAutomatic: Boolean
         get() = intervalMs != null
 
-    /** Загрузка данных с сервера выключена полностью, включая ручные действия. */
+    /** Синхронизация выключена полностью, включая ручные действия. */
     val isDisabled: Boolean
         get() = this == NEVER
 
     companion object {
         /** Значение для новых установок и при повреждённых сохранённых данных. */
-        val DEFAULT: AccountSyncFrequency = EVERY_HOUR
+        val DEFAULT: AccountSyncFrequency = EVERY_35_MINUTES
 
         fun fromStored(value: String?): AccountSyncFrequency =
             entries.firstOrNull { it.name == value } ?: DEFAULT

@@ -130,7 +130,7 @@ fun FloraAccountDialog(
                     }
                     Button(
                         onClick = actions.syncNow,
-                        enabled = !state.isBusy && !state.isSyncing,
+                        enabled = !state.isBusy && !state.isSyncing && !syncDisabled,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.flora_account_sync_now))

@@ -33,7 +33,8 @@ import com.alaka_ala.flora.domain.account.FloraAccountState
 import com.alaka_ala.flora.domain.account.FloraAccountStatus
 import com.alaka_ala.flora.ui.common.account.FloraAccountActions
 import com.alaka_ala.flora.ui.common.account.FloraAccountDialog
-import com.alaka_ala.flora.ui.common.account.floraSyncStatusText
+import com.alaka_ala.flora.ui.common.account.floraLastSyncText
+import com.alaka_ala.flora.ui.common.account.floraSyncActivityText
 
 /**
  * Карточка необязательного аккаунта Flora в профиле телефона. Вся карточка —
@@ -99,11 +100,25 @@ fun FloraAccountCard(
                 )
             }
             if (signedIn) {
-                Text(
-                    text = floraSyncStatusText(state),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (hasError) colors.error else colors.onSurfaceVariant,
-                )
+                // Две отдельные строки: время последней синхронизации остаётся
+                // на месте, а текущий статус меняется только во второй строке.
+                // Так карточка не «дёргается» во время отправки и загрузки.
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = floraLastSyncText(state),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = floraSyncActivityText(state),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (hasError) colors.error else colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             } else {
                 Text(
                     text = stringResource(R.string.flora_account_local_desc),

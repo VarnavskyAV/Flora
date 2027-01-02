@@ -38,6 +38,47 @@ internal fun floraSyncStatusText(state: FloraAccountState): String {
     }
 }
 
+/**
+ * Стабильная строка «когда была синхронизация» для карточки профиля.
+ * Не зависит от того, идёт ли сейчас отправка или загрузка, поэтому текст
+ * не переключается между статусами во время синхронизации.
+ */
+@Composable
+internal fun floraLastSyncText(state: FloraAccountState): String {
+    val lastSynced = state.lastSyncedAt?.let { millis ->
+        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
+    }
+    return if (lastSynced != null) {
+        stringResource(R.string.flora_account_synced_at, lastSynced)
+    } else {
+        stringResource(R.string.flora_account_not_synced)
+    }
+}
+
+/**
+ * Короткий статус текущей синхронизации для второй строки карточки профиля.
+ * Длинные пояснения об ошибках остаются в диалоге аккаунта.
+ */
+@Composable
+internal fun floraSyncActivityText(state: FloraAccountState): String = when {
+    state.syncError == FloraSyncError.OFFLINE ->
+        stringResource(R.string.flora_account_offline_short)
+
+    state.syncError == FloraSyncError.SERVER_REJECTED ->
+        stringResource(R.string.flora_account_server_rejected_short)
+
+    state.syncFrequency.isDisabled ->
+        stringResource(R.string.flora_account_sync_disabled)
+
+    state.isSyncing || state.isRestoring ->
+        stringResource(R.string.flora_account_syncing)
+
+    state.pendingCount > 0 ->
+        stringResource(R.string.flora_account_pending, state.pendingCount)
+
+    else -> stringResource(R.string.flora_account_sync_idle)
+}
+
 @Composable
 internal fun floraAccountErrorText(error: FloraAccountError): String =
     stringResource(

@@ -813,25 +813,35 @@
 
     <!-- Flora account sync -->
     <string name="settings_sync_title">Account sync</string>
-    <string name="settings_sync_desc">How often to load data from the Flora server. Applies when you are signed in to your Flora account.</string>
+    <string name="settings_sync_desc">How often to sync data with the Flora server: send changes and load updates. Applies when you are signed in to your Flora account.</string>
     <string name="settings_sync_option_20_min">Every 20 minutes</string>
     <string name="settings_sync_option_35_min">Every 35 minutes</string>
     <string name="settings_sync_option_1_hour">Every hour</string>
     <string name="settings_sync_option_12_hours">Every 12 hours</string>
     <string name="settings_sync_option_never">Never update</string>
     <string name="settings_sync_option_manual">Manual mode</string>
-    <string name="settings_sync_desc_auto">Data from the Flora server is loaded automatically at the selected interval.</string>
-    <string name="settings_sync_desc_never">Data from the Flora server is not loaded, even manually. Local changes are still sent to the server.</string>
-    <string name="settings_sync_desc_manual">No automatic server loading — data is loaded only manually. Local changes are sent to the server automatically.</string>
+    <string name="settings_sync_desc_auto">Sync with the Flora server runs automatically at the selected interval: local changes are sent and data is loaded.</string>
+    <string name="settings_sync_desc_never">Sync with the server does not run, even manually. Local changes stay queued on this device.</string>
+    <string name="settings_sync_desc_manual">No automatic sync — sending and loading data start only manually.</string>
     <string name="settings_sync_note">The setting is saved on this device and applies immediately.</string>
-    <string name="settings_sync_tv_tile_desc">How often to load data from the Flora server</string>
+    <string name="settings_sync_tv_tile_desc">How often to send and load data with the Flora server</string>
     <string name="settings_sync_overview_label">Sync</string>
-    <string name="settings_sync_tv_subtitle">Choose how often to load data from the Flora server</string>
+    <string name="settings_sync_tv_subtitle">Choose how often to sync data with the Flora server</string>
     <string name="settings_sync_tv_info_title">How it works</string>
     <string name="settings_sync_tv_info_auto_title">Automatic sync</string>
-    <string name="settings_sync_tv_info_auto_body">Local changes are sent to the server immediately. Server data is loaded at the selected interval while the app is running.</string>
+    <string name="settings_sync_tv_info_auto_body">At the selected interval the app sends local changes to the server and loads data from it while the app is running.</string>
     <string name="settings_sync_tv_info_manual_title">Manual and disabled modes</string>
-    <string name="settings_sync_tv_info_manual_body">In manual mode, server data is loaded only from the account dialog. In “Never update” mode loading is disabled completely.</string>
-    <string name="flora_account_sync_disabled">Loading data from the server is disabled in settings.</string>
-    <string name="flora_account_error_sync_disabled">Loading data from the server is disabled in settings.</string>
+    <string name="settings_sync_tv_info_manual_body">In manual mode, sending and loading start only from the account dialog buttons. In “Never update” mode sync is disabled completely.</string>
+    <string name="flora_account_sync_disabled">Server sync is disabled in settings.</string>
+    <string name="flora_account_error_sync_disabled">Sync is disabled in settings.</string>
+    <string name="settings_sync_short_20_min">20 min</string>
+    <string name="settings_sync_short_35_min">35 min</string>
+    <string name="settings_sync_short_1_hour">1 h</string>
+    <string name="settings_sync_short_12_hours">12 h</string>
+    <string name="settings_sync_short_never">Never</string>
+    <string name="settings_sync_short_manual">Manual</string>
+    <string name="flora_account_not_synced">Not synced yet</string>
+    <string name="flora_account_sync_idle">No pending changes</string>
+    <string name="flora_account_offline_short">Flora server is unavailable</string>
+    <string name="flora_account_server_rejected_short">Server rejected some data</string>
 </resources>

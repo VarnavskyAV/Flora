@@ -20,7 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alaka_ala.flora.FloraApplication
@@ -42,13 +47,17 @@ import com.alaka_ala.flora.domain.account.AccountSyncFrequency
 import com.alaka_ala.flora.domain.player.source.collapse.CollapsePlaybackPreferences
 import com.alaka_ala.flora.domain.player.source.collapse.CollapseStreamPreference
 import com.alaka_ala.flora.ui.common.account.descriptionRes
+import com.alaka_ala.flora.ui.common.account.shortLabelRes
 import com.alaka_ala.flora.ui.common.account.titleRes
+import kotlin.math.roundToInt
 
 /**
  * Настройки приложения на телефоне.
  *
  * Здесь собраны параметры источника Collapse и частота синхронизации аккаунта;
  * оформление и стиль плеера открываются отдельными карточками в профиле.
+ * Параметры показаны компактными дискретными ползунками, чтобы список
+ * вариантов не растягивал экран на несколько прокруток.
  */
 @Composable
 fun PhoneSettingsScreen(
@@ -130,83 +139,68 @@ fun PhoneSettingsScreen(
             ) {
                 Spacer(Modifier.size(6.dp))
 
-                Text(
-                    text = "COLLAPSE",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    letterSpacing = 1.6.sp
-                )
-                Text(
-                    text = stringResource(R.string.settings_collapse_source_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.settings_collapse_source_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp)
+                SettingsSectionHeader(
+                    eyebrow = "COLLAPSE",
+                    title = stringResource(R.string.settings_collapse_source_title),
+                    description = stringResource(R.string.settings_collapse_source_desc),
                 )
 
-                Spacer(Modifier.size(16.dp))
+                Spacer(Modifier.size(14.dp))
 
-                CollapseStreamPreference.entries.forEach { preference ->
-                    CollapseStreamCard(
-                        preference = preference,
-                        selected = preference == selected,
-                        onClick = {
-                            selected = preference
-                            preferences.setPreferredStream(preference)
-                        },
-                    )
-                    Spacer(Modifier.size(10.dp))
-                }
+                val streamEntries = CollapseStreamPreference.entries
+                CompactSliderSetting(
+                    accessibilityTitle = stringResource(R.string.settings_collapse_source_title),
+                    valueTitle = stringResource(selected.titleRes),
+                    valueDescription = stringResource(selected.descriptionRes),
+                    positionLabels = streamEntries.map { stringResource(it.titleRes) },
+                    selectedIndex = streamEntries.indexOf(selected).coerceAtLeast(0),
+                    onSelect = { index ->
+                        streamEntries.getOrNull(index)?.let { preference ->
+                            if (preference != selected) {
+                                selected = preference
+                                preferences.setPreferredStream(preference)
+                            }
+                        }
+                    },
+                )
 
                 Text(
                     text = stringResource(R.string.settings_collapse_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 10.dp)
                 )
 
-                Spacer(Modifier.size(28.dp))
+                Spacer(Modifier.size(26.dp))
 
-                Text(
-                    text = "FLORA",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    letterSpacing = 1.6.sp
-                )
-                Text(
-                    text = stringResource(R.string.settings_sync_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.settings_sync_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp)
+                SettingsSectionHeader(
+                    eyebrow = "FLORA",
+                    title = stringResource(R.string.settings_sync_title),
+                    description = stringResource(R.string.settings_sync_desc),
                 )
 
-                Spacer(Modifier.size(16.dp))
+                Spacer(Modifier.size(14.dp))
 
-                AccountSyncFrequency.entries.forEach { frequency ->
-                    SyncFrequencyCard(
-                        frequency = frequency,
-                        selected = frequency == accountState.syncFrequency,
-                        onClick = { accountController.setSyncFrequency(frequency) },
-                    )
-                    Spacer(Modifier.size(10.dp))
-                }
+                val frequencies = AccountSyncFrequency.entries
+                val selectedFrequency = accountState.syncFrequency
+                CompactSliderSetting(
+                    accessibilityTitle = stringResource(R.string.settings_sync_title),
+                    valueTitle = stringResource(selectedFrequency.titleRes()),
+                    valueDescription = stringResource(selectedFrequency.descriptionRes()),
+                    positionLabels = frequencies.map { stringResource(it.shortLabelRes()) },
+                    selectedIndex = frequencies.indexOf(selectedFrequency).coerceAtLeast(0),
+                    onSelect = { index ->
+                        frequencies.getOrNull(index)?.let { frequency ->
+                            accountController.setSyncFrequency(frequency)
+                        }
+                    },
+                )
 
                 Text(
                     text = stringResource(R.string.settings_sync_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 10.dp)
                 )
 
                 Spacer(Modifier.size(28.dp))
@@ -216,91 +210,109 @@ fun PhoneSettingsScreen(
 }
 
 @Composable
-private fun CollapseStreamCard(
-    preference: CollapseStreamPreference,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    SettingsRadioCard(
-        title = stringResource(preference.titleRes),
-        description = stringResource(preference.descriptionRes),
-        selected = selected,
-        onClick = onClick,
-    )
-}
-
-@Composable
-private fun SyncFrequencyCard(
-    frequency: AccountSyncFrequency,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    SettingsRadioCard(
-        title = stringResource(frequency.titleRes()),
-        description = stringResource(frequency.descriptionRes()),
-        selected = selected,
-        onClick = onClick,
-    )
-}
-
-@Composable
-private fun SettingsRadioCard(
+private fun SettingsSectionHeader(
+    eyebrow: String,
     title: String,
     description: String,
-    selected: Boolean,
-    onClick: () -> Unit,
 ) {
+    Text(
+        text = eyebrow,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        letterSpacing = 1.6.sp
+    )
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold
+    )
+    Text(
+        text = description,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 6.dp)
+    )
+}
+
+/**
+ * Компактная карточка настройки с дискретным ползунком: текущее значение
+ * показывается текстом, а под шкалой подписаны все позиции.
+ */
+@Composable
+private fun CompactSliderSetting(
+    accessibilityTitle: String,
+    valueTitle: String,
+    valueDescription: String,
+    positionLabels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val lastIndex = positionLabels.lastIndex.coerceAtLeast(0)
+    val safeSelectedIndex = selectedIndex.coerceIn(0, lastIndex)
+
     Surface(
-        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        },
-        contentColor = if (selected) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
         border = BorderStroke(
-            width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-            }
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
         )
     ) {
-        Row(
-            modifier = Modifier.padding(start = 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
-            verticalAlignment = Alignment.Top
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            RadioButton(
-                selected = selected,
-                onClick = null,
+            Text(
+                text = valueTitle,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
             )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 4.dp, top = 8.dp)
-            ) {
-                Text(
-                    text = title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+            Text(
+                text = valueDescription,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+
+            if (lastIndex > 0) {
+                Slider(
+                    value = safeSelectedIndex.toFloat(),
+                    onValueChange = { raw ->
+                        val index = raw.roundToInt().coerceIn(0, lastIndex)
+                        if (index != safeSelectedIndex) onSelect(index)
                     },
-                    modifier = Modifier.padding(top = 4.dp)
+                    valueRange = 0f..lastIndex.toFloat(),
+                    steps = (positionLabels.size - 2).coerceAtLeast(0),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .semantics {
+                            contentDescription = accessibilityTitle
+                            stateDescription = valueTitle
+                        }
                 )
+
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    positionLabels.forEachIndexed { index, label ->
+                        val isSelected = index == safeSelectedIndex
+                        Text(
+                            text = label,
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
         }
     }
