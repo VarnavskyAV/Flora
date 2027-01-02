@@ -49,7 +49,6 @@ import com.alaka_ala.flora.data.network.update.UpdateInfo
 import com.alaka_ala.flora.ui.viewmodel.update.RetryAction
 import com.alaka_ala.flora.ui.viewmodel.update.UpdateUiState
 import com.alaka_ala.flora.ui.viewmodel.update.UpdateViewModel
-import kotlinx.coroutines.delay
 
 /**
  * Автоматический диалог о новой версии. Показывается поверх любого экрана
@@ -184,9 +183,9 @@ private fun UpdateDialog(
 
     LaunchedEffect(isTv, focusKey) {
         if (isTv) {
-            // Даём диалогу получить фокус и только затем переводим его на кнопку.
-            delay(120)
-            runCatching { focusRequester.requestFocus() }
+            // Кнопка могла появиться только что после смены состояния —
+            // ждём кадр и повторяем, пока фокус действительно не установится.
+            focusRequester.requestFocusWhenReady()
         }
     }
 
@@ -364,13 +363,19 @@ private fun VersionChip(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val containerColor = if (highlighted) {
+        colors.primary.copy(alpha = 0.16f)
+    } else {
+        colors.surfaceVariant.copy(alpha = 0.45f)
+    }
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(if (isTv) 16.dp else 14.dp),
-        color = if (highlighted) {
-            colors.primaryContainer
+        color = containerColor,
+        border = if (highlighted) {
+            BorderStroke(1.dp, colors.primary.copy(alpha = 0.32f))
         } else {
-            colors.surfaceVariant.copy(alpha = 0.45f)
+            null
         },
     ) {
         Column(
@@ -383,7 +388,7 @@ private fun VersionChip(
                 text = caption,
                 fontSize = if (isTv) 13.sp else 11.sp,
                 color = if (highlighted) {
-                    colors.onPrimaryContainer.copy(alpha = 0.75f)
+                    colors.onSurface.copy(alpha = 0.72f)
                 } else {
                     colors.onSurfaceVariant
                 },
@@ -395,7 +400,7 @@ private fun VersionChip(
                 text = value,
                 fontSize = if (isTv) 17.sp else 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (highlighted) colors.onPrimaryContainer else colors.onSurface,
+                color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

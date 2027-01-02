@@ -17,3 +17,8 @@
 # Gson-модели резервной копии профиля читаются рефлексией.
 # @Keep уже стоит на DTO; правило страхует имена полей от переименования R8.
 -keep class com.alaka_ala.flora.data.profile.local.backup.** { *; }
+
+# Исключим CollapseXEnxDataSource и Av1DecoderSupport из обфускации т.к.
+# R8 слишком сильно уродует эти файлы, и плеер не находит их и не начинает парсинг collapse
+-keep class com.alaka_ala.flora.domain.player.source.collapse.Av1DecoderSupport
+-keep class com.alaka_ala.flora.domain.player.source.collapse.CollapseXEnxDataSource
